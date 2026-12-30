@@ -36,6 +36,9 @@ const paths={
  list:'M8 6h13M8 12h13M8 18h13M3 6h.4M3 12h.4M3 18h.4'
 }
 export const icon=(k,n=18)=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="currentColor" fill="'+(['play','pause','stop','bolt'].includes(k)?'currentColor':'none')+'" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+// The cloud serves one versioned directory per release. The local server
+// continues to use ordinary relative URLs, including when rendering in Node.
+export const assets=import.meta.url.startsWith('file:')?'./':new URL('.',import.meta.url).pathname
 export const $=id=>document.getElementById(id)
 export const all=s=>[...document.querySelectorAll(s)]
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))

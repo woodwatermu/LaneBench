@@ -1,3 +1,4 @@
+import {cloudOrigin,archiveLinks} from '../Platform/cloud.mjs'
 import {platform} from '../Platform/server.mjs'
 const lobby=platform()
 import {createReadStream,realpathSync,statSync,readFileSync} from 'node:fs'
@@ -53,6 +54,11 @@ export function dashboard(req,res,pathname){
  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'"+grant+"; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob:; media-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
  res.setHeader('Content-Type',type+(/^(text\/|application\/)/.test(type)?'; charset=utf-8':''))
  res.setHeader('Cache-Control','no-cache')
+ if(cloudOrigin&&['对战台.html','评测资料/评测报告.html','评测资料/对局数据.js'].includes(name)){
+   const data=Buffer.from(archiveLinks(readFileSync(src,'utf8'),cloudOrigin))
+   res.setHeader('Content-Length',data.length)
+   return res.end(req.method==='HEAD'?'':data)
+ }
  res.setHeader('Accept-Ranges','bytes')
  const span=range(req.headers.range,info.size)
  if(!span){res.setHeader('Content-Range','bytes */'+info.size);return invalid(res,416)}

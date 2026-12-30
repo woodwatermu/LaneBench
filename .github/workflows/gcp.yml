@@ -1,0 +1,94 @@
+name: Test and deploy GameBench
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gamebench-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: Check deployment entry points
+        run: |
+          bash -n deploy/get-esbuild.sh
+          bash -n deploy/bundle.sh
+          bash -n deploy/gate.sh
+          bash -n deploy/release.sh
+          node --check deploy/cloud.mjs
+          node --check deploy/smoke.mjs
+      - name: Verify tests, match archives, and replays
+        run: node 验证评测.mjs
+      - name: Build the same split client served by the VM
+        run: |
+          bash deploy/get-esbuild.sh "$RUNNER_TEMP/esbuild"
+          bash deploy/bundle.sh "$RUNNER_TEMP/esbuild" "$PWD"
+          node --test deploy/lobby.test.mjs
+      - name: Exercise hosted game endpoints
+        run: node deploy/smoke.mjs
+
+  production:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    environment:
+      name: gcp-production
+      url: ${{ vars.GAMEBENCH_ORIGIN }}/bench/
+    steps:
+      - name: Deploy the tested main commit on Compute Engine
+        env:
+          SSH_KEY: ${{ secrets.GCP_DEPLOY_SSH_KEY }}
+          HOST_KEYS: ${{ secrets.GCP_DEPLOY_KNOWN_HOSTS }}
+          SERVER: ${{ vars.GCP_DEPLOY_HOST }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          d=$(mktemp -d)
+          trap 'rm -rf -- "$d"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$d/key"
+          printf '%s\n' "$HOST_KEYS" > "$d/known_hosts"
+          unset SSH_KEY HOST_KEYS
+          ssh -T -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$d/known_hosts" -o ConnectTimeout=15 -o ConnectionAttempts=3 \
+            -o ServerAliveInterval=15 -i "$d/key" "gamebench-ship@$SERVER" "release $GITHUB_SHA"
+      - name: Check HTTPS, version, lobby and practice
+        env:
+          SITE: ${{ vars.GAMEBENCH_ORIGIN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          d=$(mktemp -d)
+          trap 'rm -rf -- "$d"' EXIT
+          # Read complete bodies before checking them. With pipefail, a fast
+          # grep -q can close a curl pipe before its last write.
+          get() {
+            curl --retry 4 --retry-all-errors --fail --silent --show-error \
+              --max-time 20 --proto '=https' --output "$d/$2" "$1"
+          }
+          get "$SITE/healthz" health
+          jq -e --arg sha "$GITHUB_SHA" '.ok == true and .revision == $sha' "$d/health"
+          get "$SITE/bench/" lobby
+          grep -Fq 'GameBench' "$d/lobby"
+          get "$SITE/bench/showcase/fields.json" examples
+          jq -e 'length >= 3' "$d/examples"
+          get "https://arc.${SITE#https://}/" arc
+          grep -Fq 'ArcBench' "$d/arc"

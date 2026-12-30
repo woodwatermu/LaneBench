@@ -610,7 +610,8 @@ function showBook(key='codex'){
 }
 function connectAgents(){
  const link=new URL('/bench/',location.origin)
- link.port='4180'
+ if(location.protocol==='https:')link.hostname=location.hostname.replace(/^arc\./,'')
+ else link.port='4180'
  link.search=new URLSearchParams({game:'arc',map:s.map,seed:s.seed}).toString()
  location.assign(link)
 }

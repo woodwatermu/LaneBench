@@ -1,3 +1,4 @@
+import {archiveReplay} from './benchmarks.js'
 import {palette} from './field/core.js'
 import {isField} from './field/catalog.js'
 import {downloadCsv} from './scores.js'
@@ -15,11 +16,32 @@ export async function getLocal(id){
  const db=await database()
  return req(db.transaction('rounds').objectStore('rounds').get(id))
 }
+// Replays are immutable by match ID. Remember only their order in this tab.
+// A new or deleted match in another tab invalidates the hint. No schema
+// upgrade is needed for existing browsers or full history/leaderboard reads.
+const orderKey='gamebench-recent-ids'
+export async function latest(){
+ try{
+  const ids=JSON.parse(sessionStorage.getItem(orderKey))
+  if(Array.isArray(ids)&&ids.length<=limit){
+   const db=await database()
+   const store=db.transaction('rounds').objectStore('rounds')
+   const keys=await req(store.getAllKeys())
+   if(JSON.stringify(keys)===JSON.stringify([...ids].sort())){
+    const rows=await Promise.all(ids.slice(0,2).map(id=>req(store.get(id))))
+    return rows.map(({tape,...row})=>row)
+   }
+  }
+ }catch{/* Storage may be disabled. Fall back to the ordinary read. */}
+ return (await recent()).slice(0,2)
+}
 export async function recent(){
  try{
    const db=await database()
    const list=await req(db.transaction('rounds').objectStore('rounds').getAll())
-   return list.sort((a,b)=>b.finished-a.finished).map(({tape,...row})=>row)
+   list.sort((a,b)=>b.finished-a.finished)
+   try{sessionStorage.setItem(orderKey,JSON.stringify(list.map(row=>row.id)))}catch{}
+   return list.map(({tape,...row})=>row)
  }catch{return []}
 }
 export async function keep(item){
@@ -34,15 +56,19 @@ async function remove(id){
  await req(db.transaction('rounds','readwrite').objectStore('rounds').delete(id))
 }
 export async function featured(){
- try{const r=await fetch('./showcase/index.json')
-  if(!r.ok)return []
-  const legacy=await r.json()
-  let fields=[]
-  try{const f=await fetch('./showcase/fields.json');if(f.ok)fields=await f.json()}catch{}
-  return [...fields,...legacy]
- }catch{return []}
+ async function read(file){
+  try{
+   const r=await fetch('./showcase/'+file+'.json')
+   if(r.ok)return await r.json()
+  }catch{}
+  return []
+ }
+ const [fields,legacy]=await Promise.all([read('fields'),read('index')])
+ return [...fields,...legacy]
 }
 export async function getFeatured(id){
+ const archived=await archiveReplay(id)
+ if(archived)return archived
  const row=(await featured()).find(x=>x.id===id)
  if(!row)throw Error('示范对局不存在')
  const url=row.game==='arc'||isField(row.game)?'./showcase/'+id+'.json':'/matches/'+id+'.json'
@@ -58,7 +84,7 @@ export function table(list,short=false){
   const victor=x.players[x.result.winner]
   const demo=!!x.builtIn
   const local=!x.builtIn
-  const target=demo?'?example='+x.id:'?saved='+x.id
+  const target=(demo?'?example=':'?saved=')+encodeURIComponent(x.id)
   const roster=games[x.game].maxSeats
   const group=Object.entries(x.players)
   const facts=(demo?x.game==='arc'?'逐回合 • 实战':isField(x.game)?'行为树示范':'赛前战术':x.imported?'导入战报':x.human?'自由练习':x.localBooks?'本地行为树':x.training?'本地演示':'接口对局')
@@ -70,7 +96,7 @@ export function table(list,short=false){
     <div class="winner">${icon('medal',17)}<span>${victor?esc(victor)+' 胜':'平局'}<small>${reason[x.result.reason]||''}</small></span></div>
     <span class="watch">${icon('replay',17)}<span>回放</span></span>
    </a>
-   ${local&&!short?`<button class="bare" data-remove="${x.id}" title="删除此条记录" aria-label="删除此条记录">${icon('trash')}</button>`:''}
+   ${local&&!short?`<button class="bare" data-remove="${esc(x.id)}" title="删除此条记录" aria-label="删除此条记录">${icon('trash')}</button>`:''}
   </div>`
  }).join('')}</div>`
 }
@@ -115,9 +141,11 @@ function importDialog(total){
    }
  }
 }
-export async function historyPage(){
+export async function historyPage(params=new URLSearchParams()){
  const db=await recent(),samples=await featured()
- let active=db.length?'local':'sample',which='all'
+ const source=params.get('source'),id=params.get('game')
+ let active=['local','sample'].includes(source)?source:db.length?'local':'sample'
+ let which=Object.hasOwn(games,id)?id:'all'
  $('root').innerHTML=`<section class="pageIntro row">
   <div><h1>对局记录</h1><p>本机保留最近 ${limit} 场已完成的评测。回放时不调用任何接口。</p></div>
   <div class="actions"><button id="importReplay" class="btn ghost">${icon('upload')}导入战报</button><a class="btn ghost" href="./对战台.html">${icon('history')}旧版评测档案</a></div></section>
@@ -125,10 +153,12 @@ export async function historyPage(){
   <div class="actions exportTools"><button id="csv" class="textBtn">${icon('downfile',17)}导出成绩 CSV</button>
   <select id="filter" aria-label="筛选游戏"><option value="all">全部游戏</option>${Object.entries(games).map(([id,x])=>`<option value="${id}">${x.name}</option>`).join('')}</select></div></div>
   <section id="records"></section>`
+ $('filter').value=which
  $('importReplay').onclick=()=>importDialog(db.length)
  const show=()=>{
    $('local').classList.toggle('active',active==='local')
    $('sample').classList.toggle('active',active==='sample')
+   for(const id of ['local','sample'])$(id).setAttribute('aria-pressed',id===active)
    const curr=(active==='local'?db:samples).filter(x=>which==='all'||x.game===which)
    $('records').innerHTML=(active==='sample'?tournament(curr):'')+table(curr)
    const csv=$('csv')
@@ -151,8 +181,16 @@ export async function historyPage(){
      }
    })
  }
- for(const k of ['local','sample'])$(k).onclick=()=>{active=k;show()}
- $('filter').onchange=e=>{which=e.target.value;show()}
+ const filter=()=>{
+   const url=new URL(location.href)
+   url.searchParams.set('source',active)
+   if(which==='all')url.searchParams.delete('game')
+   else url.searchParams.set('game',which)
+   history.replaceState(null,'',url)
+   show()
+ }
+ for(const k of ['local','sample'])$(k).onclick=()=>{active=k;filter()}
+ $('filter').onchange=e=>{which=e.target.value;filter()}
  show()
 }
 
