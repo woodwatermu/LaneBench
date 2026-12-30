@@ -28,6 +28,7 @@
 
 BENCH_HOST {
  @entry expression `{http.request.uri} == "/"`
+ header @entry Cache-Control "public, max-age=3600"
  redir @entry /bench/ 302
  import gamebench_gateway BENCH_HOST 4180
 }
