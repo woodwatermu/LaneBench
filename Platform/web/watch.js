@@ -13,6 +13,7 @@ const corner=k=>`<div class="fighter ${k}" id="${k}Fighter">
  </div>`
 function shell(rec,replay){
  const g=games[rec.game]
+ document.title=g.name+(replay?' · 对局回放':' · 实时观战')+' · GameBench'
  document.body.classList.add('viewing')
  $('root').innerHTML=`<section id="watching">
    <div class="topGame row">
@@ -77,10 +78,11 @@ function finalReport(rec,events,play,rematch){
  if(a.requests&&b.requests)fields.push(['requests','接口请求'],['time',rec.builtIn?'有效回复耗时':'累计接口耗时'])
  const cell=(o,id)=>id==='time'?latency(o[id]):Math.round(o[id]??0).toLocaleString('zh-CN')
  const headline=draw?'双方平局':esc(rec.players[k])+' 获胜'
+ document.title=g.name+' · 评测结果 · GameBench'
  document.body.classList.remove('viewing')
  $('root').innerHTML=`<article class="report">
  <div class="crumb"><a href="./">${icon('back',17)}游戏大厅</a><span>/</span>${g.name}<span>/</span>评测结果</div>
- <section class="resultHero ${draw?'tie':k}"><div class="trophy">${icon('medal',46)}</div>
+ <section class="resultHero ${draw?'tie':k}"><div class="trophy"><img src="./cup.webp" alt=""></div>
  <div class="outcome"><small>${g.map[rec.map]} · #${rec.seed} · ${badge(rec)}</small><h1>${headline}</h1>
  <p>${draw?'':sideName(k)+' · '}${reason[r.reason]} · ${scoreText(rec)} · 回放已复核</p></div>
  <div class="actions">${btn('replay','回放整局','replay','ghost')}${btn('again','换边再赛','swap','accent')}</div></section>

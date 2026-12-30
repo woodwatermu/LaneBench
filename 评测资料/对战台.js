@@ -5,6 +5,14 @@ const L='LaneBench',A='ArcBench',games=[L,A],names=['Codex','Gemini Neon'],actor
 const role={...MAPS,...Object.fromEntries(Object.entries(HEROES).map(([k,v])=>[k,v.role]))}
 const title={[L]:'中路镜像对决',[A]:'浮空炮手'},setLabel={matches:'正式赛',holdout:'扩测'}
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q))
+// The offline archive and the served lobby use the same original game art.
+const covers=location.protocol==='file:'?'Platform/web/':'./'
+for(const image of all('[data-cover]')){
+ const fallback=image.src
+ image.addEventListener('error',()=>{image.src=fallback},{once:true})
+ image.src=covers+image.dataset.cover+'.webp'
+}
+if(location.protocol!=='file:')$('lobby').href='./'
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const anchor=(url,label,style='link')=>'<a href="'+esc(url)+'" class="'+style+'" target="_blank" rel="noopener">'+label+'</a>'

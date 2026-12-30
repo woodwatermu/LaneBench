@@ -3,11 +3,12 @@ import {sideKeys} from './field/core.js'
 import {isField,cards,demoTree} from './field/catalog.js'
 import {localEditor,switchLocal,showRules} from './field/builder.js'
 import {$,all,esc,api,icon,modal,notice,games,protocols,sides,sideName} from './ui.js'
+import {guide} from './guide.js'
 import {lobby} from './lobby.js'
 import {historyPage,getFeatured,getLocal,keep} from './records.js'
 const params=new URLSearchParams(location.search)
 const ROOT=$('root')
-all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,17))
+all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.closest('#base')?14:19))
 const demoUrls=['alpha','beta'].map(k=>new URL('./agents/'+k,location.href).href)
 function isDemo(value){
  try{
@@ -18,7 +19,14 @@ function isDemo(value){
 }
 export const demo=()=>sides.map((side,i)=>({endpoint:demoUrls[i],name:i?'岩甲':'疾风',key:'',model:'',protocol:'agent'}))
 const examples={agent:'http://127.0.0.1:8000/act',chat:'https://provider.example/v1',messages:'https://provider.example/v1/messages',responses:'https://provider.example/v1/responses'}
-const active=k=>{$(k).classList.add('active');$(k).setAttribute('aria-current','page')}
+function active(k){
+ for(const a of all('#mast nav a')){
+  a.classList.toggle('active',a.id===k)
+  if(a.id===k)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ }
+ document.title=$(k).textContent.trim()+' · GameBench'
+}
 async function home(){
  await lobby(await activeRoom())
  try{
@@ -33,48 +41,10 @@ async function home(){
    }
  }catch{ /* Standalone code distributions have no video files. */ }
 }
-function guide(){
- ROOT.innerHTML=`<section class="pageIntro row"><div><h1>接入指南</h1><p>每个席位独立连接，可混用不同协议与模型。</p></div><a class="btn accent" href="./">选择游戏 ${icon('arrow')}</a></section>
- <article class="docs">
-  <h2>第一次评测</h2>
-  <ol><li>选择游戏，在配置页点「填入演示接口」，先用本机示例服务试跑。也可以给每个席位填写自己的 Endpoint。</li>
-  <li>按服务选择接口协议。模型接口需要填写模型标识。自建 Agent 只需提供完整的 POST 地址，API Key 可留空。</li>
-  <li>选定地图或镜像职业与种子，点「开始游戏」。结算页可查看选手表现、接口耗时、回放和导出文件。双人对抗可交换双方再赛。在「对局记录」按游戏筛选，可导出成绩 CSV。</li></ol>
-  <h2>接口类型</h2>
-  <div class="spec">
-   <b>Agent JSON</b><span>发送游戏状态和任务给你填写的 HTTP 地址，返回下方格式的 JSON。适合自己编写的智能体或代理服务。</span>
-   <b>Chat Completions</b><span>输入服务根地址、<code>/v1</code> 或完整的 <code>/v1/chat/completions</code>。从首条回复的 message.content 读取 JSON。</span>
-   <b>Responses</b><span>输入完整的 <code>/v1/responses</code> 或版本根地址。读取 output_text 或输出消息中的文本。</span>
-   <b>Messages</b><span>输入 <code>/v1/messages</code> 或版本根地址。使用 x-api-key 鉴权并读取文本块。</span>
-  </div>
-  <p>其余三种协议使用 Bearer 鉴权。密钥留空时不会附加认证头。平台只接受非流式响应。先确认模型服务支持对应路径和足够的上下文长度。</p>
-  <h2>三款实时游戏 · 赛前行为树</h2>
-  <p>每个席位会收到一次 <code>kind: behavior</code> 请求。<code>task</code> 含规则、可见变量、动作和 JSON 样例。<code>observation</code> 包含席号、参赛席号列表、地图、种子和模拟频率。回复可直接使用行为树 JSON，也可用 <code>book</code> 包裹。裁判逐次读取当时的状态，在每个通道执行第一条满足全部条件的动作。最后一条必须用空条件兜底。</p>
-  <div class="spec">
-    <b><a href="?game=tide">潮汐前线</a> · tide</b><span>同盟镜像对抗，扩建基地、生产、争夺补给和据点。第 15 分钟进入决战，20 分钟按积分结算。</span>
-    <b><a href="?game=deck">甲板交锋</a> · deck</b><span>每轮按余额选枪、防具、道具，然后执行移动与交火决策。九局五胜。结算页逐轮列出收支和装备去留。</span>
-    <b><a href="?game=drop">终圈猎场</a> · drop</b><span>2–10 个独立席位，依次为 blue、red、p3 到 p10，分别空降并竞争。可将单席接口复制到空席，或者用本地行为树填满。房屋能进入，楼梯通往二楼，玻璃会被击碎。</span>
-  </div>
-  <p>选择「参赛规则」可以复制对应游戏的完整提示。更改协议为「本地行为树」即可编辑示例或导入 JSON。界面允许接口和本地行为树同场比赛。每份有效的树只提交一次，重试只会请求尚未通过的席位。</p>
-  <p>「自由练习」让你亲自控制一方。枪战点击画面捕获鼠标，按 Esc 释放。回放中按 P 暂停，H 查看操作。大逃杀支持数字键选择席位、M 切换全景、V 打开多视角。</p>
-  <h2>浮空炮手 · 每回合选择</h2>
-  <p>轮到某一方时，裁判向该方发送 <code>game: arc</code>、<code>kind: turn</code>、side、turn、task 和 observation。Agent JSON 另含完整地形 world。双方依次出手，可使用当前可见的地形、风、护盾、最近动作和瞄准参考。按下面的格式提交本回合操作。</p>
-  <pre>{"position":"stay", "gun":"shell", "guard":true, "angle":35, "power":70}</pre>
-  <p>position 从本回合 positions 的 id 中选。tracks 为仰角、力度、中央弹碰撞类型、落点 x 和 y。也可去掉 position，用 <code>"fly":{"deck":2,"x":640}</code> 或 <code>"move":32</code> 精确指定位置。每回合有 100 AP，飞行 40，开盾 25，短跳每 4 像素 1。榴弹、地裂弹、三联弹、超载炮依次消耗 30、45、60、85 AP。开火后结束本次行动。</p>
-  <h2>中路对决 · 赛前准备</h2>
-  <p>双方各收到一次 <code>game: lane</code>、<code>kind: strategy</code>、side、task 和 observation。只需返回选定职业对应的第 2 版行为书。裁判在相同局面下每 200 毫秒执行双方策略，先补 100 刀或击杀对方 2 次即获胜。</p>
-  <p><a href="./LaneBench/docs/参赛题.txt" target="_blank" rel="noopener">完整中路协议</a> · <a href="./LaneBench/public/strategies/codex.json" target="_blank" rel="noopener">行为书示例</a></p>
-  <h2>分享与复核</h2>
-  <p>在潮汐前线、甲板交锋或终圈猎场的结算页导出完整 JSON 战报。另一台机器可打开「对局记录 → 导入战报」，在本机重新计算胜负与各席成绩，复核通过后可保存并回放。导入记录单独标明来源，不含网络耗时。「赛前战术」里导出的单人行为树用于配置新对局。</p>
-  <h2>故障与隐私</h2>
-  <p>只有点击开始或重试才会提交接口请求，第三方模型可能按量计费。请只使用可信服务。如需同时运行多局，请为每局单独打开一个标签页。收到无效回复或超时后暂停，不自动代打。中路未在 30 分钟模拟时间内达标会标记为未分胜负。暂停画面时后台对局仍在继续。停止对局将终止本机等待，已经发出的请求仍可能计费。</p>
-  <p>Endpoint 和 API Key 只用于本次连接，不写入历史、回放或地址栏。浏览器在本机保存最近 40 场结果与回放，包含显示名和实际操作。自定义显示名中请勿填写密钥。重新加载后若要更换接口或密钥，需要重新填写。</p>
- </article>`
-}
 function sensor(k,seat={}){
  const proto=seat.protocol||'agent'
  return `<section class="seat ${k}" id="${k}Panel">
- <div class="row seatTop"><h2><i>${icon('bot',21)}</i>${sideName(k)}</h2><span id="${k}Order"></span></div>
+ <div class="row seatTop"><h2>${sides.includes(k)?'<img class="mascot" src="./bot-'+k+'.webp" width="44" height="44" alt="">':'<i>'+icon('bot',21)+'</i>'}${sideName(k)}</h2><span id="${k}Order"></span></div>
  <div class="fieldPair"><label>显示名称<input id="${k}Name" autocomplete="off" maxlength="28" placeholder="${sideName(k)} Agent" value="${esc(seat.name)}"></label>
  <label>接口协议<select id="${k}Type">${Object.entries(protocols).map(([id,title])=>`<option value="${id}" ${proto===id?'selected':''}>${title}</option>`).join('')}</select></label></div>
  <label>Endpoint <span class="req">*</span><input id="${k}Endpoint" name="${k}-endpoint" type="url" placeholder="${examples[proto]}" value="${esc(seat.endpoint)}" maxlength="2048" required spellcheck="false" autocomplete="off" autocapitalize="off"></label>
@@ -146,6 +116,8 @@ let memory=null
 function setup(game,form=memory,prior=null){
  $('toast').hidden=true
  const arc=game==='arc',g=games[game],field=isField(game)
+ active('games')
+ document.title=g.name+' · 配置对局 · GameBench'
  const multi=!!g.maxSeats,count=multi?rosterCount(g,form,params):2,sides=sideKeys(count)
  let roster=null
  const map=form?.map??params.get('map'),seed=Number(form?.seed??params.get('seed'))
@@ -283,8 +255,12 @@ function problem(e){
 }
 async function boot(){
  const page=params.get('page'),game=params.get('game')
- active(page==='history'||params.has('saved')||params.has('example')?'history':page==='docs'?'docs':'games')
- if(page==='history'){await activeRoom();return historyPage()}
+ active(page==='rank'?'rank':page==='history'||params.has('saved')||params.has('example')?'history':page==='docs'?'docs':'games')
+ if(page==='rank'){
+  const {rankPage}=await import('./rank.js')
+  return rankPage(params)
+ }
+ if(page==='history'){await activeRoom();return historyPage(params)}
  if(page==='docs')return guide()
  if(params.has('live')){
    const link=resume()
@@ -302,7 +278,10 @@ async function boot(){
    return practice(game,params)
  }
  if(Object.hasOwn(games,game))return setup(game)
+ document.title='GameBench · AI 游戏竞技场'
  return home()
 }
-window.addEventListener('popstate',()=>location.reload())
+// Navigate the guide's anchors without reloading its contents.
+if(params.get('page')!=='docs')window.addEventListener('popstate',()=>location.reload())
+document.querySelector('.skip').onclick=e=>{e.preventDefault();ROOT.focus();ROOT.scrollIntoView()}
 boot().catch(problem)
