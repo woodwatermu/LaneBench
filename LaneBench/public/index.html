@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1017">
+<title>LaneBench · 中路对决</title>
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <a href="./" class="logo" aria-label="LaneBench 主页"><img src="./logo.svg" alt=""><strong>Lane<span>Bench</span></strong></a>
+    <nav>
+      <button id="arenaBtn" class="current"><i data-icon="arena"></i>对战台</button>
+      <button id="history"><i data-icon="history"></i>对局记录</button>
+      <button id="strategy"><i data-icon="chart"></i>行为书</button>
+      <button id="connect"><i data-icon="plug"></i>智能体接入</button>
+    </nav>
+    <div class="tools"><span id="online"><b></b>连接中</span><span class="divider"></span>
+      <button title="规则与操作" id="guide" class="iconBtn" data-icon="book"></button>
+      <button title="关闭音效" id="audio" class="iconBtn" data-icon="sound"></button>
+      <button title="对局设置" id="settings" class="iconBtn" data-icon="gear"></button>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="field"></canvas><canvas id="overlay" aria-label="3D 中路战场"></canvas>
+    <div class="shade"></div>
+    <div class="scoreboard">
+      <div class="teamPanel blue"></div>
+      <div class="clockBox">
+        <span id="blueScore">0</span><div><time id="clock">00:00</time><small id="phase">准备就绪</small></div><span id="redScore">0</span>
+      </div>
+      <div class="teamPanel red"></div>
+      <div class="objective" id="goal"></div>
+    </div>
+    <button id="full" title="全屏观战" class="glass iconBtn" data-icon="full"></button>
+    <div class="hudLeft">
+      <button class="glass" id="events"><i data-icon="list"></i><span>战报</span></button>
+      <span class="split"></span>
+      <span class="wave" id="wave"></span>
+    </div>
+    <div class="hudRight">
+      <button class="glass" id="view" title="观战视角"></button>
+      <button class="glass iconBtn" id="range" title="防御塔攻击范围" data-icon="tower"></button>
+      <button class="glass" id="shop" title="查看双方装备"><i data-icon="bag"></i><span>装备</span></button>
+    </div>
+    <div id="liveNodes" hidden></div>
+    <div id="banner" hidden></div>
+    <div id="skills" hidden></div>
+    <div id="waiting" hidden></div>
+    <aside id="feed" hidden></aside>
+    <div id="end" hidden></div>
+    <div id="toast"></div>
+  </main>
+  <footer id="controls">
+    <section class="heroes">
+      <div class="label">镜像英雄<button id="heroInfo" title="英雄技能" data-icon="info" data-size="15"></button></div>
+      <div id="picks"></div>
+    </section>
+    <span class="divider"></span>
+    <section class="players">
+      <div><div class="label"><i class="dot blue"></i>蓝方控制</div><button id="blueMode" class="mode blue"></button></div>
+      <em>VS</em>
+      <div><div class="label"><i class="dot red"></i>红方控制</div><button id="redMode" class="mode red"></button></div>
+    </section>
+    <section class="controls">
+      <button id="speed" title="对局倍速"></button>
+      <button id="reset" title="重置对局" data-icon="reset" data-size="20"></button>
+      <button id="play" class="primary"></button>
+    </section>
+  </footer>
+  <div id="timeline" hidden></div>
+  <div id="menu" hidden></div>
+  <dialog id="modal"></dialog>
+  <input id="import" type="file" accept=".json,application/json" hidden>
+</div>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

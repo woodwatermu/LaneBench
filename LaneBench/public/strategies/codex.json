@@ -1,0 +1,1079 @@
+{
+  "version": 2,
+  "title": "潮汐三策",
+  "doctrine": [
+    "同一套决策每拍从头判断。先处理塔锁、致命伤和能兑现的终结，再争取兵线收益。",
+    "把敌方技能冷却看作换血窗口。对方能反打时留出退路，等对方交盾、交位移或被定身后再投入重击。",
+    "兵线领先时用补刀迫使对方靠近。敌人撤退就收兵，接近百刀时优先兑现尾刀。守塔只为争取恢复和清线时间。",
+    "三路出装都考虑镜像伤害类型。战士和射手补物防，法师补法防，持续作战职业用普攻吸血降低回城成本。"
+  ],
+  "roles": {
+    "warrior": {
+      "plan": "逆潮架刃。先提高一刀的斩杀线，再补物防和续航。只在护盾或敌方技能空窗里近身，御刃吸收还击，趁敌盾消失后以断岳和突进收尾。非优势期用兵线掩护撤离，疾风斩可随时转作逃生。",
+      "build": [
+        "blade",
+        "plate",
+        "fang",
+        "boots",
+        "bow",
+        "veil"
+      ],
+      "rules": [
+        {
+          "label": "泉水内等生命恢复再出门",
+          "when": [
+            "home",
+            "hp<0.96"
+          ],
+          "move": "hold"
+        },
+        {
+          "label": "被塔锁定立刻突进撤离",
+          "when": [
+            "locked",
+            "q"
+          ],
+          "move": "retreat",
+          "skill": "q",
+          "aim": "home"
+        },
+        {
+          "label": "塔锁未解除时停止交战",
+          "when": [
+            "locked"
+          ],
+          "move": "retreat"
+        },
+        {
+          "label": "残血对手进入斩杀扇面时断岳收尾",
+          "when": [
+            "r",
+            "d<=3.12",
+            "enemyHp<0.41",
+            "lethal"
+          ],
+          "move": "chase",
+          "gap": 1.1,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "用护盾同时挡住致命反击和横扫对手",
+          "when": [
+            "e",
+            "d<2.35",
+            "threatened"
+          ],
+          "move": "retreat",
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "self"
+        },
+        {
+          "label": "对手无盾且重伤时突进追击",
+          "when": [
+            "q",
+            "lethal",
+            "d<=3.8",
+            "enemyHp<0.23",
+            "!enemyShield"
+          ],
+          "move": "chase",
+          "gap": 1.05,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0.1
+        },
+        {
+          "label": "敌方爆发足以击杀时留命撤回",
+          "when": [
+            "threatened",
+            "q",
+            "!shield"
+          ],
+          "move": "home",
+          "skill": "q",
+          "aim": "home"
+        },
+        {
+          "label": "近身危险且护盾未好时脱离",
+          "when": [
+            "threatened",
+            "!shield"
+          ],
+          "move": "home",
+          "attack": "auto"
+        },
+        {
+          "label": "远离兵线且安全时原地回城",
+          "when": [
+            "hp<0.36",
+            "d>9",
+            "enemyCount==0",
+            "x>-2"
+          ],
+          "recall": true
+        },
+        {
+          "label": "重伤靠突进拉开距离",
+          "when": [
+            "hp<0.35",
+            "q",
+            "x>-10"
+          ],
+          "move": "home",
+          "skill": "q",
+          "aim": "home"
+        },
+        {
+          "label": "重伤时后撤并拦截追击",
+          "when": [
+            "hp<0.36"
+          ],
+          "move": "home",
+          "attack": "auto"
+        },
+        {
+          "label": "已撤到塔下时顺势回泉补满",
+          "when": [
+            "x<-8.5",
+            "hp<0.71"
+          ],
+          "move": "home",
+          "attack": "farm"
+        },
+        {
+          "label": "决胜尾刀不让给己方小兵",
+          "when": [
+            "cs>=98",
+            "last"
+          ],
+          "move": "farm",
+          "gap": 1.35,
+          "attack": "last"
+        },
+        {
+          "label": "敌人贴身时先横扫开盾",
+          "when": [
+            "e",
+            "d<2.28"
+          ],
+          "move": "chase",
+          "gap": 1.2,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "self"
+        },
+        {
+          "label": "让敌方护盾自然消退",
+          "when": [
+            "enemyShield",
+            "!shield",
+            "d<4.2"
+          ],
+          "move": "retreat",
+          "attack": "farm"
+        },
+        {
+          "label": "敌方掉血过半时趁收招重斩",
+          "when": [
+            "r",
+            "d<=3.05",
+            "!enemyShield",
+            "enemyHp<0.54"
+          ],
+          "move": "chase",
+          "gap": 1.15,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "敌盾冷却时突进接普攻",
+          "when": [
+            "q",
+            "d<4.25",
+            "enemyE>1",
+            "!enemyShield",
+            "hp>=0.48"
+          ],
+          "move": "chase",
+          "gap": 1.1,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0.1
+        },
+        {
+          "label": "锁定可以立刻收走的尾刀",
+          "when": [
+            "last",
+            "aa"
+          ],
+          "move": "farm",
+          "gap": 1.35,
+          "attack": "last"
+        },
+        {
+          "label": "敌兵包围且没有盾时回拉",
+          "when": [
+            "enemyCount>allyCount",
+            "enemyCount>=2",
+            "!shield",
+            "aggro"
+          ],
+          "move": "retreat",
+          "attack": "farm"
+        },
+        {
+          "label": "己方有盾时贴身连续压制",
+          "when": [
+            "shield",
+            "!enemyShield",
+            "d<3.4"
+          ],
+          "move": "chase",
+          "gap": 1.1,
+          "attack": "enemy"
+        },
+        {
+          "label": "险胜率低时拒绝等冷却的肉搏",
+          "when": [
+            "d<3.3",
+            "!e",
+            "!shield",
+            "hp<enemyHp",
+            "!q"
+          ],
+          "move": "retreat",
+          "attack": "auto"
+        },
+        {
+          "label": "有盾可接后手时主动突进争夺先手",
+          "when": [
+            "q",
+            "e",
+            "!enemyShield",
+            "hp>0.66",
+            "d<3.72",
+            "enemyCount<=allyCount"
+          ],
+          "move": "chase",
+          "gap": 1.2,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0.08
+        },
+        {
+          "label": "对手走远时横扫密集兵线",
+          "when": [
+            "pack>=2",
+            "e",
+            "d>5.5"
+          ],
+          "move": "farm",
+          "gap": 1.15,
+          "attack": "farm",
+          "skill": "e",
+          "aim": "self"
+        },
+        {
+          "label": "冷却期间借疾风斩收走残兵",
+          "when": [
+            "qLast",
+            "q",
+            "farmDist<4.1",
+            "d>5.7"
+          ],
+          "move": "farm",
+          "gap": 1.15,
+          "attack": "minion",
+          "skill": "q",
+          "aim": "minion",
+          "lead": 0.07
+        },
+        {
+          "label": "敌方缺少突进时保持普攻压制",
+          "when": [
+            "d<2.5",
+            "enemyQ>0.8",
+            "life>=enemyLife",
+            "!enemyShield"
+          ],
+          "move": "kite",
+          "gap": 1.42,
+          "attack": "enemy"
+        },
+        {
+          "label": "贴近补刀对象持续清线",
+          "when": [
+            "minions"
+          ],
+          "move": "farm",
+          "gap": 1.28,
+          "attack": "farm"
+        },
+        {
+          "label": "敌方离线且己方有兵时压低敌塔",
+          "when": [
+            "tower",
+            "tanked",
+            "d>9",
+            "!aggro",
+            "hp>0.58"
+          ],
+          "move": "push",
+          "gap": 1.86,
+          "attack": "tower"
+        },
+        {
+          "label": "经济领先时逼退无盾对手",
+          "when": [
+            "ahead",
+            "enemy",
+            "!enemyHome",
+            "!enemyShield",
+            "e",
+            "hp>0.66"
+          ],
+          "move": "chase",
+          "gap": 1.35,
+          "attack": "enemy"
+        },
+        {
+          "label": "没有可靠进场机会就随兵线推进",
+          "when": [],
+          "move": "lane",
+          "gap": 1.18,
+          "attack": "auto"
+        }
+      ]
+    },
+    "mage": {
+      "plan": "月锁回澜。以回能与冷却支撑反复施法，第二件提高法抗。先把月蚀落在对方脚下，在定身刚生效时用星坠，接穿透星流。用侧移躲避反击，无法稳定命中时保留大招，将能量转成补刀。",
+      "build": [
+        "book",
+        "veil",
+        "orb",
+        "boots",
+        "plate",
+        "bow"
+      ],
+      "rules": [
+        {
+          "label": "泉水内补齐生命和能量",
+          "when": [
+            "home",
+            "hp<0.96"
+          ],
+          "move": "hold"
+        },
+        {
+          "label": "受到塔锁时第一时间退离",
+          "when": [
+            "locked"
+          ],
+          "move": "retreat"
+        },
+        {
+          "label": "定身尚足以覆盖落地时间时立即降下星坠",
+          "when": [
+            "r",
+            "enemyRootSec>=0.72",
+            "d<7.4"
+          ],
+          "move": "kite",
+          "gap": 5.65,
+          "attack": "auto",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "近身威胁下边退边定住追击者",
+          "when": [
+            "e",
+            "threatened",
+            "!enemyRoot",
+            "d<=6.55"
+          ],
+          "move": "home",
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "没有被定身时优先走出弹道和落点",
+          "when": [
+            "dodging",
+            "!rooted"
+          ],
+          "move": "dodge",
+          "attack": "auto"
+        },
+        {
+          "label": "用星流命中可击杀的残血英雄",
+          "when": [
+            "q",
+            "lethal",
+            "d<7.35",
+            "enemyHp<0.22"
+          ],
+          "move": "retreat",
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0.15
+        },
+        {
+          "label": "敌方爆发可致死时立刻拉开",
+          "when": [
+            "threatened",
+            "!rooted"
+          ],
+          "move": "home",
+          "attack": "auto"
+        },
+        {
+          "label": "被定住时先把对手也留在原地",
+          "when": [
+            "rooted",
+            "e",
+            "!enemyRoot",
+            "d<=6.72"
+          ],
+          "move": "retreat",
+          "attack": "auto",
+          "skill": "e",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "无人干扰时以回城节省赶路时间",
+          "when": [
+            "hp<0.39",
+            "d>9",
+            "enemyCount==0",
+            "x>-2"
+          ],
+          "recall": true
+        },
+        {
+          "label": "撤退时在脚下拦截追兵",
+          "when": [
+            "hp<0.4",
+            "e",
+            "d<6.6",
+            "!enemyRoot"
+          ],
+          "move": "home",
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "enemy",
+          "lead": 0.03
+        },
+        {
+          "label": "危险血量时沿回家方向施放穿透弹",
+          "when": [
+            "hp<0.39",
+            "q",
+            "d<7.55"
+          ],
+          "move": "home",
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0.18
+        },
+        {
+          "label": "低血量时回泉恢复",
+          "when": [
+            "hp<0.39"
+          ],
+          "move": "home",
+          "attack": "auto"
+        },
+        {
+          "label": "撤到己方塔深处后继续补给",
+          "when": [
+            "x<-8",
+            "hp<0.7"
+          ],
+          "move": "home",
+          "attack": "farm"
+        },
+        {
+          "label": "接近补刀目标时拿下决胜一击",
+          "when": [
+            "cs>=98",
+            "aa",
+            "last"
+          ],
+          "move": "farm",
+          "gap": 3.95,
+          "attack": "last"
+        },
+        {
+          "label": "把月蚀中心放在有效控制距离内",
+          "when": [
+            "e",
+            "d<=6.53",
+            "!enemyRoot",
+            "!enemyHome"
+          ],
+          "move": "strafe",
+          "gap": 5.6,
+          "attack": "auto",
+          "skill": "e",
+          "aim": "enemy",
+          "lead": 0.03
+        },
+        {
+          "label": "定身结束前补上穿透伤害",
+          "when": [
+            "q",
+            "enemyRoot",
+            "d<=7.5"
+          ],
+          "move": "strafe",
+          "gap": 4.35,
+          "attack": "auto",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "近距离抓住缺乏走位空间的低血目标",
+          "when": [
+            "r",
+            "lethal",
+            "d<6.9",
+            "enemyHp<0.37",
+            "eCD>1.4"
+          ],
+          "move": "kite",
+          "gap": 5.35,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0.18
+        },
+        {
+          "label": "常规普攻锁定预判尾刀",
+          "when": [
+            "aa",
+            "last"
+          ],
+          "move": "farm",
+          "gap": 4,
+          "attack": "last"
+        },
+        {
+          "label": "月蚀生效前暂存星坠所需能量",
+          "when": [
+            "r",
+            "energy<59",
+            "eCD>4.8",
+            "d<7.2"
+          ],
+          "move": "strafe",
+          "gap": 5.65,
+          "attack": "auto"
+        },
+        {
+          "label": "用长射程穿透弹消耗靠近的敌人",
+          "when": [
+            "q",
+            "d<=7.48",
+            "energy>=37",
+            "!enemyHome"
+          ],
+          "move": "strafe",
+          "gap": 5.8,
+          "attack": "auto",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0.21
+        },
+        {
+          "label": "对手进入普攻圈时边打边退",
+          "when": [
+            "d<4.35",
+            "enemyE<0.6",
+            "!enemyRoot"
+          ],
+          "move": "retreat",
+          "attack": "auto"
+        },
+        {
+          "label": "星流优先收取可斩杀的弩车",
+          "when": [
+            "q",
+            "qLast",
+            "siege",
+            "farmDist<7.4"
+          ],
+          "move": "farm",
+          "gap": 4.06,
+          "attack": "farm",
+          "skill": "q",
+          "aim": "minion",
+          "lead": 0.13
+        },
+        {
+          "label": "对手暂时远离时以穿透弹收兵",
+          "when": [
+            "q",
+            "qLast",
+            "farmDist<7.36",
+            "d>6.4"
+          ],
+          "move": "farm",
+          "gap": 3.95,
+          "attack": "minion",
+          "skill": "q",
+          "aim": "minion",
+          "lead": 0.13
+        },
+        {
+          "label": "空线期间用星流贯穿兵群",
+          "when": [
+            "q",
+            "minions",
+            "farmDist<7.35",
+            "energy>63",
+            "d>8.2"
+          ],
+          "move": "farm",
+          "gap": 4,
+          "attack": "farm",
+          "skill": "q",
+          "aim": "pack",
+          "lead": 0.1
+        },
+        {
+          "label": "敌方法术真空期抢一次普攻",
+          "when": [
+            "d<=5.25",
+            "enemyE>1.4",
+            "enemyQ>0.65",
+            "hp>=enemyHp"
+          ],
+          "move": "kite",
+          "gap": 4.08,
+          "attack": "enemy"
+        },
+        {
+          "label": "对手具备控制时横移保持安全距离",
+          "when": [
+            "d<5.65",
+            "enemyE<0.72"
+          ],
+          "move": "strafe",
+          "gap": 6.15,
+          "attack": "farm"
+        },
+        {
+          "label": "优先在普攻边缘积累补刀",
+          "when": [
+            "minions"
+          ],
+          "move": "farm",
+          "gap": 4.05,
+          "attack": "farm"
+        },
+        {
+          "label": "对手回城时利用兵线消磨塔血",
+          "when": [
+            "tower",
+            "tanked",
+            "d>10",
+            "!aggro",
+            "hp>0.7"
+          ],
+          "move": "push",
+          "gap": 4.15,
+          "attack": "tower"
+        },
+        {
+          "label": "兵线间隙保持月蚀的施法距离",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "d<8.35"
+          ],
+          "move": "strafe",
+          "gap": 6.05,
+          "attack": "auto"
+        },
+        {
+          "label": "留在己方兵线后排等待机会",
+          "when": [],
+          "move": "lane",
+          "gap": 3.3,
+          "attack": "farm"
+        }
+      ]
+    },
+    "ranger": {
+      "plan": "回风留羽。先利用吸血维持在线，再用弓和护甲增强持续交火。以追羽先手压制并加快普攻，诱出敌人翻滚再施放箭阵。保留掠影躲致命技能，普攻间隙拉开，缺血时把安全距离内的兵线转化为续航。",
+      "build": [
+        "fang",
+        "bow",
+        "plate",
+        "blade",
+        "boots",
+        "veil"
+      ],
+      "rules": [
+        {
+          "label": "泉水恢复到足以再次出战",
+          "when": [
+            "home",
+            "hp<0.96"
+          ],
+          "move": "hold"
+        },
+        {
+          "label": "被塔锁定时用掠影脱离",
+          "when": [
+            "locked",
+            "e"
+          ],
+          "move": "retreat",
+          "skill": "e",
+          "aim": "home"
+        },
+        {
+          "label": "离开防御塔锁定区",
+          "when": [
+            "locked"
+          ],
+          "move": "retreat"
+        },
+        {
+          "label": "对准规避点翻滚躲开危险技能",
+          "when": [
+            "dodging",
+            "e"
+          ],
+          "move": "dodge",
+          "attack": "auto",
+          "skill": "e",
+          "aim": "dodge"
+        },
+        {
+          "label": "翻滚冷却时用走位避让",
+          "when": [
+            "dodging",
+            "!rooted"
+          ],
+          "move": "dodge",
+          "attack": "auto"
+        },
+        {
+          "label": "致命伤到来前向己方翻滚护身",
+          "when": [
+            "threatened",
+            "e"
+          ],
+          "move": "home",
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "home"
+        },
+        {
+          "label": "目标残血时用高速穿透箭完成击杀",
+          "when": [
+            "lethal",
+            "q",
+            "d<7.68",
+            "enemyHp<0.2",
+            "!enemyShield"
+          ],
+          "move": "kite",
+          "gap": 4.65,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0.12
+        },
+        {
+          "label": "危险时朝后移动同时减速追兵",
+          "when": [
+            "threatened",
+            "r",
+            "d<7.15"
+          ],
+          "move": "home",
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0.13
+        },
+        {
+          "label": "脱离对手的致命射程",
+          "when": [
+            "threatened"
+          ],
+          "move": "home",
+          "attack": "auto"
+        },
+        {
+          "label": "周围没有干扰时提早回城",
+          "when": [
+            "hp<0.32",
+            "d>9",
+            "enemyCount==0",
+            "x>-2"
+          ],
+          "recall": true
+        },
+        {
+          "label": "被追击时翻滚撤出普攻范围",
+          "when": [
+            "hp<0.36",
+            "e",
+            "d<5.8"
+          ],
+          "move": "home",
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "home"
+        },
+        {
+          "label": "血量偏低时沿途攻击恢复",
+          "when": [
+            "hp<0.34"
+          ],
+          "move": "home",
+          "attack": "farm"
+        },
+        {
+          "label": "到达己方塔后继续补给",
+          "when": [
+            "x<-9",
+            "hp<0.68"
+          ],
+          "move": "home",
+          "attack": "farm"
+        },
+        {
+          "label": "接近终点时优先收取最后几刀",
+          "when": [
+            "cs>=97",
+            "last",
+            "aa"
+          ],
+          "move": "farm",
+          "gap": 4.45,
+          "attack": "last"
+        },
+        {
+          "label": "敌方翻滚冷却时以箭阵封锁退路",
+          "when": [
+            "r",
+            "d<7.28",
+            "enemyE>0.6",
+            "!enemyHome"
+          ],
+          "move": "kite",
+          "gap": 4.58,
+          "attack": "auto",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0.14
+        },
+        {
+          "label": "穿透箭先手并开启攻速窗口",
+          "when": [
+            "q",
+            "d<7.62",
+            "!enemyHome"
+          ],
+          "move": "kite",
+          "gap": 4.52,
+          "attack": "auto",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0.15
+        },
+        {
+          "label": "对手贴近时侧跳拉开并获得护盾",
+          "when": [
+            "e",
+            "d<4.1",
+            "!shield",
+            "enemyR>0.7"
+          ],
+          "move": "kite",
+          "gap": 5.6,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "move"
+        },
+        {
+          "label": "敌方攻速爆发期以护盾承接普攻",
+          "when": [
+            "e",
+            "d<5.24",
+            "enemyQ>2.6",
+            "!shield",
+            "enemyLevel<4"
+          ],
+          "move": "strafe",
+          "gap": 4.78,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "move"
+        },
+        {
+          "label": "不浪费普攻可以拿到的兵线收入",
+          "when": [
+            "aa",
+            "last"
+          ],
+          "move": "farm",
+          "gap": 4.48,
+          "attack": "last"
+        },
+        {
+          "label": "对手不交位移时用箭阵逼退低血目标",
+          "when": [
+            "r",
+            "d<6.66",
+            "enemyHp<0.46",
+            "!enemyShield"
+          ],
+          "move": "kite",
+          "gap": 4.65,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0.16
+        },
+        {
+          "label": "受集火时退到己方前排后方",
+          "when": [
+            "aggro",
+            "enemyCount>=2",
+            "!shield",
+            "enemyCount>allyCount"
+          ],
+          "move": "retreat",
+          "attack": "farm"
+        },
+        {
+          "label": "血量落后时不和有盾目标硬拼",
+          "when": [
+            "enemyShield",
+            "hp<enemyHp",
+            "d<5.45",
+            "!shield"
+          ],
+          "move": "retreat",
+          "attack": "farm"
+        },
+        {
+          "label": "抓住对手普攻间隔打一箭",
+          "when": [
+            "aa",
+            "d<=5.2",
+            "enemyAA>0.25",
+            "!enemyShield"
+          ],
+          "move": "kite",
+          "gap": 4.62,
+          "attack": "enemy"
+        },
+        {
+          "label": "敌人走远时用穿透箭收残兵",
+          "when": [
+            "q",
+            "qLast",
+            "farmDist<=7.55",
+            "d>6.55"
+          ],
+          "move": "farm",
+          "gap": 4.52,
+          "attack": "farm",
+          "skill": "q",
+          "aim": "minion",
+          "lead": 0.1
+        },
+        {
+          "label": "主动争夺线权并开启清兵加速",
+          "when": [
+            "q",
+            "energy>54",
+            "minions",
+            "farmDist<=7.3",
+            "d>8"
+          ],
+          "move": "farm",
+          "gap": 4.45,
+          "attack": "farm",
+          "skill": "q",
+          "aim": "pack",
+          "lead": 0.1
+        },
+        {
+          "label": "生命充裕时持续走射压低对手血线",
+          "when": [
+            "d<5.65",
+            "hp>=enemyHp",
+            "!enemyShield"
+          ],
+          "move": "kite",
+          "gap": 4.59,
+          "attack": "enemy"
+        },
+        {
+          "label": "普攻未好且对手逼近时反向拉扯",
+          "when": [
+            "!aa",
+            "d<5.3"
+          ],
+          "move": "kite",
+          "gap": 5.33,
+          "attack": "auto"
+        },
+        {
+          "label": "持续攻击兵线吸血和争取尾刀",
+          "when": [
+            "minions"
+          ],
+          "move": "farm",
+          "gap": 4.52,
+          "attack": "farm"
+        },
+        {
+          "label": "确保有兵承伤才推进拆塔",
+          "when": [
+            "tower",
+            "tanked",
+            "!aggro",
+            "d>10",
+            "hp>0.68"
+          ],
+          "move": "push",
+          "gap": 4.65,
+          "attack": "tower"
+        },
+        {
+          "label": "没有目标时跟随己方前排",
+          "when": [],
+          "move": "lane",
+          "gap": 3.35,
+          "attack": "auto"
+        }
+      ]
+    }
+  }
+}

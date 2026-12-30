@@ -1,0 +1,1277 @@
+{
+  "version": 2,
+  "title": "铁壁断脉流",
+  "doctrine": [
+    "镜像对局先筑针对性防装：物伤镜像首出山岳重甲接饮虹形成护甲吸血乘算优势，法伤镜像首出镜月法袍接潮生秘典彻底封死四级爆发并掌控能量续航",
+    "严守赛点与生存底线：泉水补满再出避免残血反复进退，被塔锁定立刻脱战，赛点斩杀果断越塔终结，敌赛点受威胁提前撤离",
+    "围绕关键控制与冷却博弈：法师月蚀定身后零预判必中星坠，射手留掠影秒躲落翎阵并专抓敌无位移期落大，战士以御刃护盾换血并以断岳精准收割残血",
+    "双胜路径并行推进：安全期优先锁死普攻与技能尾刀，对手阵亡或回泉时速清兵群推塔扩大经济与补刀优势"
+  ],
+  "roles": {
+    "warrior": {
+      "plan": "战士镜像全部伤害均为物理，首出山岳重甲大幅放大有效生命与御刃最大生命护盾，第二件饮虹将护甲与吸血乘算联动实现持续压制与兵线续航，随后补追风弓、裂空刃、流光之靴与镜月法袍。对线以疾风斩配御刃近身换血并抢补残血尾刀，保留断岳用于残血斩杀，低血时反向疾风斩向泉水逃生，赛点期具备斩杀线即果断越塔收尾。",
+      "build": [
+        "plate",
+        "fang",
+        "bow",
+        "blade",
+        "boots",
+        "veil"
+      ],
+      "rules": [
+        {
+          "label": "泉水回满状态再出击",
+          "when": [
+            "home",
+            "hp<0.92"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "赛点断岳越塔决胜",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "r",
+            "d<=3.3",
+            "hp>0.18"
+          ],
+          "move": "chase",
+          "gap": 1.2,
+          "dive": true,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "赛点疾风斩越塔决胜",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "q",
+            "d<=3.8",
+            "hp>0.2"
+          ],
+          "move": "chase",
+          "gap": 1.2,
+          "dive": true,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "赛点贴身越塔终结",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "d<=3",
+            "hp>0.2"
+          ],
+          "move": "chase",
+          "gap": 1.1,
+          "dive": true,
+          "attack": "enemy"
+        },
+        {
+          "label": "塔外断岳直接斩杀",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "r",
+            "d<=3.3",
+            "!diveRisk"
+          ],
+          "move": "chase",
+          "gap": 1.2,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "高血量越塔断岳收割",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "r",
+            "d<=3.3",
+            "hp>0.48"
+          ],
+          "move": "chase",
+          "gap": 1.2,
+          "dive": true,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "塔锁开御刃护盾脱战",
+          "when": [
+            "locked",
+            "e"
+          ],
+          "move": "retreat",
+          "attack": "none",
+          "skill": "e",
+          "aim": "self"
+        },
+        {
+          "label": "被塔锁定立即后撤",
+          "when": [
+            "locked"
+          ],
+          "move": "retreat",
+          "attack": "none"
+        },
+        {
+          "label": "残血疾风斩向泉逃生",
+          "when": [
+            "enemy",
+            "hp<0.24",
+            "!lethal",
+            "q",
+            "d<5",
+            "x>-12.5"
+          ],
+          "move": "home",
+          "attack": "none",
+          "skill": "q",
+          "aim": "home"
+        },
+        {
+          "label": "残血御刃开盾撤向泉水",
+          "when": [
+            "enemy",
+            "hp<0.28",
+            "!lethal",
+            "e",
+            "d<3.2"
+          ],
+          "move": "home",
+          "attack": "none",
+          "skill": "e",
+          "aim": "self"
+        },
+        {
+          "label": "敌赛点受威胁果断回泉",
+          "when": [
+            "enemy",
+            "enemyKills==1",
+            "threatened",
+            "hp<0.38",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "残血安全撤回泉水",
+          "when": [
+            "hp<0.24",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "近家低血顺路进泉补满",
+          "when": [
+            "x<-10.5",
+            "hp<0.7",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "敌阵亡兵清安全读条回城",
+          "when": [
+            "!enemy",
+            "enemyRespawn>3.4",
+            "hp<0.55",
+            "x>0",
+            "enemyCount==0"
+          ],
+          "move": "hold",
+          "attack": "none",
+          "recall": true
+        },
+        {
+          "label": "疾风斩追击斩杀",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "q",
+            "d<=3.75",
+            "!diveRisk"
+          ],
+          "move": "chase",
+          "gap": 1.2,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "御刃贴脸斩杀",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "e",
+            "d<=2.35",
+            "!diveRisk"
+          ],
+          "move": "chase",
+          "gap": 1.2,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "enemy"
+        },
+        {
+          "label": "贴身追击普攻收割",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "d<=4.5",
+            "!diveRisk"
+          ],
+          "move": "chase",
+          "gap": 1.1,
+          "attack": "enemy"
+        },
+        {
+          "label": "敌半血以下断岳重斩",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "r",
+            "d<=3.2",
+            "enemyHp<0.48",
+            "!diveRisk"
+          ],
+          "move": "chase",
+          "gap": 1.3,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "规避范围技同时开盾反击",
+          "when": [
+            "dodging",
+            "!rooted",
+            "e",
+            "d<=2.4"
+          ],
+          "move": "dodge",
+          "attack": "auto",
+          "skill": "e",
+          "aim": "enemy"
+        },
+        {
+          "label": "走位规避危险技能",
+          "when": [
+            "dodging",
+            "!rooted"
+          ],
+          "move": "dodge",
+          "attack": "auto"
+        },
+        {
+          "label": "近身御刃开盾减速换血",
+          "when": [
+            "enemy",
+            "e",
+            "d<=2.35",
+            "!diveRisk",
+            "hp>=0.32"
+          ],
+          "move": "chase",
+          "gap": 1.3,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "enemy"
+        },
+        {
+          "label": "安全期优先普攻尾刀",
+          "when": [
+            "last",
+            "farmDist<=3.4",
+            "!diveRisk",
+            "hp>=0.28"
+          ],
+          "move": "farm",
+          "gap": 1.4,
+          "attack": "last"
+        },
+        {
+          "label": "疾风斩抢补普攻不及的尾刀",
+          "when": [
+            "qLast",
+            "!last",
+            "q",
+            "farmDist<=3.7",
+            "!diveRisk",
+            "energy>=34"
+          ],
+          "move": "farm",
+          "gap": 1.4,
+          "attack": "last",
+          "skill": "q",
+          "aim": "minion"
+        },
+        {
+          "label": "双技能就绪疾风斩突进换血",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "q",
+            "e",
+            "d<=3.7",
+            "!diveRisk",
+            "hp>=0.45",
+            "enemyCount<=3"
+          ],
+          "move": "chase",
+          "gap": 1.3,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "血量占优疾风斩压制",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "q",
+            "d<=3.7",
+            "!diveRisk",
+            "hp>=0.42",
+            "hp>=enemyHp",
+            "enemyCount<=3"
+          ],
+          "move": "chase",
+          "gap": 1.3,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "近身交锋持续对打不吃白亏",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "d<=2.6",
+            "!diveRisk",
+            "hp>=0.4"
+          ],
+          "move": "chase",
+          "gap": 1.3,
+          "attack": "enemy"
+        },
+        {
+          "label": "敌不在线疾风斩速清兵群",
+          "when": [
+            "d>8.5",
+            "q",
+            "pack>=2",
+            "farmDist<=3.7",
+            "!diveRisk",
+            "energy>=42"
+          ],
+          "move": "farm",
+          "gap": 1.4,
+          "attack": "farm",
+          "skill": "q",
+          "aim": "pack"
+        },
+        {
+          "label": "敌不在线带兵拆塔",
+          "when": [
+            "d>8.5",
+            "tower",
+            "tanked",
+            "!minions"
+          ],
+          "move": "push",
+          "gap": 1.6,
+          "attack": "tower"
+        },
+        {
+          "label": "劣势残血退守己塔补刀",
+          "when": [
+            "enemy",
+            "hp<0.42",
+            "hp<enemyHp",
+            "d<5.2"
+          ],
+          "move": "guard",
+          "attack": "last"
+        },
+        {
+          "label": "默认跟线推进发育",
+          "when": [],
+          "move": "lane",
+          "gap": 1.5,
+          "attack": "farm"
+        }
+      ]
+    },
+    "mage": {
+      "plan": "法师镜像核心伤害来自法术爆发，首出镜月法袍获得高额生命与魔抗，既杜绝被对手一套秒杀又能在换血百分比上反超纯法强装；第二件潮生秘典彻底解决能量回复并提供冷却缩减与清线法强，第三件星界法珠穿透对手魔抗，后续补流光之靴、山岳重甲与饮虹。操作上优先走位躲避弹道与落点，保留星坠专打月蚀定身后的零预判必中连招，利用星流穿透同时兼顾消耗与远距尾刀。",
+      "build": [
+        "veil",
+        "book",
+        "orb",
+        "boots",
+        "plate",
+        "fang"
+      ],
+      "rules": [
+        {
+          "label": "泉水回满状态再出击",
+          "when": [
+            "home",
+            "hp<0.92"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "赛点定身星坠越塔决胜",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "enemyRoot",
+            "r",
+            "d<=6.9",
+            "hp>0.15"
+          ],
+          "move": "strafe",
+          "gap": 5.8,
+          "dive": true,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "赛点星流越塔决胜",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "q",
+            "d<=7.5",
+            "hp>0.15"
+          ],
+          "move": "strafe",
+          "gap": 6.2,
+          "dive": true,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "赛点星坠越塔决胜",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "r",
+            "d<=6.9",
+            "hp>0.15"
+          ],
+          "move": "strafe",
+          "gap": 5.8,
+          "dive": true,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "被塔锁定立即脱战",
+          "when": [
+            "locked"
+          ],
+          "move": "retreat",
+          "attack": "none"
+        },
+        {
+          "label": "敌赛点受威胁果断回泉",
+          "when": [
+            "enemy",
+            "enemyKills==1",
+            "threatened",
+            "hp<0.38",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "残血安全撤回泉水",
+          "when": [
+            "hp<0.24",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "近家低血顺路进泉补满",
+          "when": [
+            "x<-10.5",
+            "hp<0.7",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "敌阵亡兵清安全读条回城",
+          "when": [
+            "!enemy",
+            "enemyRespawn>3.4",
+            "hp<0.55",
+            "x>0",
+            "enemyCount==0"
+          ],
+          "move": "hold",
+          "attack": "none",
+          "recall": true
+        },
+        {
+          "label": "规避同时星坠反击定身目标",
+          "when": [
+            "dodging",
+            "!rooted",
+            "enemy",
+            "enemyRoot",
+            "enemyRootSec>=0.45",
+            "r",
+            "d<=6.9"
+          ],
+          "move": "dodge",
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "规避同时星流反击消耗",
+          "when": [
+            "dodging",
+            "!rooted",
+            "enemy",
+            "q",
+            "d<=7.4",
+            "energy>=30"
+          ],
+          "move": "dodge",
+          "attack": "last",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "优先横向走位规避技能",
+          "when": [
+            "dodging",
+            "!rooted"
+          ],
+          "move": "dodge",
+          "attack": "last"
+        },
+        {
+          "label": "月蚀定身零预判必中星坠",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "enemyRoot",
+            "enemyRootSec>=0.45",
+            "r",
+            "d<=6.9"
+          ],
+          "move": "strafe",
+          "gap": 5.5,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "定身期间零预判必中星流",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "enemyRoot",
+            "q",
+            "d<=7.5"
+          ],
+          "move": "strafe",
+          "gap": 5.2,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy",
+          "lead": 0
+        },
+        {
+          "label": "星流远程精准斩杀",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "q",
+            "d<=7.5",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 5.8,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "星坠收割残血目标",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "r",
+            "d<=6.9",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 5.8,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "残血追击普攻补刀斩杀",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "d<=5.2",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 4.2,
+          "attack": "enemy"
+        },
+        {
+          "label": "蓄足能量月蚀起手接星坠",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "e",
+            "r",
+            "d<=6.2",
+            "energy>=54",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 5.4,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "enemy"
+        },
+        {
+          "label": "大招冷却时月蚀定身换血",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "e",
+            "!r",
+            "d<=6.1",
+            "energy>=40",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 5.3,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "enemy"
+        },
+        {
+          "label": "星流远距抢补残血尾刀",
+          "when": [
+            "qLast",
+            "!last",
+            "q",
+            "farmDist<=7.5",
+            "energy>=26"
+          ],
+          "move": "farm",
+          "gap": 4.3,
+          "attack": "last",
+          "skill": "q",
+          "aim": "minion"
+        },
+        {
+          "label": "安全距离优先普攻尾刀",
+          "when": [
+            "last",
+            "farmDist<=5.6",
+            "!diveRisk",
+            "hp>=0.28"
+          ],
+          "move": "farm",
+          "gap": 4.2,
+          "attack": "last"
+        },
+        {
+          "label": "星流远程横移消耗压血",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "q",
+            "d<=7.4",
+            "energy>=36",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 5.6,
+          "attack": "auto",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "月蚀冷却时星坠压杀残血",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "r",
+            "eCD>2.5",
+            "d<=5.8",
+            "enemyHp<0.5",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 5.4,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "星流穿透清扫密集兵群",
+          "when": [
+            "q",
+            "pack>=3",
+            "farmDist<=7.5",
+            "energy>=46",
+            "!diveRisk"
+          ],
+          "move": "lane",
+          "gap": 4.2,
+          "attack": "farm",
+          "skill": "q",
+          "aim": "pack"
+        },
+        {
+          "label": "敌不在线星流快速推线",
+          "when": [
+            "d>8.5",
+            "q",
+            "pack>=2",
+            "farmDist<=7.5",
+            "energy>=40"
+          ],
+          "move": "lane",
+          "gap": 4.2,
+          "attack": "farm",
+          "skill": "q",
+          "aim": "pack"
+        },
+        {
+          "label": "敌不在线带兵点塔",
+          "when": [
+            "d>8.5",
+            "tower",
+            "tanked",
+            "!minions"
+          ],
+          "move": "push",
+          "gap": 4.3,
+          "attack": "tower"
+        },
+        {
+          "label": "技能真空且血劣拉扯风筝",
+          "when": [
+            "enemy",
+            "d<4.2",
+            "hp<enemyHp",
+            "qCD>1"
+          ],
+          "move": "kite",
+          "gap": 5.8,
+          "attack": "last"
+        },
+        {
+          "label": "射程内横移走射不让先手",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "d<=4.6",
+            "!diveRisk",
+            "hp>=0.45"
+          ],
+          "move": "strafe",
+          "gap": 4.4,
+          "attack": "enemy"
+        },
+        {
+          "label": "劣势残血退守己塔稳健发育",
+          "when": [
+            "enemy",
+            "hp<0.42",
+            "hp<enemyHp",
+            "d<6.5"
+          ],
+          "move": "guard",
+          "attack": "last"
+        },
+        {
+          "label": "默认跟线控距补刀",
+          "when": [],
+          "move": "lane",
+          "gap": 4.1,
+          "attack": "farm"
+        }
+      ]
+    },
+    "ranger": {
+      "plan": "射手基础护甲极低且镜像全为物理伤害，首出山岳重甲直接将护甲翻逾四倍并压制对手爆发，第二件饮虹提供持续吸血与对拼续航，第三件追风弓以高攻速成倍放大输出与吸血，后续补裂空刃、流光之靴与镜月法袍。战术上全程保持极限射程横移走射，敌有落翎阵时留掠影秒躲大招，敌无位移时果断释放必中落翎阵，并依靠追羽兼顾消耗、提速与抢补尾刀。",
+      "build": [
+        "plate",
+        "fang",
+        "bow",
+        "blade",
+        "boots",
+        "veil"
+      ],
+      "rules": [
+        {
+          "label": "泉水回满状态再出击",
+          "when": [
+            "home",
+            "hp<0.92"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "赛点落翎阵越塔决胜",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "r",
+            "d<=7.3",
+            "hp>0.15"
+          ],
+          "move": "strafe",
+          "gap": 5,
+          "dive": true,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "赛点追羽越塔决胜",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "q",
+            "d<=7.7",
+            "hp>0.15"
+          ],
+          "move": "strafe",
+          "gap": 5,
+          "dive": true,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "赛点强点越塔终结",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "kills==1",
+            "lethal",
+            "d<=5.5",
+            "hp>0.18"
+          ],
+          "move": "chase",
+          "gap": 4.6,
+          "dive": true,
+          "attack": "enemy"
+        },
+        {
+          "label": "塔锁掠影向泉开盾脱战",
+          "when": [
+            "locked",
+            "e"
+          ],
+          "move": "retreat",
+          "attack": "none",
+          "skill": "e",
+          "aim": "home"
+        },
+        {
+          "label": "被塔锁定立即后撤",
+          "when": [
+            "locked"
+          ],
+          "move": "retreat",
+          "attack": "none"
+        },
+        {
+          "label": "残血掠影向泉翻滚逃生",
+          "when": [
+            "enemy",
+            "hp<0.25",
+            "!lethal",
+            "e",
+            "d<6.5",
+            "x>-12.5"
+          ],
+          "move": "home",
+          "attack": "none",
+          "skill": "e",
+          "aim": "home"
+        },
+        {
+          "label": "敌赛点受威胁果断回泉",
+          "when": [
+            "enemy",
+            "enemyKills==1",
+            "threatened",
+            "hp<0.38",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "残血安全撤回泉水",
+          "when": [
+            "hp<0.24",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "近家低血顺路进泉补满",
+          "when": [
+            "x<-10.5",
+            "hp<0.7",
+            "!lethal"
+          ],
+          "move": "home",
+          "attack": "none"
+        },
+        {
+          "label": "敌阵亡兵清安全读条回城",
+          "when": [
+            "!enemy",
+            "enemyRespawn>3.4",
+            "hp<0.55",
+            "x>0",
+            "enemyCount==0"
+          ],
+          "move": "hold",
+          "attack": "none",
+          "recall": true
+        },
+        {
+          "label": "掠影瞬间横滚躲避大招弹道",
+          "when": [
+            "dodging",
+            "!rooted",
+            "e"
+          ],
+          "move": "dodge",
+          "attack": "auto",
+          "skill": "e",
+          "aim": "dodge"
+        },
+        {
+          "label": "走位规避同时追羽反击",
+          "when": [
+            "dodging",
+            "!rooted",
+            "enemy",
+            "q",
+            "d<=7.6",
+            "energy>=26"
+          ],
+          "move": "dodge",
+          "attack": "auto",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "优先横向走位规避危险",
+          "when": [
+            "dodging",
+            "!rooted"
+          ],
+          "move": "dodge",
+          "attack": "last"
+        },
+        {
+          "label": "追羽远距斩杀残血",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "q",
+            "d<=7.7",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 4.8,
+          "attack": "enemy",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "落翎阵覆盖斩杀",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "r",
+            "d<=7.3",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 4.8,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "掠影拉近射程追击斩杀",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "e",
+            "d>reach",
+            "d<=7.8",
+            "!diveRisk",
+            "hp>0.35"
+          ],
+          "move": "chase",
+          "gap": 4.5,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "enemy"
+        },
+        {
+          "label": "追击走射普攻收割",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "lethal",
+            "d<=5.8",
+            "!diveRisk"
+          ],
+          "move": "chase",
+          "gap": 4.6,
+          "attack": "enemy"
+        },
+        {
+          "label": "抓敌无位移必中落翎阵",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "r",
+            "enemyE>0.5",
+            "d<=7.1",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 4.9,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "敌血线偏低落翎阵压制逼滚",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "r",
+            "d<=6.4",
+            "enemyHp<0.62",
+            "energy>=48",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 4.9,
+          "attack": "enemy",
+          "skill": "r",
+          "aim": "enemy"
+        },
+        {
+          "label": "极限射程优先普攻尾刀",
+          "when": [
+            "last",
+            "farmDist<=6.2",
+            "!diveRisk",
+            "hp>=0.28"
+          ],
+          "move": "farm",
+          "gap": 4.75,
+          "attack": "last"
+        },
+        {
+          "label": "追羽抢补远距残血尾刀",
+          "when": [
+            "qLast",
+            "!last",
+            "q",
+            "farmDist<=7.6",
+            "energy>=26"
+          ],
+          "move": "farm",
+          "gap": 4.8,
+          "attack": "last",
+          "skill": "q",
+          "aim": "minion"
+        },
+        {
+          "label": "追羽远程消耗并触发攻速",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "q",
+            "d<=7.6",
+            "energy>=30",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 4.85,
+          "attack": "auto",
+          "skill": "q",
+          "aim": "enemy"
+        },
+        {
+          "label": "敌大招冷却掠影开盾对点",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "e",
+            "d<=5.15",
+            "enemyR>1.5",
+            "hp>=0.38",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 4.85,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "move"
+        },
+        {
+          "label": "四级前对拼掠影开盾换血",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "e",
+            "d<=5.15",
+            "enemyLevel<4",
+            "hp>=0.38",
+            "!diveRisk"
+          ],
+          "move": "strafe",
+          "gap": 4.85,
+          "attack": "enemy",
+          "skill": "e",
+          "aim": "move"
+        },
+        {
+          "label": "射程内横移走射压制换血",
+          "when": [
+            "enemy",
+            "!enemyHome",
+            "d<=5.15",
+            "!diveRisk",
+            "hp>=0.42"
+          ],
+          "move": "strafe",
+          "gap": 4.9,
+          "attack": "enemy"
+        },
+        {
+          "label": "敌不在线追羽速清兵群",
+          "when": [
+            "d>8.5",
+            "q",
+            "pack>=2",
+            "farmDist<=7.6",
+            "energy>=36"
+          ],
+          "move": "farm",
+          "gap": 4.7,
+          "attack": "farm",
+          "skill": "q",
+          "aim": "pack"
+        },
+        {
+          "label": "敌不在线带兵点塔",
+          "when": [
+            "d>8.5",
+            "tower",
+            "tanked",
+            "!minions"
+          ],
+          "move": "push",
+          "gap": 4.8,
+          "attack": "tower"
+        },
+        {
+          "label": "劣势残血退守己塔稳健补刀",
+          "when": [
+            "enemy",
+            "hp<0.4",
+            "hp<enemyHp",
+            "d<6.5"
+          ],
+          "move": "guard",
+          "attack": "last"
+        },
+        {
+          "label": "默认跟线控距补刀",
+          "when": [],
+          "move": "lane",
+          "gap": 4.7,
+          "attack": "farm"
+        }
+      ]
+    }
+  }
+}

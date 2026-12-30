@@ -1,0 +1,13 @@
+{
+  "name": "lane-bench",
+  "version": "2.2.0",
+  "description": "Local deterministic 3D midlane duel and two-agent benchmark",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "bench": "node bench/series.mjs"
+  }
+}

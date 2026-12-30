@@ -1,0 +1,1744 @@
+[
+  {
+    "hero": "warrior",
+    "seed": 11,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 412.05,
+      "tick": 8241
+    },
+    "ticks": 8241,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 112,
+        "earned": 7508,
+        "damage": 7984,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 19,
+        "csNearby": 112,
+        "earned": 6027,
+        "damage": 4094,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      }
+    ],
+    "file": "warrior-11-A.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 11,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 390.7,
+      "tick": 7814
+    },
+    "ticks": 7814,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 18,
+        "csNearby": 105,
+        "earned": 5667,
+        "damage": 1567,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 107,
+        "earned": 7257,
+        "damage": 5174,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      }
+    ],
+    "file": "warrior-11-B.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 37,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 390.25,
+      "tick": 7805
+    },
+    "ticks": 7805,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 108,
+        "earned": 7203,
+        "damage": 6281,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 12,
+        "csNearby": 106,
+        "earned": 5595,
+        "damage": 1912,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      }
+    ],
+    "file": "warrior-37-A.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 37,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 401.6,
+      "tick": 8032
+    },
+    "ticks": 8032,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 25,
+        "csNearby": 110,
+        "earned": 6022,
+        "damage": 1739,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 111,
+        "earned": 7454,
+        "damage": 5397,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      }
+    ],
+    "file": "warrior-37-B.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 73,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 392.45,
+      "tick": 7849
+    },
+    "ticks": 7849,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 108,
+        "earned": 7341,
+        "damage": 9897,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 27,
+        "csNearby": 106,
+        "earned": 5859,
+        "damage": 5512,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      }
+    ],
+    "file": "warrior-73-A.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 73,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 400.5,
+      "tick": 8010
+    },
+    "ticks": 8010,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 17,
+        "csNearby": 110,
+        "earned": 5878,
+        "damage": 3970,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 111,
+        "earned": 7386,
+        "damage": 9215,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      }
+    ],
+    "file": "warrior-73-B.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 131,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 377.25,
+      "tick": 7545
+    },
+    "ticks": 7545,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 104,
+        "earned": 7102,
+        "damage": 6882,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 5,
+        "csNearby": 101,
+        "earned": 5248,
+        "damage": 2015,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow"
+        ]
+      }
+    ],
+    "file": "warrior-131-A.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 131,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 387.95,
+      "tick": 7759
+    },
+    "ticks": 7759,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 18,
+        "csNearby": 104,
+        "earned": 5602,
+        "damage": 3318,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 106,
+        "earned": 7195,
+        "damage": 6481,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      }
+    ],
+    "file": "warrior-131-B.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 223,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 400,
+      "tick": 8000
+    },
+    "ticks": 8000,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 107,
+        "earned": 7220,
+        "damage": 7751,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 25,
+        "csNearby": 109,
+        "earned": 6000,
+        "damage": 5354,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      }
+    ],
+    "file": "warrior-223-A.json"
+  },
+  {
+    "hero": "warrior",
+    "seed": 223,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 413.6,
+      "tick": 8272
+    },
+    "ticks": 8272,
+    "score": [
+      {
+        "side": "blue",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 30,
+        "csNearby": 113,
+        "earned": 6247,
+        "damage": 5064,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "boots",
+          "blade",
+          "bow",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "warrior",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 112,
+        "earned": 7540,
+        "damage": 8385,
+        "towerDamage": 0,
+        "items": [
+          "blade",
+          "plate",
+          "fang",
+          "boots",
+          "bow",
+          "veil"
+        ]
+      }
+    ],
+    "file": "warrior-223-B.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 11,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "kills",
+      "time": 82.4,
+      "tick": 1648
+    },
+    "ticks": 1648,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 7,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 20,
+        "csNearby": 23,
+        "earned": 2115,
+        "damage": 4101,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "cloak",
+          "heart"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 6,
+        "kills": 0,
+        "deaths": 2,
+        "cs": 7,
+        "csNearby": 19,
+        "earned": 1384,
+        "damage": 2419,
+        "towerDamage": 0,
+        "items": [
+          "mote",
+          "shoe",
+          "cloak",
+          "heart"
+        ]
+      }
+    ],
+    "file": "mage-11-A.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 11,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "kills",
+      "time": 146.1,
+      "tick": 2922
+    },
+    "ticks": 2922,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 8,
+        "kills": 0,
+        "deaths": 3,
+        "cs": 13,
+        "csNearby": 36,
+        "earned": 2296,
+        "damage": 4503,
+        "towerDamage": 0,
+        "items": [
+          "mote",
+          "shoe",
+          "veil",
+          "scroll"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 10,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 35,
+        "csNearby": 42,
+        "earned": 3283,
+        "damage": 8169,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "mote",
+          "mote"
+        ]
+      }
+    ],
+    "file": "mage-11-B.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 37,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "kills",
+      "time": 230.7,
+      "tick": 4614
+    },
+    "ticks": 4614,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 12,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 49,
+        "csNearby": 62,
+        "earned": 4569,
+        "damage": 13291,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "orb",
+          "boots",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 11,
+        "kills": 0,
+        "deaths": 3,
+        "cs": 33,
+        "csNearby": 61,
+        "earned": 3832,
+        "damage": 9643,
+        "towerDamage": 0,
+        "items": [
+          "veil",
+          "book",
+          "boots",
+          "mote",
+          "mote"
+        ]
+      }
+    ],
+    "file": "mage-37-A.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 37,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "kills",
+      "time": 205.6,
+      "tick": 4112
+    },
+    "ticks": 4112,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 10,
+        "kills": 0,
+        "deaths": 2,
+        "cs": 27,
+        "csNearby": 53,
+        "earned": 3379,
+        "damage": 9475,
+        "towerDamage": 0,
+        "items": [
+          "veil",
+          "book",
+          "boots",
+          "mote",
+          "mote"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 11,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 49,
+        "csNearby": 55,
+        "earned": 4152,
+        "damage": 10111,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "orb",
+          "shoe",
+          "scroll"
+        ]
+      }
+    ],
+    "file": "mage-37-B.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 73,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "kills",
+      "time": 302.1,
+      "tick": 6042
+    },
+    "ticks": 6042,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 12,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 64,
+        "csNearby": 81,
+        "earned": 5726,
+        "damage": 14240,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "orb",
+          "boots",
+          "plate",
+          "glove"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 12,
+        "kills": 0,
+        "deaths": 2,
+        "cs": 41,
+        "csNearby": 82,
+        "earned": 4979,
+        "damage": 15323,
+        "towerDamage": 0,
+        "items": [
+          "veil",
+          "book",
+          "boots",
+          "orb",
+          "coat",
+          "heart"
+        ]
+      }
+    ],
+    "file": "mage-73-A.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 73,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "kills",
+      "time": 410.3,
+      "tick": 8206
+    },
+    "ticks": 8206,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 12,
+        "kills": 0,
+        "deaths": 2,
+        "cs": 69,
+        "csNearby": 113,
+        "earned": 6998,
+        "damage": 20764,
+        "towerDamage": 0,
+        "items": [
+          "veil",
+          "book",
+          "boots",
+          "orb",
+          "plate",
+          "bow"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 12,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 99,
+        "csNearby": 111,
+        "earned": 7817,
+        "damage": 28497,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "orb",
+          "boots",
+          "plate",
+          "bow"
+        ]
+      }
+    ],
+    "file": "mage-73-B.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 131,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "kills",
+      "time": 206.1,
+      "tick": 4122
+    },
+    "ticks": 4122,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 11,
+        "kills": 2,
+        "deaths": 1,
+        "cs": 43,
+        "csNearby": 52,
+        "earned": 3929,
+        "damage": 9546,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "orb",
+          "shoe"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 11,
+        "kills": 1,
+        "deaths": 2,
+        "cs": 28,
+        "csNearby": 55,
+        "earned": 3618,
+        "damage": 9235,
+        "towerDamage": 0,
+        "items": [
+          "veil",
+          "book",
+          "boots",
+          "mote",
+          "mote"
+        ]
+      }
+    ],
+    "file": "mage-131-A.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 131,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "kills",
+      "time": 411.9,
+      "tick": 8238
+    },
+    "ticks": 8238,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 12,
+        "kills": 0,
+        "deaths": 2,
+        "cs": 69,
+        "csNearby": 112,
+        "earned": 6909,
+        "damage": 22116,
+        "towerDamage": 0,
+        "items": [
+          "veil",
+          "book",
+          "boots",
+          "orb",
+          "plate",
+          "bow"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 12,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 85,
+        "csNearby": 111,
+        "earned": 7467,
+        "damage": 24156,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "orb",
+          "boots",
+          "plate",
+          "bow"
+        ]
+      }
+    ],
+    "file": "mage-131-B.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 223,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "kills",
+      "time": 182.3,
+      "tick": 3646
+    },
+    "ticks": 3646,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 11,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 38,
+        "csNearby": 49,
+        "earned": 3691,
+        "damage": 10859,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "orb"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 10,
+        "kills": 0,
+        "deaths": 2,
+        "cs": 14,
+        "csNearby": 49,
+        "earned": 2922,
+        "damage": 6563,
+        "towerDamage": 0,
+        "items": [
+          "veil",
+          "book",
+          "boots"
+        ]
+      }
+    ],
+    "file": "mage-223-A.json"
+  },
+  {
+    "hero": "mage",
+    "seed": 223,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "kills",
+      "time": 158.3,
+      "tick": 3166
+    },
+    "ticks": 3166,
+    "score": [
+      {
+        "side": "blue",
+        "role": "mage",
+        "level": 9,
+        "kills": 0,
+        "deaths": 2,
+        "cs": 18,
+        "csNearby": 38,
+        "earned": 2499,
+        "damage": 5442,
+        "towerDamage": 0,
+        "items": [
+          "shoe",
+          "veil",
+          "book"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "mage",
+        "level": 10,
+        "kills": 2,
+        "deaths": 0,
+        "cs": 37,
+        "csNearby": 42,
+        "earned": 3378,
+        "damage": 6719,
+        "towerDamage": 0,
+        "items": [
+          "book",
+          "veil",
+          "mote",
+          "mote"
+        ]
+      }
+    ],
+    "file": "mage-223-B.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 11,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 386.6,
+      "tick": 7732
+    },
+    "ticks": 7732,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 107,
+        "earned": 7220,
+        "damage": 24640,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 50,
+        "csNearby": 106,
+        "earned": 6290,
+        "damage": 15406,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      }
+    ],
+    "file": "ranger-11-A.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 11,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 413.6,
+      "tick": 8272
+    },
+    "ticks": 8272,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 61,
+        "csNearby": 112,
+        "earned": 6724,
+        "damage": 23226,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 114,
+        "earned": 7529,
+        "damage": 28909,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      }
+    ],
+    "file": "ranger-11-B.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 37,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 388.9,
+      "tick": 7778
+    },
+    "ticks": 7778,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 1,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 106,
+        "earned": 7398,
+        "damage": 26734,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 1,
+        "cs": 51,
+        "csNearby": 106,
+        "earned": 6291,
+        "damage": 20180,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      }
+    ],
+    "file": "ranger-37-A.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 37,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 390.3,
+      "tick": 7806
+    },
+    "ticks": 7806,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 48,
+        "csNearby": 106,
+        "earned": 6249,
+        "damage": 20060,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 108,
+        "earned": 7327,
+        "damage": 27584,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      }
+    ],
+    "file": "ranger-37-B.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 73,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 388.35,
+      "tick": 7767
+    },
+    "ticks": 7767,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 107,
+        "earned": 7251,
+        "damage": 29494,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 46,
+        "csNearby": 105,
+        "earned": 6163,
+        "damage": 20739,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      }
+    ],
+    "file": "ranger-73-A.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 73,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 398.55,
+      "tick": 7971
+    },
+    "ticks": 7971,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 62,
+        "csNearby": 110,
+        "earned": 6693,
+        "damage": 20886,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 109,
+        "earned": 7359,
+        "damage": 26681,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      }
+    ],
+    "file": "ranger-73-B.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 131,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 386.8,
+      "tick": 7736
+    },
+    "ticks": 7736,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 1,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 104,
+        "earned": 7273,
+        "damage": 26350,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 1,
+        "cs": 61,
+        "csNearby": 106,
+        "earned": 6451,
+        "damage": 22152,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      }
+    ],
+    "file": "ranger-131-A.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 131,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 387.25,
+      "tick": 7745
+    },
+    "ticks": 7745,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 58,
+        "csNearby": 105,
+        "earned": 6364,
+        "damage": 19457,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 0,
+        "cs": 100,
+        "csNearby": 107,
+        "earned": 7248,
+        "damage": 25360,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      }
+    ],
+    "file": "ranger-131-B.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 223,
+    "swapped": false,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "cs",
+      "time": 399.9,
+      "tick": 7998
+    },
+    "ticks": 7998,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 0,
+        "deaths": 1,
+        "cs": 100,
+        "csNearby": 110,
+        "earned": 7400,
+        "damage": 25930,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 1,
+        "deaths": 0,
+        "cs": 58,
+        "csNearby": 109,
+        "earned": 6777,
+        "damage": 21710,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      }
+    ],
+    "file": "ranger-223-A.json"
+  },
+  {
+    "hero": "ranger",
+    "seed": 223,
+    "swapped": true,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "red",
+      "reason": "cs",
+      "time": 386.45,
+      "tick": 7729
+    },
+    "ticks": 7729,
+    "score": [
+      {
+        "side": "blue",
+        "role": "ranger",
+        "level": 12,
+        "kills": 1,
+        "deaths": 1,
+        "cs": 52,
+        "csNearby": 105,
+        "earned": 6439,
+        "damage": 21568,
+        "towerDamage": 0,
+        "items": [
+          "plate",
+          "fang",
+          "bow",
+          "boots",
+          "blade",
+          "coat"
+        ]
+      },
+      {
+        "side": "red",
+        "role": "ranger",
+        "level": 12,
+        "kills": 1,
+        "deaths": 1,
+        "cs": 100,
+        "csNearby": 105,
+        "earned": 7339,
+        "damage": 23267,
+        "towerDamage": 0,
+        "items": [
+          "bow",
+          "plate",
+          "fang",
+          "blade",
+          "boots",
+          "veil"
+        ]
+      }
+    ],
+    "file": "ranger-223-B.json"
+  }
+]
