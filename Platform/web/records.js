@@ -44,6 +44,13 @@ export async function featured(){
  }catch{return []}
 }
 export async function getFeatured(id){
+ if(/^s1-[a-z0-9-]+$/.test(id)){
+   const r=await fetch('./league/'+id+'.json')
+   if(!r.ok)throw Error('无法读取联赛回放')
+   const result=await r.json()
+   if(result.id!==id||!result.league)throw Error('联赛场次不符')
+   return result
+ }
  const archived=await archiveReplay(id)
  if(archived)return archived
  const row=(await featured()).find(x=>x.id===id)
@@ -64,7 +71,7 @@ export function table(list,short=false){
   const target=(demo?'?example=':'?saved=')+encodeURIComponent(x.id)
   const roster=games[x.game].maxSeats
   const group=Object.entries(x.players)
-  const facts=(demo?x.game==='arc'?'逐回合 • 实战':isField(x.game)?'行为树示范':'赛前战术':x.imported?'导入战报':x.human?'自由练习':x.localBooks?'本地行为树':x.training?'本地演示':'接口对局')
+  const facts=x.league?(roster?'席位轮转':x.game==='arc'?'逐回合决策':'模型联赛'):(demo?x.game==='arc'?'逐回合 • 实战':isField(x.game)?'行为树示范':'赛前战术':x.imported?'导入战报':x.human?'自由练习':x.localBooks?'本地行为树':x.training?'本地演示':'接口对局')
   return `<div class="entry">
    <a href="${target}" class="entryLink">
     <div class="mini"><img src="./${x.game}.webp" alt=""><span><b>${name(x.game)}</b><small>${games[x.game].map[x.map]} · #${x.seed}</small></span></div>
@@ -126,7 +133,7 @@ export async function historyPage(params=new URLSearchParams()){
  $('root').innerHTML=`<section class="pageIntro row">
   <div><h1>对局记录</h1><p>本机保留最近 ${limit} 场已完成的评测。回放时不调用任何接口。</p></div>
   <div class="actions"><button id="importReplay" class="btn ghost">${icon('upload')}导入战报</button><a class="btn ghost" href="./对战台.html">${icon('history')}旧版评测档案</a></div></section>
-  <div class="row historyTabs"><div class="pills"><button id="local">本机对局 <small>${db.length}</small></button><button id="sample">示范对局 <small>${samples.length}</small></button></div>
+  <div class="row historyTabs"><div class="pills"><a href="?page=rank#replays" id="leagueHistory">模型联赛</a><button id="local">本机对局 <small>${db.length}</small></button><button id="sample">示范对局 <small>${samples.length}</small></button></div>
   <div class="actions exportTools"><button id="csv" class="textBtn">${icon('downfile',17)}导出成绩 CSV</button>
   <select id="filter" aria-label="筛选游戏"><option value="all">全部游戏</option>${Object.entries(games).map(([id,x])=>`<option value="${id}">${x.name}</option>`).join('')}</select></div></div>
   <section id="records"></section>`
@@ -136,6 +143,7 @@ export async function historyPage(params=new URLSearchParams()){
    $('local').classList.toggle('active',active==='local')
    $('sample').classList.toggle('active',active==='sample')
    for(const id of ['local','sample'])$(id).setAttribute('aria-pressed',id===active)
+   $('leagueHistory').href='?page=rank'+(which==='all'?'':'&game='+which)+'#replays'
    const curr=(active==='local'?db:samples).filter(x=>which==='all'||x.game===which)
    $('records').innerHTML=(active==='sample'?tournament(curr):'')+table(curr)
    const csv=$('csv')
@@ -188,13 +196,14 @@ function tournament(list){
    }).join('')}</div></section>`
 }
 export async function pairSummary(rec,node){
- if(!rec.previous||rec.builtIn)return
+ const partner=rec.league&&rec.id.replace(/-[ab]$/,leg=>leg==='-a'?'-b':'-a')
+ if(!partner&&(!rec.previous||rec.builtIn))return
  try{
-  const prior=await getLocal(rec.previous)
+  const prior=partner?await getFeatured(partner):await getLocal(rec.previous)
   if(!prior||!node.isConnected||prior.game!==rec.game||prior.seed!==rec.seed||prior.map!==rec.map)return
   if(prior.players.blue!==rec.players.red||prior.players.red!==rec.players.blue)return
   const points=(x,y)=>Number(prior.result.winner===x)+Number(rec.result.winner===y)
   const seat=rec.game==='arc'?'先手':'蓝方'
-  node.innerHTML=`<div class="twoLegs row"><span>两局合计　<b>${esc(prior.players.blue)}　${points('blue','red')} ∶ ${points('red','blue')}　${esc(prior.players.red)}</b>　${seat}胜 ${points('blue','blue')} 局</span><a href="?saved=${prior.id}&result=1">查看上一局 ${icon('right',14)}</a></div>`
+  node.innerHTML=`<div class="twoLegs row"><span>两局合计　<b>${esc(prior.players.blue)}　${points('blue','red')} ∶ ${points('red','blue')}　${esc(prior.players.red)}</b>　${seat}胜 ${points('blue','blue')} 局</span><a href="?${partner?'example':'saved'}=${prior.id}&result=1">查看${partner?'换边局':'上一局'} ${icon('right',14)}</a></div>`
  }catch{ /* The current result stands even if its partner was cleared. */ }
 }

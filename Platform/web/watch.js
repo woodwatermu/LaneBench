@@ -3,7 +3,7 @@ import {keep,scoreText,pairSummary} from './records.js'
 import {makeScene,shot,invoice} from './viewers.js'
 
 const update=(id,text)=>{const el=$(id);if(el&&el.textContent!==String(text))el.textContent=text}
-const badge=r=>r.training?'内置演示':r.game==='arc'?'逐回合决策':'赛前战术'
+const badge=r=>r.league?'模型联赛':r.training?'内置演示':r.game==='arc'?'逐回合决策':'赛前战术'
 const btn=(id,title,i='',style='')=>`<button id="${id}" type="button" class="btn ${style}">${i?icon(i,16):''}${title}</button>`
 const glyph=(id,title,i)=>`<button id="${id}" aria-label="${title}" title="${title}" type="button" class="bare">${icon(i,19)}</button>`
 const corner=k=>`<div class="fighter ${k}" id="${k}Fighter">
@@ -17,7 +17,7 @@ function shell(rec,replay){
  document.body.classList.add('viewing')
  $('root').innerHTML=`<section id="watching">
    <div class="topGame row">
-    <div><a href="./" class="bare" aria-label="返回大厅">${icon('back',22)}</a><h2>${g.name}</h2>
+    <div><a href="${rec.league?'?page=rank&game='+rec.game:'./'}" class="bare" aria-label="${rec.league?'返回榜单':'返回大厅'}">${icon('back',22)}</a><h2>${g.name}</h2>
     <span>${g.map[rec.map]} · #${rec.seed}</span><em id="sessionBadge">${badge(rec)}</em></div>
     <div class="actions">${glyph('quiet','音效','sound')}${glyph('large','全屏','expand')}
       ${btn('jump','查看结果','medal','ghost')}${btn('stop','停止对局','','ghost')}</div>
@@ -81,7 +81,7 @@ function finalReport(rec,events,play,rematch){
  document.title=g.name+' · 评测结果 · GameBench'
  document.body.classList.remove('viewing')
  $('root').innerHTML=`<article class="report">
- <div class="crumb"><a href="./">${icon('back',17)}游戏大厅</a><span>/</span>${g.name}<span>/</span>评测结果</div>
+ <div class="crumb"><a href="${rec.league?'?page=rank&game='+rec.game:'./'}">${icon('back',17)}${rec.league?'返回榜单':'游戏大厅'}</a><span>/</span>${g.name}<span>/</span>评测结果</div>
  <section class="resultHero ${draw?'tie':k}"><div class="trophy"><img src="./cup.webp" alt=""></div>
  <div class="outcome"><small>${g.map[rec.map]} · #${rec.seed} · ${badge(rec)}</small><h1>${headline}</h1>
  <p>${draw?'':sideName(k)+' · '}${reason[r.reason]} · ${scoreText(rec)} · 回放已复核</p></div>

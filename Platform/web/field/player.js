@@ -15,8 +15,8 @@ const shell=(rec,manual)=>{
  document.body.classList.add('fieldMode')
  return `<section id="liveGame" class="liveGame ${rec.game} ${manual?'hands':''}">
   <div class="matchNav row">
-    <div class="actions"><a href="./" class="bare" aria-label="返回大厅">${icon('back',23)}</a>
-      <h1>${g.name}</h1><small>${g.map[rec.map]} · #${rec.seed}</small><span class="matchFlag">${manual?'自由练习':rec.imported?'导入战报':rec.human?'练习回放':rec.builtIn?'示范回放':rec.training?'本机演示':'行为树评测'}</span></div>
+    <div class="actions"><a href="${rec.league?'?page=rank&game='+rec.game:'./'}" class="bare" aria-label="${rec.league?'返回榜单':'返回大厅'}">${icon('back',23)}</a>
+      <h1>${g.name}</h1><small>${g.map[rec.map]} · #${rec.seed}</small><span class="matchFlag">${manual?'自由练习':rec.imported?'导入战报':rec.human?'练习回放':rec.league?'模型联赛':rec.builtIn?'示范回放':rec.training?'本机演示':'行为树评测'}</span></div>
     <div class="actions">
       <button class="bare" id="how" title="操作方法" aria-label="操作方法">${icon('info',19)}</button>
       <button class="bare" id="quiet" title="切换音效" aria-label="切换音效">${icon('sound',19)}</button>

@@ -34,6 +34,10 @@ function context(rows,arc,local,set,excluded,multi){
 }
 
 export async function rankPage(params){
+ if(!['local','archive'].includes(params.get('source'))&&!params.has('set')){
+   const {leaguePage}=await import('./league.js')
+   return leaguePage(params)
+ }
  const game=Object.hasOwn(games,params.get('game'))?params.get('game'):'lane'
  const g=games[game],arc=game==='arc',lane=game==='lane',multi=!!g.maxSeats
  const local=params.get('source')==='local'
@@ -41,7 +45,7 @@ export async function rankPage(params){
  const map=Object.hasOwn(g.map,params.get('map'))?params.get('map'):'all'
  function link(changes){
   const q=new URLSearchParams({page:'rank',game})
-  if(local)q.set('source','local')
+  q.set('source',local?'local':'archive')
   if(!local&&lane&&set==='matches')q.set('set',set)
   if(map!=='all')q.set('map',map)
   for(const [key,value] of Object.entries(changes))value?q.set(key,value):q.delete(key)
@@ -51,7 +55,8 @@ export async function rankPage(params){
   <div class="pageIntro row">
    <div><h1>评测榜单</h1><p>各游戏独立按胜率排名。胜率相同的选手并列，平局计入总局数。</p></div>
    <div class="pills boardSource" role="group" aria-label="成绩来源">
-    <a href="${link({source:null,set:null})}" ${!local?'aria-current="true"':''}>基准对局</a>
+    <a href="?page=rank&game=${game}">模型联赛</a>
+    <a href="${link({source:'archive',set:null})}" ${!local?'aria-current="true"':''}>基准对局</a>
     <a href="${link({source:'local',set:null})}" ${local?'aria-current="true"':''}>本机对局</a>
    </div>
   </div>

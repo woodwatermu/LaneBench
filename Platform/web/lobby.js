@@ -1,6 +1,6 @@
 import {$,all,esc,games,icon,modal} from './ui.js'
 import {featured,recent,scoreText} from './records.js'
-import {eligible,laneRows,standings} from './benchmarks.js'
+import {readLeague,standings,percent} from './league-data.js'
 
 const posters={
  tide:{tag:'即时战略',meta:'1v1',sub:'海陆空协同',art:'蓝色坦克与红色战舰在海滩交火，机群从上空掠过',note:'15–20 分钟',
@@ -115,23 +115,24 @@ function replays(rows){
   </a>`
  }).join('')
 }
-function preview(id,rows){
- const list=standings(eligible(rows)),g=games[id]
- if(list.length!==2)return ''
- const [a,b]=list
- return `<a class="preview" href="?page=rank&game=${id}">
-  <div><b>${g.name}</b><small>${id==='arc'?'回合实战':'留出集'} · ${rows.length} 局</small></div>
-  <div class="duel"><div><span>${esc(a.name)}</span><b>${a.wins} <em>:</em> ${b.wins}</b><span>${esc(b.name)}</span></div>
-   <div class="split" aria-hidden="true"><i style="width:${100*a.rate}%"></i><i style="width:${100*b.rate}%"></i></div>
-  </div>${icon('right',17)}
- </a>`
+function summary(batch){
+ if(!batch?.rows.length)return '<p class="quiet">暂时无法读取联赛成绩。</p>'
+ const {rows,models}=batch
+ const full=standings(rows,models,'all').filter(m=>m.rank)
+ // A preview build may have one completed discipline before all five are available.
+ const game=full.length?'all':order.map(id=>[id,rows.filter(r=>r.game===id).length]).sort((a,b)=>b[1]-a[1])[0][0]
+ const top=full.length?full:standings(rows,models,game).filter(m=>m.rank)
+ return top.slice(0,2).map(m=>`<a class="summaryModel" href="?page=rank${full.length?'':'&game='+game}">
+  <span class="place pos${m.rank}">${m.rank}</span><span class="scoreName">${esc(m.name)}
+   <small>${full.length?'五项综合':games[game].name} · ${m.played.toLocaleString('zh-CN')} 局</small></span>
+  <span class="power"><i><b style="width:${100*m.rate}%"></b></i>${percent(m.rate)}</span>${icon('right',17)}</a>`).join('')
 }
 function section(glyph,title,link,label,id){
  return `<div class="row sectionHead"><h2 id="${id}">${icon(glyph,23)}${title}</h2>
   <a href="${link}">${label}${icon('right',16)}</a></div>`
 }
 export async function lobby(route){
- const picks=featured(),latest=recent(),lanes=laneRows('holdout').catch(()=>[])
+ const picks=featured(),latest=recent(),league=readLeague().catch(()=>null)
  $('root').innerHTML=`${screen()}
  <section class="selection" aria-labelledby="choose">
   <div class="row sectionHead"><h2 id="choose">${icon('game',25)}选择游戏</h2>
@@ -146,9 +147,10 @@ export async function lobby(route){
  if(location.hash==='#library')$('library').scrollIntoView({block:'center'})
  const selected=picks.then(rows=>order.map(id=>rows.find(row=>row.game===id)).filter(Boolean))
  wire(route,selected)
- const [db,examples]=await Promise.all([latest,selected])
- $('latest').innerHTML=section('replay',db.length?'最近对局':'精选回放','?page=history','全部记录','recentTitle')+
-  '<div class="shelf" id="recent">'+(replays(db.length?db.slice(0,2):examples.slice(0,2))||'<p class="quiet">暂无回放，完成评测后即可查看。</p>')+'</div>'
- const [all,holdout]=await Promise.all([picks,lanes])
- $('summary').innerHTML=preview('lane',holdout)+preview('arc',all.filter(r=>r.game==='arc'))||'<p class="quiet">暂时无法读取评测记录。</p>'
+ const [db,examples,batch]=await Promise.all([latest,selected,league])
+ const gamesToShow=['arc','deck','lane','tide','drop']
+ const spotlight=gamesToShow.map(id=>batch?.rows.find(m=>m.game===id&&m.result.winner!=='draw')).filter(Boolean).slice(0,2).map(m=>({...m,builtIn:true,league:true}))
+ $('latest').innerHTML=section('replay',db.length?'最近对局':spotlight.length?'联赛回放':'精选回放',db.length||!spotlight.length?'?page=history':'?page=rank#replays','全部记录','recentTitle')+
+  '<div class="shelf" id="recent">'+(replays(db.length?db.slice(0,2):spotlight.length?spotlight:examples.slice(0,2))||'<p class="quiet">暂无回放，完成评测后即可查看。</p>')+'</div>'
+ $('summary').innerHTML=summary(batch)
 }

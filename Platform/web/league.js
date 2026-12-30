@@ -1,0 +1,159 @@
+import {$,esc,games,icon} from './ui.js'
+import {table} from './records.js'
+import {disciplines,board} from './league-stats.js'
+import {percent,readLeague,standings,rankingCsv,matchesCsv,saveCsv} from './league-data.js'
+
+const number=n=>n.toLocaleString('zh-CN')
+const current=value=>value?'aria-current="true"':''
+function rankUrl(game,params={}){
+ const q=new URLSearchParams({page:'rank'})
+ if(game!=='all')q.set('game',game)
+ for(const [key,v] of Object.entries(params))if(v&&v!=='all')q.set(key,v)
+ return '?'+q
+}
+const matchup=(rows,name)=>name?rows.filter(row=>Object.values(row.players).includes(name)):rows
+
+function header(game,map){
+ const g=games[game],source=g?'&game='+game:''
+ return `<div class="pageIntro row">
+  <div><h1>评测榜单</h1><p>每个游戏独立排名，综合榜取五项得分率的平均值。</p></div>
+  <div class="pills boardSource" role="group" aria-label="成绩来源">
+   <a href="${rankUrl(game,{map})}" aria-current="true">模型联赛</a>
+   <a href="?page=rank&source=archive${source}">基准对局</a>
+   <a href="?page=rank&source=local${source}">本机对局</a>
+  </div>
+ </div>
+ <div class="gameTabs leagueTabs" role="group" aria-label="选择榜单">
+  <a href="?page=rank" ${current(!g)}><img src="./cup.webp" alt="">综合榜</a>
+  ${disciplines.map(id=>`<a href="${rankUrl(id)}" ${current(game===id)}><img src="./${id}.webp" alt="">${games[id].name}</a>`).join('')}
+ </div>`
+}
+function rules(game){
+ if(game==='all')return '每项各占 20%，完成五项后进入综合排名。同分并列。'
+ if(game==='drop')return '每局得分为排名低于自己的对手占比。每个种子让所有模型轮换一遍出生位。'
+ return (game==='lane'?'同职业、同种子换边，各职业独立提交战术。':game==='arc'?'逐回合请求模型，交换先后手。样本较少，需结合回放解读。':'同地图、同种子换边，复用赛前提交的行为树。')+
+  '胜 1 分，平 0.5 分，负 0 分。得分率为场均得分。'
+}
+function titleBar(game,map,rows,active){
+ const kind=game==='lane'?'职业':'地图',g=games[game]
+ const filter=g?`<select id="boardMap" aria-label="筛选${kind}"><option value="all">全部${kind}</option>
+   ${Object.entries(g.map).map(([id,label])=>`<option value="${id}" ${map===id?'selected':''}>${label}</option>`).join('')}</select>`:''
+ return `<div class="leagueBar row">
+  <div class="seasonTitle"><span class="seasonChip">S1</span><h2>${g?g.name:'综合排名'}</h2>
+    <span>${number(rows.length)} 局 · ${active} 个模型</span></div>
+  <div class="actions">${filter}<button class="textBtn" id="rankingCsv">${icon('downfile',17)}导出榜单</button></div>
+ </div>`
+}
+function ranking(rows,models,game){
+ const overall=game==='all',ffa=game==='drop',live=game==='arc'
+ const ranked=standings(rows,models,game)
+ const labels=overall?disciplines.map(id=>games[id].name):ffa?['场次','第一名','第一名占比','平均名次']:['场次','胜 / 平 / 负',live?'先手胜局':'蓝方胜局',live?'后手胜局':'红方胜局']
+ const head=labels.map((label,i)=>`<th scope="col">${overall?`<a href="${rankUrl(disciplines[i])}">${label}</a>`:label}</th>`).join('')
+ const best=overall?disciplines.map(g=>board(rows,g)[0]?.rate):[]
+ const lines=ranked.map(entry=>{
+   const {name,rank,rate,played}=entry
+   const m=models.find(x=>x.name===name)
+   const status=!played?(m.unavailable?'未参赛':'待完赛'):entry.count+' / 5 项'
+   const place=rank?`<span class="place pos${rank}">${rank}</span>`:'—'
+   const metric=rank?`<div class="power"><i><b style="width:${100*rate}%"></b></i>${percent(rate)}</div>`:`<span class="unrated">${status}</span>`
+   const side=(w,n)=>n?w+' / '+n:'—'
+   const values=overall?entry.cells.map((r,i)=>!r?'—':
+    `<a href="${rankUrl(disciplines[i],{model:m.id})}" class="itemScore${Math.abs(best[i]-r.rate)<1e-10?' leader':''}" title="${esc(name)} · ${r.played} 局">${percent(r.rate)}</a>`):
+     !played?labels.map(()=>'—'):ffa?[played,entry.wins,percent(entry.wins/played),entry.average.toFixed(2)]:
+     [played,entry.wins+' / '+entry.draws+' / '+entry.losses,side(entry.firstWins,entry.first),side(entry.secondWins,entry.second)]
+   const label=played?`<button class="pickModel" data-model="${esc(m.id)}" title="筛选该模型的回放">${esc(name)}${icon('right',14)}</button>`:esc(name)
+   return `<tr class="${rank===1?'champion':rank?'':'unplaced'}">
+    <td>${place}</td><th scope="row">${label}<small>${esc(m.id)}${played?' · '+esc(m.effort):''}</small></th>
+    <td>${metric}</td>${values.map((v,i)=>`<td data-caption="${labels[i]}">${v}</td>`).join('')}</tr>`
+ }).join('')
+ return `<table class="seasonTable ${overall?'combined':'single'}">
+  <caption class="sr">${overall?'综合排名':games[game].name+'排名'}，得分率相同的模型并列。</caption>
+  <thead><tr><th scope="col">名次</th><th scope="col">模型 / 思考档位</th><th scope="col">${overall?'综合得分率':'得分率'}</th>${head}</tr></thead><tbody>${lines}</tbody></table>`
+}
+
+function replayFilters(rows,models,game,map,params){
+ const names=new Set(rows.flatMap(row=>Object.values(row.players)))
+ const players=models.filter(m=>names.has(m.name))
+ const player=id=>players.find(m=>m.id===id)
+ const options=list=>list.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')
+ const p1=$('modelFilter'),p2=$('opponentFilter')
+ p1.innerHTML='<option value="">全部模型</option>'+options(players)
+ p1.value=player(params.get('model'))?.id||''
+ function opponent(){
+   if(!p2)return
+   const before=p2.value
+   p2.innerHTML='<option value="">全部对手</option>'+options(players.filter(m=>m.id!==p1.value))
+   p2.value=before!==p1.value?before:''
+   p2.disabled=!p1.value
+ }
+ opponent()
+ if(p2&&p1.value&&p1.value!==params.get('vs'))p2.value=player(params.get('vs'))?.id||''
+ function show(index,jump=false){
+   const a=player(p1.value),b=a&&player(p2?.value)
+   const filtered=matchup(matchup(rows,a?.name),b?.name)
+   const per=8,count=Math.max(1,Math.ceil(filtered.length/per)),page=Math.max(1,Math.min(count,index))
+   const current=filtered.slice((page-1)*per,page*per)
+   const detail=$('matchCount')
+   detail.textContent=number(filtered.length)+' 局'
+   if(a&&game!=='all'){
+     const stat=board(filtered,game).find(r=>r.name===a.name)
+     if(stat)detail.textContent+=game==='drop'?' · 平均第 '+stat.average.toFixed(2)+' 名':' · '+stat.wins+' 胜 '+stat.draws+' 平 '+stat.losses+' 负'
+   }
+   $('matchRows').innerHTML=filtered.length?table(current.map(x=>({...x,builtIn:true,league:true})),true):'<p class="empty">没有符合筛选条件的联赛回放。</p>'
+   $('pageNumber').textContent=page+' / '+count
+   $('prevPage').disabled=page===1
+   $('nextPage').disabled=page===count
+   $('paging').hidden=count===1
+   $('matchCsv').disabled=!filtered.length
+   $('matchCsv').onclick=()=>saveCsv(matchesCsv(filtered,models),game+'-matches')
+   $('prevPage').onclick=()=>show(page-1,true)
+   $('nextPage').onclick=()=>show(page+1,true)
+   if(jump){
+     history.replaceState(null,'',rankUrl(game,{map,model:a?.id,vs:b?.id,p:page>1?page:null})+'#replays')
+     $('replays').scrollIntoView({block:'start'})
+   }
+ }
+ p1.onchange=()=>{opponent();show(1,true)}
+ if(p2)p2.onchange=()=>show(1,true)
+ document.querySelectorAll('.pickModel').forEach(button=>button.onclick=()=>{
+   p1.value=button.dataset.model
+   if(p2)p2.value=''
+   opponent();show(1,true)
+ })
+ show(parseInt(params.get('p'),10)||1)
+ if(location.hash==='#replays')$('replays').scrollIntoView({block:'start'})
+}
+export async function leaguePage(params){
+ const id=params.get('game'),game=disciplines.includes(id)?id:'all',g=games[game]
+ const map=g&&Object.hasOwn(g.map,params.get('map'))?params.get('map'):'all'
+ document.title=(g?g.name+'榜单':'综合榜')+' · GameBench'
+ $('root').innerHTML=`<section class="rankPage leaguePage">${header(game,map)}
+   <div id="standings"><p class="pending">正在核对赛季成绩…</p></div></section>`
+ let batch
+ try{batch=await readLeague()}catch{
+   $('standings').innerHTML=`<section class="empty"><img src="./cup.webp" alt=""><h2>联赛存档暂时无法读取</h2>
+     <p>请检查赛季数据文件，或查看本机对局。</p><a class="btn accent" href="?page=rank&source=local">查看本机榜单</a></section>`
+   return
+ }
+ const {models}=batch,rows=batch.rows.filter(r=>(!g||r.game===game)&&(map==='all'||r.map===map))
+ const active=new Set(rows.flatMap(r=>Object.values(r.players))).size
+ const play=g?'?game='+game+(map==='all'?'':'&map='+map):'./#library'
+ $('standings').innerHTML=`<section class="ranking">
+   ${titleBar(game,map,rows,active)}
+   ${ranking(rows,models,game)}
+   <div class="leagueFoot"><p>${icon('info',16)}${rules(game)}</p><a href="${play}">新建评测 ${icon('plus',16)}</a></div>
+  </section>
+  <section class="rankReplays" id="replays">
+   <div class="sectionHead row"><h2>${icon('replay',22)}联赛回放</h2><span id="matchCount" aria-live="polite"></span>
+    <div class="actions"><select id="modelFilter" aria-label="筛选模型"></select>
+     ${game==='drop'?'':'<select id="opponentFilter" aria-label="筛选对手"></select>'}
+     <button class="textBtn" id="matchCsv">${icon('downfile',17)}导出明细</button></div>
+   </div>
+   <div id="matchRows"></div>
+   <div class="pager" id="paging" hidden><button class="btn" id="prevPage">${icon('back',15)}上一页</button>
+    <span id="pageNumber" aria-live="polite"></span><button class="btn" id="nextPage">下一页${icon('arrow',15)}</button></div>
+  </section>`
+ $('rankingCsv').onclick=()=>saveCsv(rankingCsv(rows,models,game),game+'-ranking')
+ if(g)$('boardMap').onchange=e=>location.search=rankUrl(game,{map:e.target.value})
+ replayFilters(rows,models,game,map,params)
+}
