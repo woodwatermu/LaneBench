@@ -3,7 +3,7 @@ import {keep,scoreText,pairSummary,replayHome} from './records.js'
 import {makeScene,shot,invoice} from './viewers.js'
 
 const update=(id,text)=>{const el=$(id);if(el&&el.textContent!==String(text))el.textContent=text}
-const badge=r=>r.league?'模型联赛':r.training?'内置演示':r.game==='arc'?'逐回合决策':'赛前战术'
+const badge=r=>r.league?'模型联赛':r.imported?'导入战报':r.training?'内置演示':r.game==='arc'?'逐回合决策':'赛前战术'
 const btn=(id,title,i='',style='')=>`<button id="${id}" type="button" class="btn ${style}">${i?icon(i,16):''}${title}</button>`
 const glyph=(id,title,i)=>`<button id="${id}" aria-label="${title}" title="${title}" type="button" class="bare">${icon(i,19)}</button>`
 const corner=k=>`<div class="fighter ${k}" id="${k}Fighter">
@@ -75,7 +75,7 @@ function finalReport(rec,events,play,rematch){
    return {...value,ap:rows.reduce((n,q)=>n+q.bill.total,0),requests:st?.requests??rows.reduce((n,q)=>n+(q.attempts||1),0),time:st?.ms??rows.reduce((n,q)=>n+q.ms,0)}
  }
  const a=stats('blue'),b=stats('red')
- if(a.requests&&b.requests)fields.push(['requests','接口请求'],['time',rec.builtIn?'有效回复耗时':'累计接口耗时'])
+ if(!rec.imported&&a.requests&&b.requests)fields.push(['requests','接口请求'],['time',rec.builtIn?'有效回复耗时':'累计接口耗时'])
  const cell=(o,id)=>id==='time'?latency(o[id]):Math.round(o[id]??0).toLocaleString('zh-CN')
  const headline=draw?'双方平局':esc(rec.players[k])+' 获胜'
  document.title=g.name+' · 评测结果 · GameBench'

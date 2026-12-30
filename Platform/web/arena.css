@@ -95,12 +95,18 @@
 .thumb img{width:100%;height:100%;object-fit:cover;position:absolute}
 .thumb i{position:relative;background:#140b34d4;border-radius:50%;padding:7px;transition:transform .16s}
 .clip:hover .thumb i{background:var(--gold);color:var(--ink);transform:scale(1.1)}
-.clipInfo{min-width:0}
+.clipInfo{min-width:0;flex:1;container-type:inline-size}
 .clipInfo strong{display:flex;gap:10px;align-items:center;font-size:16px}
 .clipInfo strong span,.duel span,.clipInfo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clipInfo em{font:italic 900 13px var(--display);color:#a89acc}
 .clipInfo strong span:first-child,.duel span:first-child{color:var(--blue)}
 .clipInfo strong span:last-child,.duel span:last-child{color:var(--red)}
+@container (max-width:340px){
+ .clipInfo strong.matchNames{display:grid;grid-template-columns:auto 1fr;gap:1px 6px;font-size:14px;line-height:1.36}
+ .clipInfo .matchNames span:first-child{grid-column:1/-1}
+ .clipInfo .matchNames span,.clipInfo small{white-space:normal;overflow-wrap:anywhere}
+ .clipInfo .matchNames em{font-size:11px}
+}
 @media(max-height:825px) and (min-width:900px){
  .welcome{min-height:222px;margin:20px 0 22px}
  .welcomeCopy{padding-block:23px}

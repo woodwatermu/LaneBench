@@ -154,7 +154,7 @@ export function table(list,short=false){
  }).join('')}</div>`
 }
 function importDialog(){
- modal('导入战报','<p>支持潮汐前线、甲板交锋和终圈猎场的完整 JSON 战报。文件仅在本机复算，不调用模型。</p>'+
+ modal('导入战报','<p>支持五款游戏的完整 JSON 战报。导入时只在本机复算，不调用模型，不参与排名。</p>'+
   '<input id="replayFile" type="file" accept=".json,application/json"><p id="checkLabel" role="status">请选择结算页导出的 JSON 文件，最大 8 MB。</p>',
   '<div class="ruleFooter"><button id="openReplay" class="btn accent" disabled>保存并查看</button></div>')
  const file=$('replayFile'),label=$('checkLabel'),save=$('openReplay')
@@ -171,9 +171,9 @@ function importDialog(){
    worker.onmessage=({data})=>{
      stop()
      if(data.error){label.textContent=data.error;return}
-     verified=data.tape
-     const {game,map,seed,result,players}=verified
-     label.textContent='复核通过 · '+games[game].name+' · '+games[game].map[map]+' #'+seed+' · '+Object.keys(players).length+' 人 · '+fmt(result.time)
+     verified=data
+     const {game,map,seed,players}=verified
+     label.textContent='复核通过 · '+games[game].name+' · '+games[game].map[map]+' #'+seed+' · '+Object.keys(players).length+' 人 · '+scoreText(verified)
      save.disabled=false
    }
    worker.onerror=()=>{stop();label.textContent='本机无法复核该文件，请使用原始战报'}
@@ -182,10 +182,10 @@ function importDialog(){
  save.onclick=async()=>{
    if(!verified)return
    save.disabled=file.disabled=true
-   const {game,map,seed,players,result,human}=verified,id=crypto.randomUUID().replaceAll('-','')
+   const {game,map,seed,players,result,human,tape}=verified,id=crypto.randomUUID().replaceAll('-','')
    try{
      const now=Date.now()
-     await keep({id,game,map,seed,players,result,created:now,finished:now,imported:true,human:!!human,tape:verified})
+     await keep({id,game,map,seed,players,result,created:now,finished:now,imported:true,human:!!human,tape})
      location.assign('?saved='+id+'&result=1')
    }catch{
      label.textContent='浏览器未能保存战报，请检查站点存储空间'

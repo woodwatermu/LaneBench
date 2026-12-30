@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
-import {Game,observe} from '../../LaneBench/public/src/game.js'
-import {HZ,SIDES} from '../../LaneBench/public/src/rules.js'
-import {compileBook} from '../../LaneBench/public/src/strategy.js'
-import {createTape,appendFrame,Replay} from '../../LaneBench/public/src/replay.js'
+import {Replay} from '../../LaneBench/public/src/replay.js'
+import {playLane} from '../../LaneBench/public/src/duel.js'
 import {replay} from '../../ArcBench/public/src/engine.js'
 import {simulate} from '../web/field/engine.js'
 import {cards} from '../web/field/catalog.js'
@@ -56,22 +54,10 @@ export function schedule(game,roster,participants=Object.keys(roster)){
 }
 
 export function compete(match,tactics){
- const {game,map,seed,players,id}=match
+ const {game,map,seed,players}=match
  assert.notEqual(game,'arc','炮战必须提交逐回合操作')
  if(game!=='lane')return simulate({game,map,seed,players,tactics})
- const choose=Object.fromEntries(SIDES.map(side=>[side,compileBook(tactics[side],map)]))
- const g=new Game({hero:map,seed,blue:'external',red:'external',decision:10,cs:100,kills:2})
- const tape=createTape(g,players,{id,tactics,onlyHero:map})
- while(!g.result&&g.tick<1800*HZ){
-   const moves={}
-   if(g.tick%g.config.decision===0){
-     const state=g.state()
-     for(const side of SIDES)moves[side]=choose[side](observe(state,side))
-   }
-   appendFrame(g,tape,moves)
- }
- if(!g.result)throw Error('中路对局超时，不能计分')
- return tape
+ return playLane(match,tactics)
 }
 
 export function verifyGame(match,tape){

@@ -209,3 +209,51 @@ test('每位对手的直接交锋与项目排名相符，生存赛只比较两�
  const all=opponents([...battles,...survival,...pair('lane'),...pair('arc'),...pair('deck')],'甲')
  assert.equal(all.find(x=>x.name==='乙').rate,.95)
 })
+
+test('赛季大厅只带两行成绩及五个精选场次，固定题面与提交记录一致',async()=>{
+ const {highlights}=await import('../league/preview.mjs')
+ const {strategyPrompt,liveSchedule,turnPrompts}=await import('../league/season-one.mjs')
+ const batch=season()
+ const {models}=batch.catalog
+ const snapshot=highlights(batch.catalog)
+ assert.equal(snapshot.examples.length,5)
+ assert.equal(new Set(snapshot.examples.map(r=>r.game)).size,5)
+ assert.equal(snapshot.leaders.length,2)
+ assert.ok(Buffer.byteLength(JSON.stringify(snapshot))<4096)
+ assert.ok(snapshot.examples.every(r=>r.league&&!r.tape&&r.id.startsWith('s1-')))
+ const schedule=liveSchedule(models)
+ assert.equal(schedule.length,30)
+ assert.equal(new Set(schedule.map(m=>m.id)).size,30)
+ assert.ok(schedule.every(m=>!Object.values(m.players).includes('MiniMax M4')))
+ const data=JSON.parse(readFileSync(new URL('../league/data/requests.json',import.meta.url)))
+ const sha=text=>createHash('sha256').update(text).digest('hex')
+ for(const row of data.strategies)assert.equal(sha(strategyPrompt(row.game,row.hero)),row.originalInputSha256)
+ const sample=snapshot.examples.find(x=>x.game==='arc')
+ const selected=data.turns.filter(r=>r.id===sample.id)
+ assert.deepEqual(turnPrompts(batch.get(sample.id).tape).map(sha),selected.map(r=>r.originalInputSha256))
+})
+
+test('中路和炮战导入从原始策略或操作复算，拒绝篡改的战果和身份',async()=>{
+ const {verifyArc,verifyLane}=await import('../web/field/duel-import.js')
+ const lane=await import('../../LaneBench/public/src/duel.js')
+ const engine=await import('../../ArcBench/public/src/engine.js')
+ const turn=await import('../../ArcBench/public/src/turn.js')
+ const batch=season()
+ for(const game of ['lane','arc']){
+   const {id}=batch.catalog.rows.find(row=>row.game===game)
+   const {tape}=batch.get(id)
+   const verify=game==='arc'?input=>verifyArc(input,engine,turn):input=>verifyLane(input,lane)
+   const restored=verify(tape)
+   assert.equal(restored.game,game)
+   assert.deepEqual(JSON.parse(JSON.stringify(restored.tape)),tape)
+   const bad=structuredClone(tape)
+   ;(bad.result||bad.score.result).winner='forged'
+   assert.throws(()=>verify(bad))
+   assert.throws(()=>verify({...tape,league:'invalid'}))
+   assert.throws(()=>verify({...tape,players:{...tape.players,extra:'其他席位'}}))
+   const altered=structuredClone(tape)
+   if(game==='lane')altered.frames[0][0]++
+   else altered.decisions[0].bill.total++
+   assert.throws(()=>verify(altered))
+ }
+})

@@ -120,7 +120,7 @@ function replays(rows,base=assets){
   const g=games[r.game],players=Object.values(r.players)
   return `<a class="clip" href="${replayLink(r)}">
    <span class="thumb"><img src="${base}sm-${r.game}.webp" alt=""><i>${icon('play',16)}</i></span>
-   <span class="clipInfo"><strong>${g.maxSeats?
+   <span class="clipInfo"><strong${g.maxSeats?'':' class="matchNames"'}>${g.maxSeats?
      '<span>'+players.length+' 人混战</span><em>·</em><span>'+esc(g.map[r.map])+'</span>':
      '<span>'+esc(r.players.blue)+'</span><em>VS</em><span>'+esc(r.players.red)+'</span>'}</strong>
     <small>${g.name} · ${g.maxSeats?'#'+r.seed:g.map[r.map]} · ${scoreText(r)}</small></span>
