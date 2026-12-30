@@ -1,0 +1,530 @@
+{
+  "version": 1,
+  "title": "听风断崖",
+  "doctrine": [
+    "逐炮试算，击穿敌车或脚下地层优先，同归于尽只在败局中争取。",
+    "薄岩先找落脚点，厚岩少耗移动能量，用护盾换取下一轮火力。",
+    "远程逆风压缩试射区，近程与低谷分别寻找平射和越障弧线。",
+    "同等伤害优先打薄敌方地基，逼对方下回合花能量脱坑。",
+    "末炮只算最终胜负和净伤害，不再为下一轮蓄力。"
+  ],
+  "weights": {
+    "win": 900000,
+    "loss": -900000,
+    "draw": -5500,
+    "damage": 1,
+    "selfDamage": -1.55,
+    "blocked": 0.055,
+    "guard": 149,
+    "left": 1.02,
+    "charged": 8,
+    "dig": 0.37,
+    "ownRock": 0.32,
+    "advance": 0.012,
+    "altitude": 0.105,
+    "gap": 0,
+    "miss": -0.078,
+    "angle": -0.003,
+    "power": 0.002
+  },
+  "rules": [
+    {
+      "label": "末炮争胜",
+      "when": [
+        "turn==24"
+      ],
+      "packages": [
+        "nova",
+        "split",
+        "shell",
+        "drill"
+      ],
+      "moves": [
+        0,
+        88,
+        60,
+        28,
+        -40,
+        -80
+      ],
+      "angle": [
+        10,
+        81
+      ],
+      "power": [
+        32,
+        100
+      ],
+      "bias": {
+        "draw": 105500,
+        "selfDamage": 0.55,
+        "left": -1.02,
+        "charged": -8,
+        "dig": -0.37,
+        "ownRock": -0.32,
+        "advance": -0.012,
+        "altitude": -0.105,
+        "blocked": -0.055,
+        "miss": 0.077
+      }
+    },
+    {
+      "label": "脚下将穿，跳出坑缘",
+      "when": [
+        "rock<=94"
+      ],
+      "packages": [
+        "shell+guard",
+        "split+guard",
+        "drill+guard",
+        "nova+guard",
+        "shell",
+        "drill",
+        "split",
+        "nova"
+      ],
+      "moves": [
+        88,
+        -88,
+        72,
+        -72,
+        48,
+        -48,
+        0
+      ],
+      "angle": [
+        15,
+        79
+      ],
+      "power": [
+        47,
+        100
+      ],
+      "bias": {
+        "ownRock": 1.32,
+        "altitude": 0.21,
+        "left": -0.35,
+        "guard": -16
+      }
+    },
+    {
+      "label": "敌车悬空，直取岩底",
+      "when": [
+        "enemyRock<=93"
+      ],
+      "packages": [
+        "drill+guard",
+        "drill",
+        "nova",
+        "split",
+        "shell+guard",
+        "split+guard",
+        "nova+guard",
+        "shell"
+      ],
+      "moves": [
+        0,
+        88,
+        60,
+        32,
+        -68
+      ],
+      "angle": [
+        14,
+        78
+      ],
+      "power": [
+        48,
+        100
+      ],
+      "bias": {
+        "dig": 0.52,
+        "miss": -0.07
+      }
+    },
+    {
+      "label": "逆风极限，前跳满弓",
+      "when": [
+        "wind<=-2",
+        "distance>=813"
+      ],
+      "packages": [
+        "shell+guard",
+        "split+guard",
+        "nova+guard",
+        "drill+guard",
+        "nova",
+        "split",
+        "shell"
+      ],
+      "moves": [
+        88,
+        76,
+        56,
+        32,
+        16,
+        0
+      ],
+      "angle": [
+        22,
+        63
+      ],
+      "power": [
+        82,
+        100
+      ],
+      "bias": {
+        "advance": 0.095,
+        "altitude": 0.22,
+        "miss": -0.29,
+        "power": 0.015
+      }
+    },
+    {
+      "label": "隔岛远射，先缩短射程",
+      "when": [
+        "distance>956"
+      ],
+      "packages": [
+        "shell+guard",
+        "split+guard",
+        "nova+guard",
+        "drill+guard",
+        "nova",
+        "split",
+        "shell"
+      ],
+      "moves": [
+        88,
+        64,
+        40,
+        16,
+        0
+      ],
+      "angle": [
+        23,
+        71
+      ],
+      "power": [
+        73,
+        100
+      ],
+      "bias": {
+        "advance": 0.1,
+        "miss": -0.14,
+        "altitude": 0.13
+      }
+    },
+    {
+      "label": "对手残血，搜索全部斩杀线",
+      "when": [
+        "enemyHp<=486"
+      ],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard",
+        "drill+guard",
+        "nova",
+        "split",
+        "drill",
+        "shell"
+      ],
+      "moves": [
+        0,
+        32,
+        64,
+        88,
+        -56,
+        -84
+      ],
+      "angle": [
+        12,
+        79
+      ],
+      "power": [
+        42,
+        100
+      ],
+      "bias": {
+        "guard": 22,
+        "left": -0.45,
+        "charged": -5,
+        "dig": -0.16
+      }
+    },
+    {
+      "label": "低血争取再射一轮",
+      "when": [
+        "hp<=420",
+        "energy>=22"
+      ],
+      "packages": [
+        "shell+guard",
+        "split+guard",
+        "nova+guard",
+        "drill+guard",
+        "nova",
+        "split"
+      ],
+      "moves": [
+        0,
+        16,
+        40,
+        -40,
+        72,
+        -72
+      ],
+      "angle": [
+        15,
+        78
+      ],
+      "power": [
+        49,
+        100
+      ],
+      "bias": {
+        "guard": 123,
+        "selfDamage": -1.1,
+        "left": -0.43,
+        "ownRock": 0.24
+      }
+    },
+    {
+      "label": "首发护车，瞄准敌方轮下",
+      "when": [
+        "turn==1"
+      ],
+      "packages": [
+        "shell+guard",
+        "drill+guard",
+        "split"
+      ],
+      "moves": [
+        0,
+        20,
+        40,
+        64,
+        84,
+        -40
+      ],
+      "angle": [
+        20,
+        73
+      ],
+      "power": [
+        68,
+        100
+      ],
+      "bias": {
+        "guard": 11,
+        "dig": 0.33,
+        "left": 0.25,
+        "altitude": 0.11
+      }
+    },
+    {
+      "label": "贴近岛脊，兼试平射与抛射",
+      "when": [
+        "distance<526"
+      ],
+      "packages": [
+        "shell+guard",
+        "split+guard",
+        "drill+guard",
+        "nova+guard",
+        "shell",
+        "split",
+        "nova"
+      ],
+      "moves": [
+        0,
+        -52,
+        -84,
+        40,
+        76
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        20,
+        100
+      ],
+      "bias": {
+        "advance": -0.095,
+        "selfDamage": -0.68,
+        "altitude": 0.17
+      }
+    },
+    {
+      "label": "低谷脱困，争取高位弹道",
+      "when": [
+        "height<-92"
+      ],
+      "packages": [
+        "shell+guard",
+        "drill+guard",
+        "split+guard",
+        "nova+guard",
+        "shell",
+        "nova",
+        "split"
+      ],
+      "moves": [
+        0,
+        88,
+        -88,
+        64,
+        -64,
+        36
+      ],
+      "angle": [
+        28,
+        80
+      ],
+      "power": [
+        61,
+        100
+      ],
+      "bias": {
+        "altitude": 0.59,
+        "ownRock": 0.17,
+        "miss": -0.135
+      }
+    },
+    {
+      "label": "满能重炮，兼顾整轮护盾",
+      "when": [
+        "energy>=98"
+      ],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard",
+        "drill+guard",
+        "nova",
+        "split"
+      ],
+      "moves": [
+        0,
+        8,
+        -8,
+        48,
+        -48,
+        80,
+        -80
+      ],
+      "angle": [
+        17,
+        75
+      ],
+      "power": [
+        54,
+        100
+      ],
+      "bias": {
+        "left": -0.26,
+        "charged": -8,
+        "guard": 26
+      }
+    },
+    {
+      "label": "能量充沛，三弹压缩落点",
+      "when": [
+        "energy>=56"
+      ],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "drill+guard",
+        "nova",
+        "split"
+      ],
+      "moves": [
+        0,
+        16,
+        40,
+        -40,
+        72,
+        -72
+      ],
+      "angle": [
+        17,
+        75
+      ],
+      "power": [
+        53,
+        100
+      ],
+      "bias": {
+        "dig": 0.11,
+        "miss": -0.036
+      }
+    },
+    {
+      "label": "低耗开盾，积蓄次轮火力",
+      "when": [
+        "energy>=22"
+      ],
+      "packages": [
+        "shell+guard",
+        "drill+guard",
+        "split",
+        "shell"
+      ],
+      "moves": [
+        0,
+        12,
+        32,
+        -32,
+        56,
+        80,
+        -80
+      ],
+      "angle": [
+        15,
+        77
+      ],
+      "power": [
+        51,
+        100
+      ],
+      "bias": {
+        "guard": 18,
+        "left": 0.36,
+        "dig": 0.14
+      }
+    },
+    {
+      "label": "保底单发，修正弹道",
+      "when": [],
+      "packages": [
+        "shell",
+        "drill"
+      ],
+      "moves": [
+        0,
+        16,
+        -16,
+        36,
+        -36,
+        68,
+        -68
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "left": 0.34,
+        "miss": -0.13
+      }
+    }
+  ]
+}

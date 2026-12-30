@@ -1,0 +1,742 @@
+[
+  {
+    "map": "bastion",
+    "seed": 2001,
+    "swapped": false,
+    "file": "bastion-2001-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "fall",
+        "turn": 8
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 969,
+        "hits": 4,
+        "fired": 4,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 121,
+        "dealt": 1000,
+        "hits": 4,
+        "fired": 4,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2001,
+    "swapped": true,
+    "file": "bastion-2001-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "fall",
+        "turn": 9
+      },
+      "blue": {
+        "hp": 244,
+        "dealt": 1000,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 756,
+        "hits": 4,
+        "fired": 4,
+        "fallen": true,
+        "flights": 0,
+        "pickups": 0,
+        "descents": 0
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2002,
+    "swapped": false,
+    "file": "bastion-2002-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "fall",
+        "turn": 7
+      },
+      "blue": {
+        "hp": 554,
+        "dealt": 1180,
+        "hits": 3,
+        "fired": 4,
+        "fallen": false,
+        "flights": 2,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 446,
+        "hits": 3,
+        "fired": 3,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 2,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2002,
+    "swapped": true,
+    "file": "bastion-2002-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "fall",
+        "turn": 8
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 907,
+        "hits": 3,
+        "fired": 4,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 1,
+        "descents": 0
+      },
+      "red": {
+        "hp": 183,
+        "dealt": 1090,
+        "hits": 4,
+        "fired": 4,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2003,
+    "swapped": false,
+    "file": "bastion-2003-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "fall",
+        "turn": 6
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 595,
+        "hits": 2,
+        "fired": 3,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 585,
+        "dealt": 1000,
+        "hits": 2,
+        "fired": 3,
+        "fallen": false,
+        "flights": 2,
+        "pickups": 2,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2003,
+    "swapped": true,
+    "file": "bastion-2003-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "fall",
+        "turn": 9
+      },
+      "blue": {
+        "hp": 128,
+        "dealt": 1000,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 872,
+        "hits": 4,
+        "fired": 4,
+        "fallen": true,
+        "flights": 0,
+        "pickups": 0,
+        "descents": 0
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2004,
+    "swapped": false,
+    "file": "bastion-2004-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "fall",
+        "turn": 9
+      },
+      "blue": {
+        "hp": 128,
+        "dealt": 1000,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 872,
+        "hits": 4,
+        "fired": 4,
+        "fallen": true,
+        "flights": 0,
+        "pickups": 0,
+        "descents": 0
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2004,
+    "swapped": true,
+    "file": "bastion-2004-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "ko",
+        "turn": 9
+      },
+      "blue": {
+        "hp": 244,
+        "dealt": 1000,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 756,
+        "hits": 4,
+        "fired": 4,
+        "fallen": false,
+        "flights": 0,
+        "pickups": 0,
+        "descents": 0
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2005,
+    "swapped": false,
+    "file": "bastion-2005-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "fall",
+        "turn": 6
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 719,
+        "hits": 3,
+        "fired": 3,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 371,
+        "dealt": 1000,
+        "hits": 3,
+        "fired": 3,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2005,
+    "swapped": true,
+    "file": "bastion-2005-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "fall",
+        "turn": 6
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 661,
+        "hits": 3,
+        "fired": 3,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 1,
+        "descents": 0
+      },
+      "red": {
+        "hp": 429,
+        "dealt": 1090,
+        "hits": 3,
+        "fired": 3,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2006,
+    "swapped": false,
+    "file": "bastion-2006-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "ko",
+        "turn": 10
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 830,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 170,
+        "dealt": 1000,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 0,
+        "pickups": 0,
+        "descents": 0
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2006,
+    "swapped": true,
+    "file": "bastion-2006-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "ko",
+        "turn": 10
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 841,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 249,
+        "dealt": 1000,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 0
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2007,
+    "swapped": false,
+    "file": "bastion-2007-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "fall",
+        "turn": 7
+      },
+      "blue": {
+        "hp": 497,
+        "dealt": 1180,
+        "hits": 3,
+        "fired": 4,
+        "fallen": false,
+        "flights": 2,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 503,
+        "hits": 2,
+        "fired": 3,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 2,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2007,
+    "swapped": true,
+    "file": "bastion-2007-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "ko",
+        "turn": 9
+      },
+      "blue": {
+        "hp": 128,
+        "dealt": 1000,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 872,
+        "hits": 4,
+        "fired": 4,
+        "fallen": false,
+        "flights": 0,
+        "pickups": 0,
+        "descents": 0
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2008,
+    "swapped": false,
+    "file": "bastion-2008-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "fall",
+        "turn": 6
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 724,
+        "hits": 3,
+        "fired": 3,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 366,
+        "dealt": 1000,
+        "hits": 3,
+        "fired": 3,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2008,
+    "swapped": true,
+    "file": "bastion-2008-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "fall",
+        "turn": 6
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 666,
+        "hits": 3,
+        "fired": 3,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 1,
+        "descents": 0
+      },
+      "red": {
+        "hp": 424,
+        "dealt": 1090,
+        "hits": 3,
+        "fired": 3,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2009,
+    "swapped": false,
+    "file": "bastion-2009-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "red",
+        "reason": "fall",
+        "turn": 8
+      },
+      "blue": {
+        "hp": 0,
+        "dealt": 943,
+        "hits": 4,
+        "fired": 4,
+        "fallen": true,
+        "flights": 2,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 147,
+        "dealt": 1000,
+        "hits": 4,
+        "fired": 4,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2009,
+    "swapped": true,
+    "file": "bastion-2009-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "ko",
+        "turn": 9
+      },
+      "blue": {
+        "hp": 367,
+        "dealt": 1090,
+        "hits": 5,
+        "fired": 5,
+        "fallen": false,
+        "flights": 2,
+        "pickups": 1,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 723,
+        "hits": 4,
+        "fired": 4,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 1,
+        "descents": 1
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2010,
+    "swapped": false,
+    "file": "bastion-2010-A.json",
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "fall",
+        "turn": 7
+      },
+      "blue": {
+        "hp": 355,
+        "dealt": 1000,
+        "hits": 4,
+        "fired": 4,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 625,
+        "hits": 3,
+        "fired": 3,
+        "fallen": true,
+        "flights": 0,
+        "pickups": 0,
+        "descents": 0
+      }
+    }
+  },
+  {
+    "map": "bastion",
+    "seed": 2010,
+    "swapped": true,
+    "file": "bastion-2010-B.json",
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "score": {
+      "result": {
+        "winner": "blue",
+        "reason": "fall",
+        "turn": 7
+      },
+      "blue": {
+        "hp": 375,
+        "dealt": 1000,
+        "hits": 4,
+        "fired": 4,
+        "fallen": false,
+        "flights": 1,
+        "pickups": 0,
+        "descents": 0
+      },
+      "red": {
+        "hp": 0,
+        "dealt": 625,
+        "hits": 3,
+        "fired": 3,
+        "fallen": true,
+        "flights": 0,
+        "pickups": 0,
+        "descents": 0
+      }
+    }
+  }
+]

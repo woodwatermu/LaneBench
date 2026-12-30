@@ -1,0 +1,661 @@
+{
+  "version": 2,
+  "title": "铁壁空袭精算流",
+  "doctrine": [
+    "高频护盾换血并维持正能量循环，以低费高防稳步建立生命与能量双重优势",
+    "严防悬空薄岩坠渊并主动捕捉敌方薄岩与破盾窗口，利用地裂弹与超载炮制造坠杀与高额爆发",
+    "受损后优先飞掠补给点以极低净能耗抢回生命与能量，敌有顶棚时果断绕后或破顶破局",
+    "严格控制各分支候选组合数并结合距离与风向收窄仰角力度区间，最大化4800次试射的命中精度"
+  ],
+  "weights": {
+    "win": 600000,
+    "loss": -600000,
+    "draw": -2000,
+    "damage": 10,
+    "selfDamage": -11.5,
+    "blocked": 0.5,
+    "guard": 1120,
+    "left": 18,
+    "charged": 50,
+    "dig": 1.6,
+    "ownRock": 1,
+    "advance": 0.08,
+    "altitude": 0.4,
+    "miss": -0.6,
+    "fly": -120,
+    "shelter": 0.8,
+    "pickup": 220,
+    "heal": 10.5,
+    "breach": 2,
+    "drop": 240,
+    "risky": -360
+  },
+  "rules": [
+    {
+      "label": "末轮红方决胜",
+      "when": [
+        "turn==24"
+      ],
+      "packages": [
+        "nova",
+        "split",
+        "shell",
+        "drill"
+      ],
+      "moves": [
+        0,
+        56,
+        -56
+      ],
+      "flights": [
+        "flank",
+        "forward",
+        "cache",
+        "ledge"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "selfDamage": 1.5,
+        "guard": -1120,
+        "left": -18,
+        "charged": -50,
+        "dig": -1.6,
+        "ownRock": -1,
+        "advance": -0.08,
+        "altitude": -0.4,
+        "fly": 120,
+        "shelter": -0.8,
+        "pickup": -220,
+        "heal": -0.5,
+        "breach": -2,
+        "drop": -240,
+        "risky": 360
+      }
+    },
+    {
+      "label": "末轮蓝方收官",
+      "when": [
+        "turn==23"
+      ],
+      "packages": [
+        "nova+guard",
+        "nova",
+        "split+guard",
+        "shell+guard",
+        "drill",
+        "shell"
+      ],
+      "moves": [
+        0,
+        56,
+        -56
+      ],
+      "flights": [
+        "cache",
+        "flank",
+        "cover",
+        "escape"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "left": -18,
+        "charged": -50,
+        "dig": -1.6,
+        "breach": -2,
+        "drop": -180,
+        "fly": 120,
+        "guard": 120,
+        "risky": -240,
+        "shelter": 0.6,
+        "ownRock": 0.5
+      }
+    },
+    {
+      "label": "高能斩杀",
+      "when": [
+        "enemyHp<=435",
+        "shield==0",
+        "energy>=76"
+      ],
+      "packages": [
+        "nova+guard",
+        "nova",
+        "split+guard",
+        "shell+guard",
+        "drill"
+      ],
+      "moves": [
+        0,
+        44,
+        -44
+      ],
+      "flights": [
+        "flank",
+        "forward",
+        "summit",
+        "base"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "left": -6,
+        "fly": 60
+      }
+    },
+    {
+      "label": "低血斩杀",
+      "when": [
+        "enemyHp<=375",
+        "shield==0"
+      ],
+      "packages": [
+        "split+guard",
+        "split",
+        "shell+guard",
+        "drill",
+        "shell"
+      ],
+      "moves": [
+        0,
+        52
+      ],
+      "flights": [
+        "flank",
+        "forward",
+        "ledge",
+        "base"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "left": -5,
+        "fly": 50
+      }
+    },
+    {
+      "label": "悬空薄岩避险",
+      "when": [
+        "exposed==1",
+        "rock<=115"
+      ],
+      "packages": [
+        "shell+guard",
+        "drill+guard",
+        "split+guard",
+        "shell"
+      ],
+      "moves": [
+        0,
+        -84,
+        84
+      ],
+      "flights": [
+        "base",
+        "cover",
+        "cache",
+        "flank"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "risky": -800,
+        "ownRock": 3,
+        "fly": 100
+      }
+    },
+    {
+      "label": "破板坠杀",
+      "when": [
+        "enemyRock<=120"
+      ],
+      "packages": [
+        "drill+guard",
+        "drill",
+        "nova",
+        "shell+guard",
+        "split+guard"
+      ],
+      "moves": [
+        0,
+        48,
+        -48
+      ],
+      "flights": [
+        "flank",
+        "forward",
+        "ledge",
+        "cache"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "drop": 360,
+        "dig": 3.2
+      }
+    },
+    {
+      "label": "抢夺补给",
+      "when": [
+        "loot>0",
+        "canFly==1",
+        "hp<=940"
+      ],
+      "packages": [
+        "shell+guard",
+        "split+guard",
+        "drill+guard",
+        "shell"
+      ],
+      "moves": [
+        0,
+        48
+      ],
+      "flights": [
+        "cache",
+        "flank",
+        "summit",
+        "cover"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "pickup": 100,
+        "heal": 1
+      }
+    },
+    {
+      "label": "破盾稳打",
+      "when": [
+        "shield>0"
+      ],
+      "packages": [
+        "shell+guard",
+        "drill+guard",
+        "nova",
+        "shell"
+      ],
+      "moves": [
+        0,
+        56,
+        -56
+      ],
+      "flights": [
+        "cache",
+        "summit",
+        "flank",
+        "cover"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "breach": 1.5,
+        "dig": 1.2,
+        "left": 4
+      }
+    },
+    {
+      "label": "高能超载轰击",
+      "when": [
+        "energy>=76"
+      ],
+      "packages": [
+        "nova+guard",
+        "nova",
+        "split+guard",
+        "shell+guard",
+        "drill+guard"
+      ],
+      "moves": [
+        0,
+        48,
+        -48
+      ],
+      "flights": [
+        "flank",
+        "forward",
+        "summit",
+        "cache"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "left": -4
+      }
+    },
+    {
+      "label": "近身缠斗",
+      "when": [
+        "distance<=380"
+      ],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "drill+guard",
+        "split"
+      ],
+      "moves": [
+        0,
+        -56,
+        56
+      ],
+      "flights": [
+        "flank",
+        "escape",
+        "summit",
+        "cover"
+      ],
+      "angle": [
+        8,
+        78
+      ],
+      "power": [
+        16,
+        86
+      ],
+      "bias": {
+        "selfDamage": -1.5
+      }
+    },
+    {
+      "label": "残局守优",
+      "when": [
+        "turn>=19",
+        "lead>=140"
+      ],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "drill+guard"
+      ],
+      "moves": [
+        0,
+        -56,
+        56
+      ],
+      "flights": [
+        "cover",
+        "cache",
+        "escape",
+        "summit"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "guard": 180,
+        "shelter": 1,
+        "risky": -250,
+        "ownRock": 1,
+        "left": -7
+      }
+    },
+    {
+      "label": "残局反攻",
+      "when": [
+        "turn>=19",
+        "lead<0"
+      ],
+      "packages": [
+        "split+guard",
+        "split",
+        "shell+guard",
+        "drill+guard"
+      ],
+      "moves": [
+        0,
+        64,
+        -44
+      ],
+      "flights": [
+        "flank",
+        "forward",
+        "cache",
+        "summit"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "left": -10,
+        "fly": 60,
+        "drop": 100
+      }
+    },
+    {
+      "label": "飞跃破掩体",
+      "when": [
+        "canFly==1",
+        "enemyCover>0"
+      ],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "drill+guard",
+        "shell"
+      ],
+      "moves": [
+        0,
+        64
+      ],
+      "flights": [
+        "flank",
+        "forward",
+        "ledge",
+        "summit"
+      ],
+      "angle": [
+        8,
+        78
+      ],
+      "power": [
+        16,
+        100
+      ],
+      "bias": {
+        "breach": 1.8,
+        "flank": 70
+      }
+    },
+    {
+      "label": "移位破掩体",
+      "when": [
+        "enemyCover>0"
+      ],
+      "packages": [
+        "shell+guard",
+        "drill+guard",
+        "split+guard"
+      ],
+      "moves": [
+        0,
+        48,
+        84,
+        -48,
+        -84
+      ],
+      "angle": [
+        8,
+        72
+      ],
+      "power": [
+        20,
+        100
+      ],
+      "bias": {
+        "breach": 2.5
+      }
+    },
+    {
+      "label": "中远机动空战",
+      "when": [
+        "canFly==1"
+      ],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "drill+guard"
+      ],
+      "moves": [
+        0,
+        56,
+        -56
+      ],
+      "flights": [
+        "summit",
+        "flank",
+        "forward",
+        "cache",
+        "cover"
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ]
+    },
+    {
+      "label": "远距逆风精射",
+      "when": [
+        "distance>=640",
+        "wind<=-1"
+      ],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "drill+guard"
+      ],
+      "moves": [
+        0,
+        48,
+        84,
+        -48
+      ],
+      "angle": [
+        10,
+        72
+      ],
+      "power": [
+        48,
+        100
+      ]
+    },
+    {
+      "label": "远距顺风精射",
+      "when": [
+        "distance>=640"
+      ],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "drill+guard"
+      ],
+      "moves": [
+        0,
+        48,
+        84,
+        -48
+      ],
+      "angle": [
+        10,
+        82
+      ],
+      "power": [
+        36,
+        100
+      ]
+    },
+    {
+      "label": "中距稳健兜底",
+      "when": [],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "drill+guard",
+        "shell"
+      ],
+      "moves": [
+        0,
+        48,
+        -48,
+        84
+      ],
+      "angle": [
+        8,
+        82
+      ],
+      "power": [
+        16,
+        100
+      ]
+    }
+  ]
+}
