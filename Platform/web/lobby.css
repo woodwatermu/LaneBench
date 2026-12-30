@@ -1,3 +1,4 @@
+/* lobby:start */
 /* Manual features keep game links in a fixed, visible row. */
 .stageDots,.arrows{position:absolute;display:flex;align-items:center}
 .stageDots{bottom:4px;left:50%;transform:translateX(-50%)}
@@ -120,6 +121,7 @@
  .arrows button{width:26px;height:26px}
 }
 
+/* lobby:end */
 /* Shared website controls around the field games. */
 .rankFilters{gap:16px}
 .gameTabs{gap:9px}

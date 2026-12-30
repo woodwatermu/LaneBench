@@ -7,7 +7,7 @@
 .leagueBar{padding:16px 24px;background:linear-gradient(102deg,#48307d,#392366 48%,#301e54)}
 .leagueBar .actions,.leaguePage .sectionHead .actions{margin-left:auto}
 .leaguePage select{margin:0;width:auto;max-width:230px;height:38px;font-size:14px}
-.seasonTitle,.leagueFoot,.leagueFoot p,.leagueFoot a,.power,.pickModel,.summaryModel,.leagueHint{display:flex;align-items:center}
+.seasonTitle,.leagueFoot,.leagueFoot p,.leagueFoot a,.pickModel,.leagueHint{display:flex;align-items:center}
 .seasonTitle{gap:14px}
 .seasonTitle h2{font-size:21px;text-shadow:0 2px var(--ink)}
 .seasonTitle>span:last-child,#matchCount,.leagueFoot{color:#d6cbf1;font-size:14px;font-weight:600}
@@ -34,9 +34,12 @@
 .seasonTable a:hover,.pickModel:hover,.leagueFoot a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .seasonTable .itemScore{display:inline-block;font-weight:700;color:#e6e0ff;padding:7px 5px}
 .seasonTable .leader{color:var(--gold);background:#fdd43516;border-radius:9px}
+/* lobby:start */
+.power,.summaryModel{display:flex;align-items:center}
 .power{gap:10px;font:850 17px/1.25 var(--display);font-variant-numeric:tabular-nums}
 .power i{overflow:hidden;background:#180e35;flex:1;max-width:92px;height:13px;border-radius:8px;border:2px solid var(--ink)}
 .power i b{display:block;height:100%;background:linear-gradient(#78edff 20%,#26bbf8 55%,#3489f4);border-radius:6px}
+/* lobby:end */
 .champion .power{color:var(--gold)}
 .champion .power i b{background:linear-gradient(#fff692 14%,#ffdc25 44%,#ffb312)}
 .leagueFoot{background:#27174d;justify-content:space-between;padding:15px 24px;border-top:1px solid var(--line);line-height:1.65}
@@ -49,11 +52,13 @@
 .leaguePage .entryLink .winner{min-width:0}
 .leaguePage .entryLink .winner svg{flex:none}
 .leaguePage .entryLink .winner small{display:block}
+/* lobby:start */
 .summaryModel{gap:14px}
 .summaryModel .scoreName{font-size:16px;font-weight:800;overflow-wrap:anywhere}
 .summaryModel small{display:block;color:var(--sub);font-weight:550;font-size:13px;margin-top:3px}
 .summaryModel .power{margin-left:auto;flex:0 0 35%}
 .shelf>.summaryModel>svg{margin-left:0}
+/* lobby:end */
 @media(max-width:1120px){
  .seasonTable th,.seasonTable td{font-size:14px;padding:10px 5px}
  .seasonTable th[scope="row"]{font-size:15px}

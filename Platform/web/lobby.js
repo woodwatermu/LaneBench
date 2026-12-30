@@ -34,7 +34,7 @@ function tile(id,base){
  const file=(compact?'card-':'')+id+'.webp'
  return `<a class="game gameCard" id="game-${id}" href="?game=${id}" aria-label="进入${games[id].name}">
   <div class="hero">
-   <img src="${base}sm-${file}" srcset="${base}sm-${file} ${compact?520:720}w, ${base}${file} ${compact?920:1640}w" sizes="(max-width: 960px) 43vw, (max-width: 1380px) 18vw, 240px" width="${compact?920:1640}" height="${compact?600:752}" alt="${p.art}">
+   <img src="${base}xs-${file}" srcset="${base}xs-${file} ${compact?344:456}w, ${base}sm-${file} ${compact?520:720}w, ${base}${file} ${compact?920:1640}w" sizes="(max-width: 960px) 43vw, (max-width: 1380px) 18vw, 240px" width="${compact?920:1640}" height="${compact?600:752}" alt="${p.art}">
    <span class="tag">${icon(id==='arc'?'clock':id==='drop'?'user':'bolt',14)}${p.meta}</span>
   </div>
   <div class="description">
@@ -148,7 +148,7 @@ async function preview(){
  return {examples:await featured(),leaders:[]}
 }
 function recentMarkup(db,examples,base=assets){
- const spotlight=['arc','deck','lane','tide','drop'].map(k=>examples.find(m=>m.game===k&&m.league)).filter(Boolean)
+ const spotlight=['arc','lane','deck','tide','drop'].map(k=>examples.find(m=>m.game===k&&m.league)).filter(Boolean)
  const league=!db.length&&spotlight.length
  const rows=db.length?db:league?spotlight:examples
  return section('replay',db.length?'最近对局':league?'联赛回放':'精选回放',league?'?page=rank#replays':'?page=history','全部记录','recentTitle')+

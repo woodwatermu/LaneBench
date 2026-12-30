@@ -8,6 +8,13 @@ import {lobby} from './lobby.js'
 import {historyPage,getFeatured,getLocal,keep} from './records.js'
 let params=new URLSearchParams(location.search)
 const ROOT=$('root')
+const fullStyle=$('fullStyle')
+if(fullStyle){
+ // The lobby already has every rule it needs. Activate the preloaded
+ // stylesheet before switching to an in-page match configuration.
+ fullStyle.addEventListener('load',()=>{if(fullStyle.sheet)$('lobbyStyle')?.remove()})
+ fullStyle.rel='stylesheet'
+}
 all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.closest('#base')?14:19))
 const hosted=location.protocol==='https:'
 if(hosted){
@@ -33,6 +40,7 @@ function active(k){
  document.title=$(k).textContent.trim()+' · GameBench'
 }
 function openCard(event){
+ if(fullStyle&&!fullStyle.sheet)return
  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return
  const card=event.target.closest('#library a.gameCard, #spot a[href^="?game="]')
  if(!card||card.target||card.hasAttribute('download'))return

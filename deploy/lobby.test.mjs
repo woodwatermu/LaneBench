@@ -15,7 +15,7 @@ before(async()=>{
 after(()=>app?.close())
 
 test('the first HTML response contains real navigation, artwork, standings and samples',async()=>{
- const res=await fetch(site),page=await res.text()
+ const res=await fetch(site,{headers:{'Accept-Encoding':'identity'}}),page=await res.text()
  assert.equal(res.headers.get('x-gamebench-lobby'),'public')
  assert.match(res.headers.get('cache-control'),/max-age=60/)
  assert.match(res.headers.get('content-security-policy'),/script-src 'self';/)
@@ -28,28 +28,32 @@ test('the first HTML response contains real navigation, artwork, standings and s
  assert.match(page,/\?example=s1-arc-/)
  assert.doesNotMatch(page,/league\/index\.json|inputSha256|<template[^>]*>.{5000,}<\/template>/)
  for(const game of ['lane','arc','tide','deck','drop'])assert.ok(page.includes('href="?game='+game+'"'))
- const head=await fetch(site,{method:'HEAD'})
+ const head=await fetch(site,{method:'HEAD',headers:{'Accept-Encoding':'identity'}})
  assert.equal(Number(head.headers.get('content-length')),Buffer.byteLength(page))
  assert.equal(await head.text(),'')
- const images=new Set([...page.matchAll(/<img [^>]*?src="([^"]+)"/g)].map(m=>m[1]))
+ const images=new Set([...page.matchAll(/<img [^>]*?src="([^"]+)"/g)].map(m=>m[1]).filter(url=>!url.startsWith('data:')))
+ const style=page.match(/id="fullStyle" href="([^"]+)"/)[1]
+ assert.match(page,/<style id="lobbyStyle">[\s\S]*\.gameCard/)
+ assert.doesNotMatch(page,/\.fieldMode|\.rosterConfig|\.scoreHud\{|\.rankFilters\{/)
+ assert.match(style,/\/theme\.css$/)
  const modules=[...page.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m=>m[1])
- assert.equal(images.size,9)
+ assert.equal(images.size,8)
  assert.ok(modules.length>=1&&modules.length<=3)
  assert.equal(new Set(modules).size,modules.length)
  let bytes=gzipSync(page).length
- for(const url of [...images,...modules]){
+ for(const url of [...images,...modules,style]){
   assert.match(url,/^\/bench\/assets\/[\da-f]{40}\/[\w.-]+$/)
   const file=await fetch(new URL(url,site))
   assert.equal(file.status,200,url)
   assert.match(file.headers.get('cache-control'),/immutable/)
   const data=Buffer.from(await file.arrayBuffer())
   assert.ok(data.length>100)
-  bytes+=url.endsWith('.js')?gzipSync(data).length:data.length
+  bytes+=url.endsWith('.webp')?data.length:gzipSync(data).length
  }
  const bundled=existsSync(new URL('./.client/meta.json',import.meta.url))
  if(process.env.CI)assert.ok(bundled,'CI must exercise the split production build')
  if(bundled){
-  assert.ok(bytes<300*1024,'1x desktop shell, art and initial JS exceed 300 KiB')
+  assert.ok(bytes<245*1024,'1x desktop shell, art, styles and initial JS exceed 245 KiB')
   const {outputs}=JSON.parse(readFileSync(new URL('./.client/meta.json',import.meta.url)))
   for(const path of modules){
    const record=outputs['deploy/.client/'+path.split('/').at(-1)]
@@ -57,6 +61,16 @@ test('the first HTML response contains real navigation, artwork, standings and s
    for(const source of Object.keys(record.inputs))assert.doesNotMatch(source,/\/(watch|viewers|player|gfx|mesh|engine)\.js$/)
   }
  }
+})
+
+test('Brotli fits the initial HTML in 13 KiB and preserves the identity response',async()=>{
+ const get=encoding=>fetch(site,{headers:{'Accept-Encoding':encoding}})
+ const [raw,compressed,disabled]=await Promise.all([get('identity'),get('gzip, br, zstd'),get('br;q=0')])
+ assert.equal(compressed.headers.get('content-encoding'),'br')
+ assert.match(compressed.headers.get('vary'),/Accept-Encoding/i)
+ assert.ok(Number(compressed.headers.get('content-length'))<13*1024)
+ assert.equal(disabled.headers.get('content-encoding'),null)
+ assert.equal(await compressed.text(),await raw.text())
 })
 
 test('query routes, matches, credentials and unknown files are never served as public snapshots',async()=>{

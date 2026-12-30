@@ -1,3 +1,4 @@
+/* lobby:start */
 /* Lobby illustrations and the results board */
 .welcome{
  position:relative;isolation:isolate;overflow:clip;display:flex;align-items:center;
@@ -204,6 +205,7 @@
  .clipInfo small{font-size:11px}
  .clipInfo strong{font-size:12px}
 }
+/* lobby:end */
 /* Benchmark rankings */
 .rankFilters,.rankFacts,.gameTabs,.gameTabs a,.percent,.pager{display:flex;align-items:center}
 .rankFilters{margin-bottom:19px;flex-wrap:wrap}
@@ -245,6 +247,7 @@
 .rankTable tbody tr:hover{background:var(--panel2)}
 .rankTable tbody tr:first-child{background:linear-gradient(100deg,#ffc62f10,transparent 50%)}
 .rankTable tbody td:is(:nth-child(6),:nth-child(7)){font-weight:550;color:#d5c9ef}
+/* lobby:start */
 .place{
  display:inline-grid;place-items:center;min-width:30px;min-height:30px;padding:0 7px;transform:skewX(-6deg);
  font:900 17px/1 var(--display);color:white;background:var(--key);border-radius:8px;
@@ -253,6 +256,7 @@
 .pos1{background:var(--yellow);color:var(--ink)}
 .pos2{background:#dadbff;color:var(--ink)}
 .pos3{background:#ff9f5f;color:var(--ink)}
+/* lobby:end */
 .percent{gap:10px;font:850 17px/1.2 var(--display);width:100%}
 .percent i{flex:1;max-width:105px;border-radius:6px;border:2px solid var(--ink);height:14px;background:#1d113e;overflow:hidden}
 .percent b{display:block;background:#37c6fb;box-shadow:inset 0 3px #fff4;border-radius:4px;height:100%}
@@ -366,7 +370,9 @@ pre{padding:18px 51px 18px 17px;border-radius:11px}
  .contents a svg{display:none}
  .docs{padding-inline:13px}
 }
+/* lobby:start */
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important}
  .game:hover .hero img,.game:hover,.btn:hover{transform:none}
 }
+/* lobby:end */
