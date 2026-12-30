@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {fixtures,board,overall,disciplines,opponents} from '../web/league-stats.js'
-import {matchesCsv,rankingCsv,standings} from '../web/league-data.js'
+import {matchesCsv,rankingCsv,standings,localSeason} from '../web/league-data.js'
 import {convoyZ} from '../web/field/convoy.js'
 import {table} from '../web/records.js'
 import {schedule} from '../league/competition.mjs'
@@ -255,5 +255,29 @@ test('中路和炮战导入从原始策略或操作复算，拒绝篡改的战�
    if(game==='lane')altered.frames[0][0]++
    else altered.decisions[0].bill.total++
    assert.throws(()=>verify(altered))
+ }
+})
+
+test('个人综合榜只统计已完成接口对局，缺项待完赛，猎场按真实席位名次计分',()=>{
+ const rows=disciplines.map((game,i)=>({
+   id:'abcdef'+i,game,players:{blue:' 甲 ',red:'乙'},result:{winner:i===0?'draw':'blue'}
+ }))
+ const last=rows.at(-1)
+ last.players.p3='丙'
+ last.summary={score:{blue:{place:1},red:{place:3},p3:{place:2}}}
+ const ignored=['human','localBooks','training','imported','builtIn'].map(flag=>({...rows[1],[flag]:true}))
+ ignored.push({...rows[1],players:{blue:'甲',red:' 甲 '}},{...last,summary:null})
+ const history=localSeason([...rows,...ignored])
+ assert.equal(history.excluded,ignored.length)
+ assert.equal(history.rows.length,5)
+ assert.equal(history.models.length,3)
+ assert.equal(history.models[0].name,'甲')
+ assert.ok(history.models.every(m=>!m.id.includes(m.name)))
+ const ranked=standings(history.rows,history.models,'all')
+ assert.deepEqual(ranked.map(m=>[m.rank,m.rate,m.played]),[[1,.9,5],[2,.1,5],[null,null,1]])
+ assert.equal(ranked[2].cells[4].rate,.5)
+ for(const csv of [rankingCsv(history.rows,history.models,'all'),matchesCsv(history.rows,history.models)]){
+   assert.ok(csv.includes('显示名称'))
+   assert.doesNotMatch(csv,/思考档位|seat-|模型 ID/)
  }
 })
