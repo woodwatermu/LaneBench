@@ -1,8 +1,8 @@
 import {statSync,realpathSync,createReadStream} from 'node:fs'
 import {extname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {arena} from './matches.mjs'
-import {example,profile} from './agents.mjs'
+import {arena,fieldSeat} from './matches.mjs'
+import {example} from './agents.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.wav':'audio/wav','.png':'image/png'}
 function reply(res,status,body){
@@ -17,7 +17,7 @@ async function read(req){
  const parts=[]
  let length=0
  for await(const chunk of req){
-   if((length+=chunk.length)>192*1024)failure(413,'请求过大')
+   if((length+=chunk.length)>512*1024)failure(413,'请求过大')
    parts.push(chunk)
  }
  try{return JSON.parse(Buffer.concat(parts).toString('utf8')||'{}')}catch{failure(400,'JSON 格式错误')}
@@ -50,8 +50,8 @@ export function platform(){
      else if(path[2]==='retry'&&m.phase==='retry'&&!m.busy){
        // Reconnect only failed seats. No half-applied turn or call to a successful opponent.
        const replacements={}
-       for(const k of ['blue','red'])if(m.stats[k].error&&b?.[k]){
-         try{replacements[k]=profile({...b[k],name:m.players[k]},k)}catch(e){failure(400,e.message)}
+       for(const k of m.ids)if(m.stats[k].error&&b?.[k]){
+         try{replacements[k]=fieldSeat(m.game,{...b[k],name:m.players[k]},k)}catch(e){failure(400,e.message)}
        }
        Object.assign(m.seats,replacements)
        void m.run()
@@ -67,6 +67,7 @@ export function platform(){
    if(!name)name='index.html'
    let rel
    if(/^(index\.html|[a-zA-Z0-9_-]+\.(css|webp|js|svg)|showcase\/[\w-]+\.json)$/.test(name))rel='Platform/web/'+name
+   else if(/^field\/[a-z0-9-]+\.(js|css|webp|svg)$/.test(name))rel='Platform/web/'+name
    else if(/^arc\/(src|art|sfx)\/[\w.-]+\.(js|webp|wav)$/.test(name))rel='ArcBench/public/'+name.slice(4)
    else if(/^arc\/src\/v1\/[a-z]+\.js$/.test(name))rel='ArcBench/public/'+name.slice(4)
    else if(name==='arc/shared/sculpt.js')rel='LaneBench/public/src/sculpt.js'

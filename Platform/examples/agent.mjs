@@ -1,4 +1,5 @@
 // A minimal local Agent JSON endpoint. Replace decide() with your own controller.
+import {demoTree,isField} from '../web/field/catalog.js'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
@@ -6,6 +7,12 @@ const sample=JSON.parse(readFileSync(new URL('../../LaneBench/public/strategies/
 
 export function decide(job){
  const {kind,game,observation:o}=job
+ if(isField(game)&&kind==='behavior'){
+   const i=o.players.indexOf(job.side)
+   if(i<0)throw Error('Unknown seat')
+   // Replace this sample with the tree produced by your model from job.task.
+   return {book:demoTree(game,i)}
+ }
  if(game==='lane'&&kind==='strategy'&&Object.hasOwn(sample.roles,o.hero)){
    return {book:{...sample,roles:{[o.hero]:sample.roles[o.hero]}}}
  }

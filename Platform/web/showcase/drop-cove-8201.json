@@ -1,0 +1,3070 @@
+{
+  "format": "gamebench",
+  "version": 1,
+  "game": "drop",
+  "map": "cove",
+  "seed": 8201,
+  "players": {
+    "blue": "海风斥候",
+    "red": "钴蓝猎手",
+    "p3": "暖流信使",
+    "p4": "远山之眼",
+    "p5": "流星突袭",
+    "p6": "白鹭卫队",
+    "p7": "日落游侠",
+    "p8": "松林先锋",
+    "p9": "荒漠灯塔",
+    "p10": "潮线追踪"
+  },
+  "tactics": {
+    "blue": {
+      "version": 1,
+      "title": "海风斥候",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "village"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "loft"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<24",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [],
+            "do": "patrol"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "rifle"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "red": {
+      "version": 1,
+      "title": "钴蓝猎手",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "rare"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<11"
+            ],
+            "do": "edge"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<33",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "ridge"
+          },
+          {
+            "when": [],
+            "do": "patrol"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "heavy"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "p3": {
+      "version": 1,
+      "title": "暖流信使",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "rim"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<13"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<42",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [],
+            "do": "patrol"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "best"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "burst"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "p4": {
+      "version": 1,
+      "title": "远山之眼",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "ridge"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<15"
+            ],
+            "do": "edge"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "loft"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<51",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "edge"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "ridge"
+          },
+          {
+            "when": [],
+            "do": "edge"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "scope"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "head"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "p5": {
+      "version": 1,
+      "title": "流星突袭",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "middle"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<17"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "loft"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<60",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [],
+            "do": "patrol"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "rush"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "head"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "p6": {
+      "version": 1,
+      "title": "白鹭卫队",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "rare"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<24",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "ridge"
+          },
+          {
+            "when": [],
+            "do": "patrol"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "close"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "p7": {
+      "version": 1,
+      "title": "日落游侠",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "village"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<11"
+            ],
+            "do": "edge"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<33",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [],
+            "do": "patrol"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "best"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "p8": {
+      "version": 1,
+      "title": "松林先锋",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "rim"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<13"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<42",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "ridge"
+          },
+          {
+            "when": [],
+            "do": "patrol"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "rifle"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "burst"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "p9": {
+      "version": 1,
+      "title": "荒漠灯塔",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "village"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<15"
+            ],
+            "do": "edge"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "loft"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<51",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "edge"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [],
+            "do": "edge"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "scope"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "head"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "p10": {
+      "version": 1,
+      "title": "潮线追踪",
+      "branches": {
+        "land": [
+          {
+            "when": [],
+            "do": "ridge"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "safe==0",
+              "outside>1"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "shrinking==1",
+              "inside==0",
+              "margin<9"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==0"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "healing==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "range<10",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1",
+              "range>optimal"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "nearby==1",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "floor==2",
+              "nearby==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "inside==0",
+              "until<17"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "loftRange<27",
+              "climbed==0",
+              "roundTime<25",
+              "inside==1"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "homeRange<22",
+              "explored==0",
+              "roundTime<24"
+            ],
+            "do": "house"
+          },
+          {
+            "when": [
+              "lootRange<26",
+              "worth<2000"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "airRange<60",
+              "shield<75"
+            ],
+            "do": "supply"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "lootRange<22",
+              "kits<2"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "inside==0"
+            ],
+            "do": "zone"
+          },
+          {
+            "when": [
+              "lootRange<17",
+              "upgrade==1"
+            ],
+            "do": "loot"
+          },
+          {
+            "when": [
+              "alive<3"
+            ],
+            "do": "patrol"
+          },
+          {
+            "when": [
+              "elevation<7",
+              "roundTime<45",
+              "inside==1"
+            ],
+            "do": "ridge"
+          },
+          {
+            "when": [],
+            "do": "patrol"
+          }
+        ],
+        "pick": [
+          {
+            "when": [
+              "alive<4",
+              "range<11"
+            ],
+            "do": "close"
+          },
+          {
+            "when": [],
+            "do": "heavy"
+          }
+        ],
+        "action": [
+          {
+            "when": [
+              "life<67",
+              "kits>=1",
+              "visible==0",
+              "safe==1"
+            ],
+            "do": "heal"
+          },
+          {
+            "when": [
+              "ammo==0",
+              "reserve==0",
+              "secondAmmo>0"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [
+              "scoped==1",
+              "range<10",
+              "secondAmmo>4"
+            ],
+            "do": "swap"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<6",
+              "visible==0",
+              "reserve>0"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "screened==1"
+            ],
+            "do": "breach"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<11"
+            ],
+            "do": "head"
+          },
+          {
+            "when": [
+              "range>21"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "tool==1",
+              "visible==1",
+              "range<19"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    }
+  },
+  "ticks": 2564,
+  "events": 395,
+  "score": {
+    "blue": {
+      "damage": 90,
+      "kills": 1,
+      "deaths": 1,
+      "headshots": 3,
+      "shots": 14,
+      "hits": 6,
+      "pickups": 10,
+      "weaponChanges": 4,
+      "ammoPacks": 3,
+      "air": 1,
+      "heals": 0,
+      "storm": 0,
+      "travel": 278,
+      "windows": 1,
+      "houses": 2,
+      "upstairs": 0,
+      "highKills": 0,
+      "place": 3,
+      "survival": 59.83,
+      "gun": "comet",
+      "hp": 0,
+      "accuracy": 43
+    },
+    "red": {
+      "damage": 127,
+      "kills": 1,
+      "deaths": 1,
+      "headshots": 8,
+      "shots": 11,
+      "hits": 9,
+      "pickups": 8,
+      "weaponChanges": 2,
+      "ammoPacks": 2,
+      "air": 0,
+      "heals": 1,
+      "storm": 0,
+      "travel": 95,
+      "windows": 1,
+      "houses": 1,
+      "upstairs": 0,
+      "highKills": 0,
+      "place": 6,
+      "survival": 45.7,
+      "gun": "anchor",
+      "hp": 0,
+      "accuracy": 82
+    },
+    "p3": {
+      "damage": 29,
+      "kills": 0,
+      "deaths": 1,
+      "headshots": 0,
+      "shots": 7,
+      "hits": 1,
+      "pickups": 7,
+      "weaponChanges": 2,
+      "ammoPacks": 0,
+      "air": 0,
+      "heals": 0,
+      "storm": 0,
+      "travel": 155,
+      "windows": 0,
+      "houses": 1,
+      "upstairs": 0,
+      "highKills": 0,
+      "place": 4,
+      "survival": 54.33,
+      "gun": "owl",
+      "hp": 0,
+      "accuracy": 14
+    },
+    "p4": {
+      "damage": 48,
+      "kills": 0,
+      "deaths": 1,
+      "headshots": 0,
+      "shots": 3,
+      "hits": 2,
+      "pickups": 2,
+      "weaponChanges": 1,
+      "ammoPacks": 1,
+      "air": 0,
+      "heals": 0,
+      "storm": 0,
+      "travel": 25,
+      "windows": 1,
+      "houses": 0,
+      "upstairs": 0,
+      "highKills": 0,
+      "place": 10,
+      "survival": 6.17,
+      "gun": "judge",
+      "hp": 0,
+      "accuracy": 67
+    },
+    "p5": {
+      "damage": 51,
+      "kills": 0,
+      "deaths": 1,
+      "headshots": 3,
+      "shots": 10,
+      "hits": 3,
+      "pickups": 1,
+      "weaponChanges": 0,
+      "ammoPacks": 0,
+      "air": 0,
+      "heals": 1,
+      "storm": 0,
+      "travel": 14,
+      "windows": 0,
+      "houses": 0,
+      "upstairs": 0,
+      "highKills": 0,
+      "place": 9,
+      "survival": 6.27,
+      "gun": "ember",
+      "hp": 0,
+      "accuracy": 30
+    },
+    "p6": {
+      "damage": 89,
+      "kills": 0,
+      "deaths": 1,
+      "headshots": 0,
+      "shots": 10,
+      "hits": 1,
+      "pickups": 5,
+      "weaponChanges": 1,
+      "ammoPacks": 0,
+      "air": 0,
+      "heals": 1,
+      "storm": 0,
+      "travel": 156,
+      "windows": 1,
+      "houses": 1,
+      "upstairs": 0,
+      "highKills": 0,
+      "place": 5,
+      "survival": 47.83,
+      "gun": "eclipse",
+      "hp": 0,
+      "accuracy": 10
+    },
+    "p7": {
+      "damage": 27,
+      "kills": 0,
+      "deaths": 1,
+      "headshots": 1,
+      "shots": 8,
+      "hits": 4,
+      "pickups": 1,
+      "weaponChanges": 0,
+      "ammoPacks": 0,
+      "air": 0,
+      "heals": 0,
+      "storm": 0,
+      "travel": 94,
+      "windows": 1,
+      "houses": 1,
+      "upstairs": 0,
+      "highKills": 0,
+      "place": 8,
+      "survival": 19.33,
+      "gun": "ember",
+      "hp": 0,
+      "accuracy": 50
+    },
+    "p8": {
+      "damage": 237,
+      "kills": 2,
+      "deaths": 1,
+      "headshots": 8,
+      "shots": 35,
+      "hits": 14,
+      "pickups": 13,
+      "weaponChanges": 7,
+      "ammoPacks": 4,
+      "air": 1,
+      "heals": 1,
+      "storm": 0,
+      "travel": 290,
+      "windows": 1,
+      "houses": 1,
+      "upstairs": 0,
+      "highKills": 1,
+      "place": 2,
+      "survival": 75.47,
+      "gun": "comet",
+      "hp": 0,
+      "accuracy": 40
+    },
+    "p9": {
+      "damage": 552,
+      "kills": 5,
+      "deaths": 0,
+      "headshots": 10,
+      "shots": 36,
+      "hits": 26,
+      "pickups": 5,
+      "weaponChanges": 1,
+      "ammoPacks": 1,
+      "air": 0,
+      "heals": 4,
+      "storm": 16,
+      "travel": 106,
+      "windows": 0,
+      "houses": 1,
+      "upstairs": 1,
+      "highKills": 0,
+      "place": 1,
+      "survival": 75.47,
+      "gun": "owl",
+      "hp": 45,
+      "accuracy": 72
+    },
+    "p10": {
+      "damage": 98,
+      "kills": 0,
+      "deaths": 1,
+      "headshots": 2,
+      "shots": 26,
+      "hits": 11,
+      "pickups": 1,
+      "weaponChanges": 0,
+      "ammoPacks": 0,
+      "air": 0,
+      "heals": 0,
+      "storm": 0,
+      "travel": 103,
+      "windows": 0,
+      "houses": 2,
+      "upstairs": 0,
+      "highKills": 0,
+      "place": 7,
+      "survival": 30.87,
+      "gun": "ember",
+      "hp": 0,
+      "accuracy": 42
+    }
+  },
+  "result": {
+    "winner": "p9",
+    "reason": "survival",
+    "time": 85.46666666666667
+  }
+}
