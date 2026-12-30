@@ -1,3 +1,4 @@
+import {convoyZ} from './convoy.js'
 import {base,clamp,closest,dist,sqdist,advance,idx,other,aimAt,round,delta} from './core.js'
 import {archipelago,location,W,H,ROCK} from './coast.js'
 import {buildings,troops,table,tideSpec,tech,unlockTime} from './arsenal.js'
@@ -468,7 +469,7 @@ export function tide(config,plans){
    if(convoy){
      const u=(now-convoy.start)/70
      convoy.x=convoy.flip?79-u*70:9+u*70
-     convoy.z=48.4+Math.sin(Math.PI*2*u)*1.27
+     convoy.z=convoyZ(u)
      if(s.tick%10===0)for(const k of zones){
        const n=forces[k].members.filter(a=>(ship(a)||air(a))&&sqdist(a,convoy)<7**2).length
        convoy[k]+=Math.min(3,n)

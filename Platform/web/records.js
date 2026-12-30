@@ -3,57 +3,93 @@ import {palette} from './field/core.js'
 import {isField} from './field/catalog.js'
 import {downloadCsv} from './scores.js'
 import {games,reason,esc,fmt,icon,notice,modal,$,all} from './ui.js'
-const dbName='gamebench-local-v1',limit=40
+const dbName='gamebench-local-v1'
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
-let db
+const summary=item=>{
+ // Keep score columns usable for CSV without reading all the replay frames.
+ const {tape,...row}=item
+ const decisions=tape?.decisions?.map(({side,attempts,ms,bill})=>({side,attempts,ms,bill:{total:bill?.total}}))
+ return {...row,summary:{score:tape?.score,decisions}}
+}
+let connection
 async function database(){
- if(db)return db
- const r=indexedDB.open(dbName,1)
- r.onupgradeneeded=()=>r.result.createObjectStore('rounds',{keyPath:'id'})
- db=await req(r);return db
+ if(!connection)connection=new Promise((ok,no)=>{
+   const r=indexedDB.open(dbName,2)
+   let blocked=false
+   r.onblocked=()=>{
+     blocked=true
+     notice('请关闭其他旧版 GameBench 页面后刷新，原有记录将保留')
+     no(Error('本机存档正在等待升级'))
+   }
+   r.onerror=()=>no(r.error)
+   r.onupgradeneeded=()=>{
+     const db=r.result
+     if(!db.objectStoreNames.contains('rounds'))db.createObjectStore('rounds',{keyPath:'id'})
+     const summaries=db.createObjectStore('summaries',{keyPath:'id'})
+     summaries.createIndex('finished','finished')
+     const request=r.transaction.objectStore('rounds').openCursor()
+     request.onsuccess=()=>{
+       const cursor=request.result
+       if(!cursor)return
+       summaries.put(summary(cursor.value))
+       cursor.continue()
+     }
+   }
+   r.onsuccess=()=>{
+     const db=r.result
+     if(blocked){db.close();return}
+     db.onversionchange=()=>{db.close();connection=null}
+     ok(db)
+   }
+ }).catch(e=>{connection=null;throw e})
+ return connection
 }
 export async function getLocal(id){
  const db=await database()
  return req(db.transaction('rounds').objectStore('rounds').get(id))
 }
-// Replays are immutable by match ID. Remember only their order in this tab.
-// A new or deleted match in another tab invalidates the hint. No schema
-// upgrade is needed for existing browsers or full history/leaderboard reads.
-const orderKey='gamebench-recent-ids'
+// Read at most two compact entries from the timestamp index for the lobby.
 export async function latest(){
  try{
-  const ids=JSON.parse(sessionStorage.getItem(orderKey))
-  if(Array.isArray(ids)&&ids.length<=limit){
    const db=await database()
-   const store=db.transaction('rounds').objectStore('rounds')
-   const keys=await req(store.getAllKeys())
-   if(JSON.stringify(keys)===JSON.stringify([...ids].sort())){
-    const rows=await Promise.all(ids.slice(0,2).map(id=>req(store.get(id))))
-    return rows.map(({tape,...row})=>row)
-   }
-  }
- }catch{/* Storage may be disabled. Fall back to the ordinary read. */}
- return (await recent()).slice(0,2)
+   const store=db.transaction('summaries').objectStore('summaries')
+   if(!store.indexNames.contains('finished'))return (await recent()).slice(0,2)
+   const cursor=store.index('finished').openCursor(null,'prev')
+   return await new Promise((ok,no)=>{
+     const rows=[]
+     cursor.onerror=()=>no(cursor.error)
+     cursor.onsuccess=()=>{
+       const item=cursor.result
+       if(!item){ok(rows);return}
+       rows.push(item.value)
+       if(rows.length===2)ok(rows)
+       else item.continue()
+     }
+   })
+ }catch{return []}
 }
 export async function recent(){
  try{
    const db=await database()
-   const list=await req(db.transaction('rounds').objectStore('rounds').getAll())
-   list.sort((a,b)=>b.finished-a.finished)
-   try{sessionStorage.setItem(orderKey,JSON.stringify(list.map(row=>row.id)))}catch{}
-   return list.map(({tape,...row})=>row)
+   const list=await req(db.transaction('summaries').objectStore('summaries').getAll())
+   return list.sort((a,b)=>b.finished-a.finished)
  }catch{return []}
 }
-export async function keep(item){
+async function change(write){
  const db=await database()
- const store=()=>db.transaction('rounds','readwrite').objectStore('rounds')
- await req(store().put(item))
- const old=(await recent()).slice(limit)
- for(const x of old)await req(store().delete(x.id))
+ await new Promise((ok,no)=>{
+   const tx=db.transaction(['rounds','summaries'],'readwrite')
+   tx.oncomplete=()=>ok()
+   tx.onabort=()=>no(tx.error||Error('写入失败'))
+   try{write(tx.objectStore('rounds'),tx.objectStore('summaries'))}
+   catch(e){tx.abort();no(e)}
+ })
 }
-async function remove(id){
- const db=await database()
- await req(db.transaction('rounds','readwrite').objectStore('rounds').delete(id))
+export function keep(item){
+ return change((rounds,summaries)=>{rounds.put(item);summaries.put(summary(item))})
+}
+function remove(id){
+ return change((rounds,summaries)=>{rounds.delete(id);summaries.delete(id)})
 }
 export async function featured(){
  async function read(file){
@@ -66,7 +102,22 @@ export async function featured(){
  const [fields,legacy]=await Promise.all([read('fields'),read('index')])
  return [...fields,...legacy]
 }
+export function replayHome(rec){
+ if(!rec.league)return './'
+ try{
+   const previous=JSON.parse(sessionStorage.getItem('league-return'))
+   if(previous?.ids.includes(rec.id)&&previous.href.startsWith('?page=rank'))return esc(previous.href)
+ }catch{ /* Storage disabled or a direct link. */ }
+ return '?page=rank&game='+rec.game
+}
 export async function getFeatured(id){
+ if(/^s1-[a-z0-9-]+$/.test(id)){
+   const r=await fetch('./league/'+id+'.json')
+   if(!r.ok)throw Error('无法读取联赛回放')
+   const result=await r.json()
+   if(result.id!==id||!result.league)throw Error('联赛场次不符')
+   return result
+ }
  const archived=await archiveReplay(id)
  if(archived)return archived
  const row=(await featured()).find(x=>x.id===id)
@@ -87,9 +138,11 @@ export function table(list,short=false){
   const target=(demo?'?example=':'?saved=')+encodeURIComponent(x.id)
   const roster=games[x.game].maxSeats
   const group=Object.entries(x.players)
-  const facts=(demo?x.game==='arc'?'逐回合 • 实战':isField(x.game)?'行为树示范':'赛前战术':x.imported?'导入战报':x.human?'自由练习':x.localBooks?'本地行为树':x.training?'本地演示':'接口对局')
+  const leg=String(x.id).split('-').pop().toUpperCase()
+  const series=roster?'轮转 '+leg+' / '+group.length:(x.game==='arc'?'逐回合 · ':'换边 · ')+leg
+  const facts=x.league?esc(series):(demo?x.game==='arc'?'逐回合 • 实战':isField(x.game)?'行为树示范':'赛前战术':x.imported?'导入战报':x.human?'自由练习':x.localBooks?'本地行为树':x.training?'本地演示':'接口对局')
   return `<div class="entry">
-   <a href="${target}" class="entryLink">
+   <a href="${target}" class="entryLink" ${x.league?`title="${esc(x.id)}"`:''}>
     <div class="mini"><img src="./${x.game}.webp" alt=""><span><b>${name(x.game)}</b><small>${games[x.game].map[x.map]} · #${x.seed}</small></span></div>
     ${roster?'<div class="rivals many" title="'+esc(Object.values(x.players).join(' · '))+'"><div>'+group.map(([,n],i)=>'<i style="--tone:'+palette[i]+'">'+esc(n.slice(0,1))+'</i>').join('')+'</div><b>'+group.length+' 人混战</b></div>':'<div class="rivals"><b class="blue">'+esc(x.players.blue)+'</b><em>VS</em><b class="red">'+esc(x.players.red)+'</b></div>'}
     <div class="meta"><span>${facts}</span><small>${scoreText(x)}</small></div>
@@ -100,10 +153,9 @@ export function table(list,short=false){
   </div>`
  }).join('')}</div>`
 }
-function importDialog(total){
- modal('导入战报','<p>支持潮汐前线、甲板交锋和终圈猎场的完整 JSON 战报。文件仅在本机复算，不调用模型。</p>'+
-  '<input id="replayFile" type="file" accept=".json,application/json"><p id="checkLabel" role="status">请选择结算页导出的 JSON 文件，最大 8 MB。</p>'+
-  (total>=limit?'<p>已保存 '+limit+' 场。保存后最早的一场会被替换。</p>':''),
+function importDialog(){
+ modal('导入战报','<p>支持五款游戏的完整 JSON 战报。导入时只在本机复算，不调用模型，不参与排名。</p>'+
+  '<input id="replayFile" type="file" accept=".json,application/json"><p id="checkLabel" role="status">请选择结算页导出的 JSON 文件，最大 8 MB。</p>',
   '<div class="ruleFooter"><button id="openReplay" class="btn accent" disabled>保存并查看</button></div>')
  const file=$('replayFile'),label=$('checkLabel'),save=$('openReplay')
  let worker,timer,verified
@@ -119,9 +171,9 @@ function importDialog(total){
    worker.onmessage=({data})=>{
      stop()
      if(data.error){label.textContent=data.error;return}
-     verified=data.tape
-     const {game,map,seed,result,players}=verified
-     label.textContent='复核通过 · '+games[game].name+' · '+games[game].map[map]+' #'+seed+' · '+Object.keys(players).length+' 人 · '+fmt(result.time)
+     verified=data
+     const {game,map,seed,players}=verified
+     label.textContent='复核通过 · '+games[game].name+' · '+games[game].map[map]+' #'+seed+' · '+Object.keys(players).length+' 人 · '+scoreText(verified)
      save.disabled=false
    }
    worker.onerror=()=>{stop();label.textContent='本机无法复核该文件，请使用原始战报'}
@@ -130,10 +182,10 @@ function importDialog(total){
  save.onclick=async()=>{
    if(!verified)return
    save.disabled=file.disabled=true
-   const {game,map,seed,players,result,human}=verified,id=crypto.randomUUID().replaceAll('-','')
+   const {game,map,seed,players,result,human,tape}=verified,id=crypto.randomUUID().replaceAll('-','')
    try{
      const now=Date.now()
-     await keep({id,game,map,seed,players,result,created:now,finished:now,imported:true,human:!!human,tape:verified})
+     await keep({id,game,map,seed,players,result,created:now,finished:now,imported:true,human:!!human,tape})
      location.assign('?saved='+id+'&result=1')
    }catch{
      label.textContent='浏览器未能保存战报，请检查站点存储空间'
@@ -147,26 +199,36 @@ export async function historyPage(params=new URLSearchParams()){
  let active=['local','sample'].includes(source)?source:db.length?'local':'sample'
  let which=Object.hasOwn(games,id)?id:'all'
  $('root').innerHTML=`<section class="pageIntro row">
-  <div><h1>对局记录</h1><p>本机保留最近 ${limit} 场已完成的评测。回放时不调用任何接口。</p></div>
+  <div><h1>对局记录</h1><p>本机对局保存在当前浏览器。联赛回放独立保存，观看时不调用模型。</p></div>
   <div class="actions"><button id="importReplay" class="btn ghost">${icon('upload')}导入战报</button><a class="btn ghost" href="./对战台.html">${icon('history')}旧版评测档案</a></div></section>
-  <div class="row historyTabs"><div class="pills"><button id="local">本机对局 <small>${db.length}</small></button><button id="sample">示范对局 <small>${samples.length}</small></button></div>
+  <div class="row historyTabs"><div class="pills"><a href="?page=rank#replays" id="leagueHistory">模型联赛</a><button id="local">本机对局 <small>${db.length}</small></button><button id="sample">示范对局 <small>${samples.length}</small></button></div>
   <div class="actions exportTools"><button id="csv" class="textBtn">${icon('downfile',17)}导出成绩 CSV</button>
   <select id="filter" aria-label="筛选游戏"><option value="all">全部游戏</option>${Object.entries(games).map(([id,x])=>`<option value="${id}">${x.name}</option>`).join('')}</select></div></div>
-  <section id="records"></section>`
+  <section id="records"></section>
+  <div class="pager" id="historyPaging" hidden><button class="btn" id="prevHistory">${icon('back',15)}上一页</button>
+   <span id="historyPage" aria-live="polite"></span><button class="btn" id="nextHistory">下一页${icon('arrow',15)}</button></div>`
  $('filter').value=which
- $('importReplay').onclick=()=>importDialog(db.length)
+ $('importReplay').onclick=()=>importDialog()
+ let current=Math.max(1,parseInt(params.get('p'),10)||1)
  const show=()=>{
    $('local').classList.toggle('active',active==='local')
    $('sample').classList.toggle('active',active==='sample')
    for(const id of ['local','sample'])$(id).setAttribute('aria-pressed',id===active)
+   $('leagueHistory').href='?page=rank'+(which==='all'?'':'&game='+which)+'#replays'
    const curr=(active==='local'?db:samples).filter(x=>which==='all'||x.game===which)
-   $('records').innerHTML=(active==='sample'?tournament(curr):'')+table(curr)
+   const per=12,count=Math.ceil(curr.length/per)
+   current=Math.max(1,Math.min(current,count))
+   $('historyPaging').hidden=count<2
+   $('prevHistory').disabled=current===1
+   $('nextHistory').disabled=current>=count
+   $('historyPage').textContent=current+' / '+count
+   $('records').innerHTML=(active==='sample'&&current===1?tournament(curr):'')+table(curr.slice((current-1)*per,current*per))
    const csv=$('csv')
    csv.disabled=!curr.length
    csv.onclick=async()=>{
      csv.disabled=true
      try{
-       const entries=await Promise.all(curr.map(x=>x.builtIn?getFeatured(x.id):getLocal(x.id)))
+       const entries=await Promise.all(curr.map(x=>x.builtIn?getFeatured(x.id):{...x,tape:x.summary}))
        downloadCsv(entries)
      }catch{notice('未能读取完整记录，请刷新后重试')}
      finally{csv.disabled=!curr.length}
@@ -181,13 +243,20 @@ export async function historyPage(params=new URLSearchParams()){
      }
    })
  }
- const filter=()=>{
+ const filter=(index=1)=>{
+   current=index
    const url=new URL(location.href)
+   if(current>1)url.searchParams.set('p',current)
+   else url.searchParams.delete('p')
    url.searchParams.set('source',active)
    if(which==='all')url.searchParams.delete('game')
    else url.searchParams.set('game',which)
    history.replaceState(null,'',url)
    show()
+ }
+ for(const [id,step] of [['prevHistory',-1],['nextHistory',1]])$(id).onclick=()=>{
+   filter(current+step)
+   $('records').scrollIntoView({block:'start'})
  }
  for(const k of ['local','sample'])$(k).onclick=()=>{active=k;filter()}
  $('filter').onchange=e=>{which=e.target.value;filter()}
@@ -211,13 +280,14 @@ function tournament(list){
    }).join('')}</div></section>`
 }
 export async function pairSummary(rec,node){
- if(!rec.previous||rec.builtIn)return
+ const partner=rec.league&&rec.id.replace(/-[ab]$/,leg=>leg==='-a'?'-b':'-a')
+ if(!partner&&(!rec.previous||rec.builtIn))return
  try{
-  const prior=await getLocal(rec.previous)
+  const prior=partner?await getFeatured(partner):await getLocal(rec.previous)
   if(!prior||!node.isConnected||prior.game!==rec.game||prior.seed!==rec.seed||prior.map!==rec.map)return
   if(prior.players.blue!==rec.players.red||prior.players.red!==rec.players.blue)return
   const points=(x,y)=>Number(prior.result.winner===x)+Number(rec.result.winner===y)
   const seat=rec.game==='arc'?'先手':'蓝方'
-  node.innerHTML=`<div class="twoLegs row"><span>两局合计　<b>${esc(prior.players.blue)}　${points('blue','red')} ∶ ${points('red','blue')}　${esc(prior.players.red)}</b>　${seat}胜 ${points('blue','blue')} 局</span><a href="?saved=${prior.id}&result=1">查看上一局 ${icon('right',14)}</a></div>`
+  node.innerHTML=`<div class="twoLegs row"><span>两局合计　<b>${esc(prior.players.blue)}　${points('blue','red')} ∶ ${points('red','blue')}　${esc(prior.players.red)}</b>　${seat}胜 ${points('blue','blue')} 局</span><a href="?${partner?'example':'saved'}=${prior.id}&result=1">查看${partner?'换边局':'上一局'} ${icon('right',14)}</a></div>`
  }catch{ /* The current result stands even if its partner was cleared. */ }
 }

@@ -1,8 +1,11 @@
 import {cloudOrigin,requestBudget} from './cloud.mjs'
 import {statSync,realpathSync,createReadStream} from 'node:fs'
+import {gzipSync} from 'node:zlib'
 import {extname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {arena,fieldSeat} from './matches.mjs'
+import {seasonReader} from './league/archive.mjs'
+import {highlights} from './league/preview.mjs'
 import {example} from './agents.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.wav':'audio/wav','.png':'image/png'}
@@ -25,6 +28,26 @@ async function read(req){
 }
 export function platform(){
  const matches=arena(),allowStart=requestBudget(12),allowRequest=requestBudget(90)
+ const league=seasonReader()
+ let index,preview
+ function serveIndex(req,res,catalog){
+   if(!index||index.id!==catalog.id){
+     const body=Buffer.from(JSON.stringify(catalog))
+     index={id:catalog.id,body,compressed:gzipSync(body)}
+   }
+   const encoded=/\bgzip\b(?!\s*;\s*q=0(?:\.0*)?(?:\s*,|$))/i.test(req.headers['accept-encoding']||'')
+   const tag='W/"'+index.id+'"'
+   const headers={'ETag':tag,'Cache-Control':'no-cache','Vary':'Accept-Encoding','Content-Type':'application/json; charset=utf-8'}
+   if(req.headers['if-none-match']===tag){
+     res.writeHead(304,headers)
+     res.end()
+     return
+   }
+   if(encoded)headers['Content-Encoding']='gzip'
+   const body=encoded?index.compressed:index.body
+   res.writeHead(200,{...headers,'Content-Length':body.length})
+   res.end(req.method==='HEAD'?undefined:body)
+ }
  async function api(req,res,name){
    try{
      if(req.headers['sec-fetch-site']==='cross-site')failure(403,'请从本机评测平台访问')
@@ -70,6 +93,22 @@ export function platform(){
  function handle(req,res,name){
    if(name.startsWith('api/')||name.startsWith('agents/')){void api(req,res,name);return true}
    if(!['GET','HEAD'].includes(req.method))return false
+   if(name.startsWith('league/')){
+     try{
+       const batch=league()
+       const key=/^league\/(s1-[a-z0-9-]+)\.json$/.exec(name)
+       if(name==='league/index.json'&&batch){serveIndex(req,res,batch.catalog);return true}
+       if(name==='league/preview.json'&&batch){
+         if(preview?.id!==batch.catalog.id)preview=highlights(batch.catalog)
+         reply(res,200,preview)
+         return true
+       }
+       const data=key?batch?.get(key[1]):null
+       if(data)reply(res,200,data)
+       else reply(res,404,{error:'联赛记录不存在'})
+     }catch{reply(res,500,{error:'联赛存档校验失败'})}
+     return true
+   }
    if(!name)name='index.html'
    let rel
    if(/^(index\.html|[a-zA-Z0-9_-]+\.(css|webp|js|svg)|showcase\/[\w-]+\.json)$/.test(name))rel='Platform/web/'+name
@@ -81,6 +120,13 @@ export function platform(){
    else if(/^art\/[\w-]+\.webp$/.test(name))rel='LaneBench/public/'+name
    else return false
    const f=join(root,rel),type=mime[extname(f)]
+   // Even a publisher without per-turn telemetry can announce a new
+   // index to a tab that still shows an incomplete round robin.
+   if(name==='showcase/league-live.json'&&!statSync(f,{throwIfNoEntry:false})){
+     try{reply(res,200,{id:league()?.catalog.id??null})}
+     catch{reply(res,503,{error:'赛况暂时无法读取'})}
+     return true
+   }
    const fail=()=>{res.writeHead(404);res.end();return true}
    if(!type||!statSync(f,{throwIfNoEntry:false})?.isFile()||realpathSync(f)!==f)return fail()
    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'})

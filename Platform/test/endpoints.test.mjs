@@ -215,3 +215,10 @@ test('一场混用 Chat Completions 与 Responses，另一场混用 Messages 与
    assert.ok(!JSON.stringify(m.tape).includes(secret))
  }
 })
+
+test('留空显示名时用模型本身区分选手，显式名称优先',()=>{
+ const entry={protocol:'chat',model:'model-version-2026',endpoint:'https://models.example/v1'}
+ for(const name of [undefined,'','   ','\t'])assert.equal(profile({...entry,name},'blue').name,entry.model)
+ assert.equal(profile({...entry,name:' 对战版 '},'red').name,'对战版')
+ assert.equal(profile({endpoint:'http://localhost/act'},'p3').name,'选手 3')
+})

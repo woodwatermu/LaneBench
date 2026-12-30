@@ -46,7 +46,7 @@ function manual(game,cmd){
 // endpoint settings, timings and attribution flags are never trusted.
 export function verifyExport(input){
  if(input?.format!=='gamebench'||input.version!==1||!isField(input.game))
-   throw Error('请选择潮汐前线、甲板交锋或终圈猎场结算页导出的完整 JSON 战报')
+   throw Error('请选择当前版本结算页导出的完整 JSON 战报')
  fields(input,['format','version','game','map','seed','players','tactics','human','inputs','ticks','events','result','score'])
  const {game,players,ticks}=input
  const ids=sideKeys(cards[game].maxSeats||2)

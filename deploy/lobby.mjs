@@ -5,12 +5,12 @@ import {posix} from 'node:path'
 import {createHash} from 'node:crypto'
 import {brotliCompressSync,constants} from 'node:zlib'
 import {heroArt,lobbyMarkup} from '../Platform/web/lobby.js'
-import {laneIndex} from '../Platform/web/benchmarks.js'
+import {season} from '../Platform/league/archive.mjs'
+import {highlights} from '../Platform/league/preview.mjs'
 import {icon} from '../Platform/web/ui.js'
 
 const root=new URL('../Platform/web/',import.meta.url)
 const read=file=>readFileSync(new URL(file,root),'utf8')
-const json=file=>JSON.parse(read(file))
 const types={js:'text/javascript; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',css:'text/css; charset=utf-8'}
 const html='text/html; charset=utf-8'
 
@@ -62,10 +62,7 @@ export function buildLobby(){
  const version=release||hash.digest('hex').slice(0,40)
  const base='/bench/assets/'+version+'/'
  const links=entry.map(name=>'<link rel="modulepreload" href="'+base+name+'">').join('\n')
- const snapshot={
-  examples:[...json('showcase/fields.json'),...json('showcase/index.json')],
-  holdout:laneIndex('holdout',json('../../LaneBench/public/holdout/index.json'))
- }
+ const snapshot=highlights(season().catalog)
  const template=source.replace(styleLinks,'')
   .replace('本机服务在线','云端服务在线')
   .replace(/<i data-icon="(\w+)"><\/i>/g,(_,id)=>'<i>'+icon(id,id==='diagonal'?14:19)+'</i>')

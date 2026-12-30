@@ -1,5 +1,5 @@
 import {esc,icon,sideName,fmt,reason,download,$,all,games,modal} from '../ui.js'
-import {pairSummary} from '../records.js'
+import {pairSummary,replayHome} from '../records.js'
 import {metrics} from './catalog.js'
 import {palette} from './core.js'
 export function treeDetails(rec,side){
@@ -68,12 +68,12 @@ export function report(rec,items,play,rematch,custom=''){
  $('root').innerHTML=`<article class="report">
   <div class="crumb"><a href="./">${icon('back',17)}游戏大厅</a><span>/</span>${spec.name}<span>/</span>评测结果</div>
   <section class="resultHero ${isDraw?'tie':result.winner}"><div class="trophy">${icon('medal',48)}</div>
-   <div class="outcome"><small>${spec.map[map]} · #${seed} · ${tag}</small><h1>${isDraw?'本局平局':esc(victor)+' 获胜'}</h1>
+   <div class="outcome"><small>${spec.map[map]} · #${seed} · ${rec.league?'模型联赛':tag}</small><h1>${isDraw?'本局平局':esc(victor)+' 获胜'}</h1>
    <p>${reason[result.reason]} · ${fmt(result.time)} · 已复核</p></div>
    <div class="actions"><button class="btn ghost" id="replay">${icon('replay')}回放整局</button>
     <button class="btn accent" id="again">${icon('swap')}${rec.human?'再练一局':spec.maxSeats?'再次配置':'换边再赛'}</button></div>
   </section>
-  <div class="sectionHead row"><h2>${spec.maxSeats?'本场排名':'双方表现'}</h2><div class="actions"><button class="textBtn" id="export">${icon('downfile',17)}导出 JSON</button><a href="?game=${game}&map=${map}&seed=${seed}">新建评测${icon('right',16)}</a></div></div>
+  <div class="sectionHead row"><h2>${spec.maxSeats?'本场排名':'双方表现'}</h2><div class="actions">${rec.league?`<a href="${replayHome(rec)}">${icon('back',17)}返回榜单</a>`:''}<button class="textBtn" id="export">${icon('downfile',17)}导出 JSON</button><a href="?game=${game}&map=${map}&seed=${seed}">新建评测${icon('right',16)}</a></div></div>
   <div id="pairSummary"></div>${spec.maxSeats?'':duelBars(rec)}${custom}
   <div class="sectionHead row"><h2>赛前战术</h2><small>点选选手可检查分支</small></div>
   <div class="treeList">${Object.entries(tape.tactics).map(([k,b])=>!b?'':'<button class="btn" data-tree="'+k+'">'+icon('bot')+esc(players[k])+' · '+esc(b.title)+icon('right',14)+'</button>').join('')}</div>
@@ -81,7 +81,7 @@ export function report(rec,items,play,rematch,custom=''){
  </article>`
  if(!spec.maxSeats)void pairSummary(rec,$('pairSummary'))
  $('replay').onclick=()=>play(0)
- $('export').onclick=()=>download(tape)
+ $('export').onclick=()=>download(tape,rec.league&&rec.id)
  $('again').onclick=()=>rec.human?location.assign('?game='+game+'&map='+map+'&seed='+seed+'&practice=1'):rematch(rec,!spec.maxSeats)
  all('[data-tree]').forEach(b=>b.onclick=()=>treeDetails(rec,b.dataset.tree))
  moments(rec,items,play)

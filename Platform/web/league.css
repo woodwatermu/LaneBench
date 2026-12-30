@@ -1,0 +1,236 @@
+/* Match the lobby controls, keep the data readable at small widths. */
+.leagueTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 20px}
+.leagueTabs a{height:55px;gap:10px;justify-content:center;font-size:16px}
+.leagueTabs img{height:36px;width:61px}
+.leagueTabs a:first-child img{height:42px;width:46px;object-fit:contain}
+.leagueBar,.leagueFoot,.leaguePage .sectionHead{gap:12px;flex-wrap:wrap}
+.leagueBar{padding:16px 24px;background:linear-gradient(102deg,#48307d,#392366 48%,#301e54)}
+.leagueBar .actions,.leaguePage .sectionHead .actions{margin-left:auto}
+.leaguePage select{margin:0;width:auto;max-width:230px;height:38px;font-size:14px}
+.seasonTitle,.leagueFoot,.leagueFoot p,.leagueFoot a,.pickModel,.leagueHint{display:flex;align-items:center}
+.seasonTitle{gap:14px}
+.seasonTitle h2{font-size:21px;text-shadow:0 2px var(--ink)}
+.seasonTitle>span:last-child,#matchCount,.leagueFoot{color:#d6cbf1;font-size:14px;font-weight:600}
+.seasonChip{display:inline-block;transform:skew(-7deg);font:1000 19px/1 var(--display);color:var(--ink);
+ background:var(--yellow);border:2px solid var(--ink);border-radius:9px;padding:4px 10px 6px;box-shadow:inset 0 2px #fff6ad,inset 0 -3px #f98e1a,0 2px var(--ink)}
+.seasonTable{width:100%;text-align:center;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.seasonTable th,.seasonTable td{padding:10px 8px;font-size:15px;font-weight:650}
+.seasonTable thead th{color:var(--sub);background:#201340;font-size:13px;white-space:nowrap;padding-block:12px}
+.seasonTable th:first-child{width:7%}
+.seasonTable th:nth-child(2){width:23%}
+.seasonTable th:nth-child(3){width:18%}
+.seasonTable th:nth-child(2),.seasonTable th:nth-child(3){text-align:left}
+.seasonTable.single th:nth-child(4){width:9%}
+.seasonTable.single th:nth-child(5){width:16%}
+.seasonTable th[scope="row"]{text-align:left;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.seasonTable tr+tr{border-top:1px solid var(--line)}
+.seasonTable tbody tr:hover{background-color:#ffffff08}
+.seasonTable .champion{background-image:linear-gradient(105deg,#ffc94012,transparent 62%)}
+.seasonTable .unplaced{color:var(--sub)}
+.seasonTable small{display:block;font-size:12px;font-weight:500;margin-top:2px;color:var(--sub)}
+.seasonTable .unrated{font-size:14px;color:var(--sub);display:block;text-align:left}
+.seasonTable .pickModel{gap:4px;font-weight:800;text-align:left;line-height:1.3}
+.seasonTable .pickModel svg{flex:none;opacity:.65}
+.seasonTable a:hover,.pickModel:hover,.leagueFoot a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.seasonTable .itemScore{display:inline-block;font-weight:700;color:#e6e0ff;padding:7px 5px}
+.seasonTable .leader{color:var(--gold);background:#fdd43516;border-radius:9px}
+/* lobby:start */
+.power,.summaryModel{display:flex;align-items:center}
+.power{gap:10px;font:850 17px/1.25 var(--display);font-variant-numeric:tabular-nums}
+.power i{overflow:hidden;background:#180e35;flex:1;max-width:92px;height:13px;border-radius:8px;border:2px solid var(--ink)}
+.power i b{display:block;height:100%;background:linear-gradient(#78edff 20%,#26bbf8 55%,#3489f4);border-radius:6px}
+/* lobby:end */
+.champion .power{color:var(--gold)}
+.champion .power i b{background:linear-gradient(#fff692 14%,#ffdc25 44%,#ffb312)}
+.leagueFoot{background:#27174d;justify-content:space-between;padding:15px 24px;border-top:1px solid var(--line);line-height:1.65}
+.leagueFoot p{gap:9px;color:var(--sub);font-size:13px}
+.leagueFoot p svg{flex:none}
+.leagueFoot a{gap:7px;font-weight:700}
+.leaguePage .sectionHead{justify-content:flex-start}
+.leaguePage .entryLink .rivals b,.leaguePage .entryLink .winner span{white-space:normal;overflow-wrap:anywhere}
+.leaguePage .entryLink .rivals{gap:10px}
+.leaguePage .entryLink .winner{min-width:0}
+.leaguePage .entryLink .winner svg{flex:none}
+.leaguePage .entryLink .winner small{display:block}
+/* lobby:start */
+.summaryModel{gap:14px}
+.summaryModel .scoreName{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.summaryModel small{display:block;color:var(--sub);font-weight:550;font-size:13px;margin-top:3px}
+.summaryModel .power{margin-left:auto;flex:0 0 35%}
+.shelf>.summaryModel>svg{margin-left:0}
+/* lobby:end */
+@media(max-width:1120px){
+ .seasonTable th,.seasonTable td{font-size:14px;padding:10px 5px}
+ .seasonTable th[scope="row"]{font-size:15px}
+ .leagueTabs a{font-size:14px;gap:7px}
+ .leagueTabs img{width:49px;height:34px}
+ .power{font-size:15px;gap:6px}
+ .seasonTable small{font-size:11px}
+}
+@media(max-width:960px){
+ .leaguePage .pageIntro{align-items:flex-start;flex-wrap:wrap;gap:15px}
+ .leagueTabs a{gap:7px;padding-inline:4px}
+ .leagueTabs img{width:35px;height:28px}
+ .leagueTabs a:first-child img{width:32px;height:32px}
+ .seasonTable .itemScore{padding:6px 2px}
+ .seasonTable th[scope="row"]{font-size:14px}
+ .seasonTable th:nth-child(2){width:25%}
+ .seasonTable th:nth-child(3){width:16%}
+ .seasonTable td,.seasonTable thead th{font-size:13px}
+ .leagueBar .actions,.leaguePage .sectionHead .actions{gap:10px}
+ .leaguePage .sectionHead .actions{margin:0;max-width:100%}
+ .leaguePage .sectionHead{justify-content:space-between}
+ .leaguePage select{font-size:13px}
+}
+@media(max-width:800px){
+ .leagueTabs{gap:7px}
+ .leagueTabs a{height:auto;display:flex;flex-direction:column;gap:4px;padding:5px 5px 7px;font-size:13px}
+ .leagueTabs img{width:100%;height:37px}
+ .leagueTabs a:first-child img{height:37px;width:44px}
+ .seasonTable,.seasonTable tbody{display:block}
+ .seasonTable thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .seasonTable tr{display:grid;align-items:center;gap:10px 6px;padding:13px;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+ .seasonTable.single tr{grid-template-columns:1fr 1.6fr 1fr 1fr}
+ .seasonTable tr td,.seasonTable tr th[scope="row"]{padding:0;width:auto;font-size:15px}
+ .seasonTable tr td:first-child{position:absolute;top:17px;left:14px}
+ .seasonTable tr th[scope="row"]{grid-column:1/-1;padding-left:42px;padding-right:83px;min-height:39px}
+ .seasonTable tr td:nth-child(3){position:absolute;right:14px;top:18px}
+ .seasonTable tr td:nth-child(n+4){background:#180f3677;border-radius:8px;padding:6px 2px;font-size:13px}
+ .seasonTable tr td:nth-child(n+4):before{content:attr(data-caption);display:block;font-size:11px;color:var(--sub);font-weight:550}
+ .seasonTable .itemScore{padding:0 2px}
+ .seasonTable .power{flex-direction:column-reverse;gap:4px}
+ .seasonTable .power i{flex:none;width:100%;height:8px}
+ .seasonTable .unrated{font-size:13px}
+ .leagueBar,.leagueFoot{padding:14px}
+ .leagueFoot p{align-items:flex-start;gap:6px}
+ .leagueFoot p svg{margin-top:3px}
+ .seasonTitle{gap:10px}
+ .seasonTitle h2{font-size:19px}
+ .leaguePage select{max-width:100%}
+ .leaguePage .sectionHead h2{font-size:19px}
+ #matchCount{font-size:13px}
+ .leaguePage .sectionHead .actions{display:grid;width:100%;grid-template-columns:1fr 1fr auto}
+ .leaguePage .sectionHead .actions select{min-width:0;width:100%}
+ .leaguePage .sectionHead .actions select:only-of-type{grid-column:1/3}
+ .leaguePage .sectionHead .actions button{font-size:13px}
+ .leaguePage .entryLink .rivals{gap:6px}
+}
+@media(max-width:570px){
+ .leagueTabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+ .leagueTabs a{flex-direction:row;font-size:13px;gap:5px;justify-content:center;height:45px}
+ .leagueTabs img{width:36px;height:29px;aspect-ratio:auto}
+ .leagueTabs a:first-child img{width:35px;height:35px}
+ .leagueBar .actions:has(select){justify-content:space-between;width:100%}
+ .leagueBar .actions .textBtn{font-size:13px}
+ .leaguePage .sectionHead .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .leaguePage .sectionHead .actions .textBtn{grid-column:1/-1;justify-self:end}
+ .leaguePage .sectionHead .actions .textBtn:only-child{grid-column:auto}
+ .leaguePage .entryLink .rivals b{font-size:13px}
+ .seasonTitle>span:last-child{font-size:13px}
+ .seasonTable tr td:nth-child(n+4){font-size:12px}
+ .seasonTable .unplaced th[scope=row]{font-size:14px}
+ .seasonChip{font-size:17px;padding:4px 7px 5px}
+ .boardSource a{padding-inline:8px}
+ .summaryModel .scoreName{font-size:15px}
+}
+@media(max-width:390px){
+ .leagueTabs{gap:6px}
+ .leagueTabs a{font-size:12px;gap:4px}
+ .leagueTabs img{width:30px}
+ .seasonTable tr{padding:12px 8px;gap:10px 3px}
+ .seasonTable tr td:first-child{left:10px}
+ .seasonTable tr th[scope="row"]{font-size:14px;padding-left:36px;padding-right:69px}
+ .seasonTable tr td:nth-child(3){right:10px}
+ .seasonTable tr td:nth-child(n+4){font-size:11px;padding:6px 0}
+ .seasonTable tr td:nth-child(n+4):before{font-size:10px}
+ .seasonTable .power{font-size:14px}
+ .seasonTitle h2{font-size:16px}
+ .seasonTitle{gap:7px}
+ .historyTabs .pills>*{font-size:12px;padding-inline:7px}
+}
+.crumb .boardJump{margin-left:auto;color:var(--gold);font-weight:700}
+@media(max-width:390px){.config .crumb{gap:7px;font-size:12px}.config .crumb a{gap:4px}}
+
+.scouting{margin:12px 0 24px;background:#2b1b50;border:2px solid var(--ink);box-shadow:0 3px var(--ink);border-radius:17px;overflow:hidden}
+.scouting>.row{background:linear-gradient(110deg,#48307d,#322052);padding:12px 20px;gap:10px;flex-wrap:wrap}
+.scouting h3{font-size:16px;color:var(--blue);overflow-wrap:anywhere}
+.scouting h3 span{color:var(--text)}
+.scouting p{padding:10px 20px;font-size:13px;border-top:1px solid var(--line)}
+.versus{display:grid;width:100%;grid-template-columns:minmax(185px,1.35fr) 115px 1fr 2fr;align-items:center;padding:10px 20px;gap:12px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.versus:hover{background:var(--panel2)}
+.versus+.versus{border-top:1px solid var(--line)}
+.versusAll .versus{grid-template-columns:1.9fr repeat(6,minmax(0,1fr))}
+.versusName{display:flex;align-items:center;gap:4px;text-align:left;overflow-wrap:anywhere}
+.versusName svg{color:var(--sub);flex:none}
+.versus:hover .versusName{color:var(--gold)}
+.versus small{display:block;font-size:11px;color:var(--sub);font-weight:600}
+.versusMeasure b{font-size:16px;color:var(--gold)}
+.versusBar{background:#ff838f;display:flex;height:12px;max-width:360px;border-radius:8px;overflow:hidden;border:2px solid var(--ink)}
+.versusBar i:first-child{background:#47c5ff}
+.versusBar i+i{background:#e4dbff}
+@media(max-width:800px){
+ .scouting>.row,.versus,.scouting p{padding-inline:13px}
+ .versus{grid-template-columns:minmax(0,1fr) 70px 89px;font-size:13px;gap:8px}
+ .versusBar{grid-column:1/-1;max-width:none;height:9px}
+ .versusAll .versus{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ .versusAll .versusName{grid-column:1/5}
+ .versusAll .versusMeasure{text-align:right}
+ .versusMeasure b{font-size:14px}
+ .scouting h3{font-size:14px}
+ .scouting .textBtn,.scouting p{font-size:12px}
+}
+@media(max-width:440px){
+ .versus{gap:5px;padding:9px 10px;grid-template-columns:minmax(0,1fr) 56px 76px;font-size:12px}
+ .versus small{font-size:10px}
+ .versusAll .versusMeasure{grid-area:1/4/2/-1}
+ .versusAll .versusName{grid-column:1/4}
+ .versusAll .versusMeasure small{display:none}
+ .scouting>.row{padding:10px}
+}
+
+@media(max-width:420px){
+ .leaguePage .entryLink{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"mini watch" "rivals rivals" "winner winner";row-gap:8px}
+ .leaguePage .entryLink .mini{grid-area:mini}
+ .leaguePage .entryLink .rivals{grid-area:rivals;gap:9px;justify-content:start}
+ .leaguePage .entryLink .winner{grid-area:winner;max-width:none;justify-self:start}
+ .leaguePage .entryLink .winner small{display:inline;margin-left:10px}
+ .leaguePage .entryLink .watch{grid-area:watch}
+ .leaguePage .entryLink .meta{display:none}
+}
+
+.liveLeague,.liveNotice{border:2px solid #150c30;border-radius:17px;background:#34205f;color:#e0d8ff;padding:15px 22px;margin-bottom:18px;box-shadow:0 3px #160c31,inset 0 2px #ffffff1a;font-size:14px}
+.liveHeadline,.liveLeague li,.liveTeams{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.liveHeadline strong{font:850 17px/1.4 var(--display);color:white}
+.liveHeadline small{margin-left:auto;font-size:13px;color:#95f6d7}
+.liveHeadline small:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#61ffc0;box-shadow:0 0 10px #61ffc09b}
+.liveMeter{margin:11px 0 1px;border-radius:8px;background:#1d103c;padding:2px}
+.liveMeter i{height:5px;border-radius:5px;background:linear-gradient(90deg,#ffa12a,#ffea67);display:block}
+.liveLeague ul{margin:0;padding:0;list-style:none}
+.liveLeague li{font-size:13px;padding-top:11px;font-variant-numeric:tabular-nums}
+.liveLeague li+li{margin-top:10px;border-top:1px solid #ffffff1a}
+.liveLeague li>div:first-child{min-width:196px}
+.liveLeague li>div:first-child b{color:#fff4b9}
+.liveLeague li>div:first-child small{display:block;color:#c5b6e3;font-size:12px;line-height:1.65}
+.liveTeams{gap:8px;font-size:14px;font-weight:720;color:white;flex:1}
+.liveTeams span{flex:1}
+.liveTeams span:first-child{text-align:right}
+.liveTeams span b{color:#9de6ff}
+.liveTeams span:last-child b{color:#ffaabd}
+.liveTeams i{font-size:11px;font-style:normal;color:#c7bde3}
+.liveLeague li>span{text-align:right;min-width:300px}
+@media(max-width:1000px){
+ .liveLeague li>span{width:100%;text-align:left;min-width:0}
+ .liveTeams{flex:initial}
+}
+@media(max-width:670px){
+ .liveLeague,.liveNotice{padding:12px 14px;font-size:12px}
+ .liveHeadline,.liveLeague li{gap:5px}
+ .liveHeadline strong{font-size:15px;width:100%}
+ .liveHeadline small{font-size:11px}
+ .liveTeams{order:-1;width:100%;font-size:13px;gap:5px}
+ .liveTeams span:first-child{text-align:left}
+ .liveTeams span:last-child{text-align:right}
+ .liveLeague li>div:first-child{min-width:0;width:100%}
+ .liveLeague li>div:first-child small{display:inline;margin-left:9px}
+ .liveLeague li>span{font-size:12px}
+}

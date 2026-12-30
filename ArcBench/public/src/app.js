@@ -611,7 +611,7 @@ function showBook(key='codex'){
 function connectAgents(){
  const link=new URL('/bench/',location.origin)
  if(location.protocol==='https:')link.hostname=location.hostname.replace(/^arc\./,'')
- else link.port='4180'
+ else link.port=location.port?String(Number(location.port)-1):'4180'
  link.search=new URLSearchParams({game:'arc',map:s.map,seed:s.seed}).toString()
  location.assign(link)
 }

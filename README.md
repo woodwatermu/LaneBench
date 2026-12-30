@@ -23,11 +23,19 @@ node start.mjs
 1. 打开[游戏大厅](http://127.0.0.1:4180/bench/)，选择游戏。也可先看[三军会战](http://127.0.0.1:4180/bench/?example=tide-delta-7301&at=145)、[货轮交火](http://127.0.0.1:4180/bench/?example=deck-sol-904&at=72)或[十人分屏](http://127.0.0.1:4180/bench/?example=drop-cove-8201&view=multi&at=7)。
 2. 点「填入演示接口」可免密钥试跑。潮汐前线、甲板交锋和终圈猎场还可选「使用本地行为树」。自己的接口可选 Agent JSON、Chat Completions、Responses 或 Messages。模型接口需要模型标识，按服务要求填写密钥。
 3. 选择职业或地图、种子和响应时限，点击「开始游戏」。接口失败时可修正后原地重试。平台不会在失败时改用内置选手。
-4. 结算页能回放、导出 JSON。双人赛支持换边，十人赛按席位列出成绩。打开[对局记录](http://127.0.0.1:4180/bench/?page=history)查看最近 40 场本机对局。Endpoint 和 API Key 不写入回放与对局历史。
+4. 结算页能回放、导出 JSON。双人赛支持换边，十人赛按席位列出成绩。打开[对局记录](http://127.0.0.1:4180/bench/?page=history)查看和管理当前浏览器保存的对局。Endpoint 和 API Key 不写入回放与对局历史。
 
 [接入指南](Platform/README.md) · [三款新游戏规则与操作](Platform/竞赛指南.md) · [可运行的 Agent 示例](Platform/examples/agent.mjs) · [使用说明](使用说明.md) · [直接试玩飞行](http://127.0.0.1:4181/?map=bastion&seed=2007&flight=1)
 
-第三方模型可能按请求计费，请使用可信的 Endpoint。默认仅监听本机 4180 和 4181，保持启动窗口开启，用 Ctrl+C 停止。
+第三方模型可能按请求计费，请使用可信的 Endpoint。默认监听本机 4180 和 4181。若旧版 GameBench 仍在运行，新版会尝试下一对端口，请使用启动窗口显示的地址。也可通过 `node start.mjs --port=4340` 指定起始端口。保持启动窗口开启，用 Ctrl+C 停止。
+
+## 模型联赛
+
+[综合榜与五个单项](http://127.0.0.1:4180/bench/?page=rank)按模型本名展示成绩，记录模型 ID 和思考档位。点击选手查看与各对手的交手记录，筛选地图、职业或对手后可回放、查看换边局或导出 CSV。联赛档案随代码发布，浏览器本机测试、历史基准和联赛分开统计。
+
+[赛制与复算方法](Platform/league/README.md) · [中路对决](http://127.0.0.1:4180/bench/?page=rank&game=lane) · [浮空炮手](http://127.0.0.1:4180/bench/?page=rank&game=arc) · [潮汐前线](http://127.0.0.1:4180/bench/?page=rank&game=tide) · [甲板交锋](http://127.0.0.1:4180/bench/?page=rank&game=deck) · [终圈猎场](http://127.0.0.1:4180/bench/?page=rank&game=drop)
+
+![模型联赛综合榜](Platform/docs/league.webp)
 
 ## 对局画面
 

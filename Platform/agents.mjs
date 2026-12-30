@@ -6,7 +6,7 @@ import {request as httpsRequest} from 'node:https'
 import {demoTree,isField} from './web/field/catalog.js'
 import {AP} from '../ArcBench/public/src/engine.js'
 import {HEROES} from '../LaneBench/public/src/rules.js'
-import {compileBook} from '../LaneBench/public/src/strategy.js'
+export {laneBook} from '../LaneBench/public/src/duel.js'
 
 export const arcTask=[
  '你在一场 1v1 回合制炮战中亲自控制自己的炮车。只为当前回合决定一次操作，目标是击败敌方。仅返回一个 JSON 对象，无解释，不调用任何工具。',
@@ -20,18 +20,6 @@ export function laneTask(role){
  return '你是 1v1 中路对局参赛者。只为本局使用的 '+role+'（'+HEROES[role].role+'）生成 JSON 行为书，roles 仅需包含该角色。只返回 JSON，不运行程序。其他规则如下。\n'+laneSpec.slice(laneSpec.indexOf('# LaneBench'))
   .replace(/必须另外补齐法师与射手/g,'本局仅需填充 '+role).replace(/三种职业分别写。/g,'')
   .replace('"warrior":','"'+role+'":').replace('战士策略说明',HEROES[role].role+'策略说明')
-}
-export function laneBook(data,role){
- const d=data?.book??data,body=d?.roles?.[role]??d
- if(!body||!Array.isArray(body.rules)||!Array.isArray(body.build))throw Error('缺少选定职业的 build 或 rules')
- const selected={plan:typeof body.plan==='string'?body.plan.slice(0,160):'本局战术',build:body.build,rules:body.rules}
- if(selected.rules.some(r=>!r||typeof r.label!=='string'||r.label.length>128||!Array.isArray(r.when)||r.when.some(q=>typeof q!=='string'||q.length>100)))throw Error('无法识别中路战术标签或条件')
- if(d.version!=null&&d.version!==2)throw Error('中路行为书版本应为 2')
- const book={version:2,title:typeof d.title==='string'&&d.title.trim()?d.title.trim().slice(0,80):'本局战术',
-   doctrine:Array.isArray(d.doctrine)?d.doctrine.filter(x=>typeof x==='string').slice(0,12).map(x=>x.slice(0,160)):[],
-   roles:{[role]:selected}}
- compileBook(book,role)
- return book
 }
 const profiles=['agent','chat','responses','messages']
 export function profile(input,side){
@@ -49,7 +37,8 @@ export function profile(input,side){
  if(key.length>4096||/[^\x21-\x7e]/.test(key))throw Error('密钥含空格或无效字符')
  if(model.length>160||/[\x00-\x1f]/.test(model))throw Error('模型名称过长或含无效字符')
  if(protocol!=='agent'&&!model)throw Error('请填写模型名称')
- const name=String(p.name||model||(side==='blue'?'蓝方':side==='red'?'红方':'选手 '+side.slice(1))).replace(/[\x00-\x1f]/g,'').trim().slice(0,28)
+ const label=String(p.name||'').replace(/[\x00-\x1f]/g,'').trim()
+ const name=(label||model||(side==='blue'?'蓝方':side==='red'?'红方':'选手 '+side.slice(1))).slice(0,28)
  const timeout=Number(p.timeout??180)
  if(!Number.isInteger(timeout)||timeout<5||timeout>900)throw Error('响应期限为 5 到 900 秒')
  return {name:name||side,endpoint:url.href,model,key,protocol,timeout}

@@ -78,7 +78,7 @@ function sensor(k,seat={}){
  const proto=seat.protocol||'agent'
  return `<section class="seat ${k}" id="${k}Panel">
  <div class="row seatTop"><h2>${sides.includes(k)?'<img class="mascot" src="'+assets+'bot-'+k+'.webp" width="44" height="44" alt="">':'<i>'+icon('bot',21)+'</i>'}${sideName(k)}</h2><span id="${k}Order"></span></div>
- <div class="fieldPair"><label>显示名称<input id="${k}Name" autocomplete="off" maxlength="28" placeholder="${sideName(k)} Agent" value="${esc(seat.name)}"></label>
+ <div class="fieldPair"><label>显示名称<input id="${k}Name" autocomplete="off" maxlength="28" placeholder="留空使用模型名" value="${esc(seat.name)}"></label>
  <label>接口协议<select id="${k}Type">${Object.entries(protocols).map(([id,title])=>`<option value="${id}" ${proto===id?'selected':''}>${title}</option>`).join('')}</select></label></div>
  <label>Endpoint <span class="req">*</span><input id="${k}Endpoint" name="${k}-endpoint" type="url" placeholder="${examples[proto]}" value="${esc(seat.endpoint)}" maxlength="2048" required spellcheck="false" autocomplete="off" autocapitalize="off"></label>
  <label>模型 <small id="${k}Optional">${proto==='agent'?'选填':'*'}</small><input id="${k}Model" value="${esc(seat.model)}" placeholder="模型名称或 ID" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="160"></label>
@@ -94,6 +94,7 @@ function fill(k,p){
 function mark(k){
  if(switchLocal(k))return
  const v=$(k+'Type').value
+ $(k+'Name').placeholder=$(k+'Model').value.trim().slice(0,28)||'留空使用模型名'
  $(k+'Model').required=v!=='agent'
  $(k+'Optional').textContent=v==='agent'?'选填':'*'
  $(k+'Optional').classList.toggle('req',v!=='agent')
@@ -104,6 +105,7 @@ function mark(k){
 }
 function wires(k){
  $(k+'Type').onchange=()=>mark(k)
+ $(k+'Model').oninput=()=>{$(k+'Name').placeholder=$(k+'Model').value.trim().slice(0,28)||'留空使用模型名'}
  const b=document.querySelector('[data-eye='+k+']')
  b.onclick=()=>{
   const input=$(k+'Key'),visible=input.type!=='text'
@@ -156,7 +158,7 @@ function setup(game,form=memory,prior=null){
  const map=form?.map??params.get('map'),seed=Number(form?.seed??params.get('seed'))
  const selection=Object.hasOwn(g.map,map)?map:g.def
  ROOT.innerHTML=`<section class="config ${multi?'rosterConfig':''}">
- <div class="crumb"><a href="./">${icon('back',17)}游戏大厅</a><span>/</span>配置对局</div>
+ <div class="crumb"><a href="./">${icon('back',17)}游戏大厅</a><span>/</span>配置对局<a class="boardJump" href="?page=rank&game=${game}">${icon('medal',17)}本游戏榜单</a></div>
  <div class="row gameTitle">
   <div><img src="${assets}sm-${game}.webp" alt=""><div><h1>${g.name}<small>${g.mode}</small></h1><p>${field?g.desc:arc?'轮到一方时才调用它的接口。每回合有 100 行动点，飞行消耗 40 点。':'双方在开局前各提交一份行为书。先补刀 100 个小兵或击杀对方 2 次获胜。'}</p></div></div>
   <div class="actions">${field?'<button type="button" class="helpLink" id="rules">'+icon('book')+'参赛规则</button>':''}<a id="practice" class="helpLink" href="#" target="_blank" rel="noopener">${icon('game')}自由练习${icon('diagonal',15)}</a></div>
@@ -289,7 +291,7 @@ function problem(e){
 }
 async function boot(){
  const page=params.get('page'),game=params.get('game')
- active(page==='rank'?'rank':page==='history'||params.has('saved')||params.has('example')?'history':page==='docs'?'docs':'games')
+ active(page==='rank'||params.get('example')?.startsWith('s1-')?'rank':page==='history'||params.has('saved')||params.has('example')?'history':page==='docs'?'docs':'games')
  if(page==='rank'){
   const {rankPage}=await import('./rank.js')
   return rankPage(params)

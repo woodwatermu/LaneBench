@@ -1,6 +1,5 @@
 import {$,all,esc,games,icon,modal,assets} from './ui.js'
 import {featured,latest as latestRows,scoreText} from './records.js'
-import {eligible,laneRows,standings} from './benchmarks.js'
 
 const posters={
  tide:{tag:'即时战略',meta:'1v1',sub:'海陆空协同',art:'蓝色坦克与红色战舰在海滩交火，机群从上空掠过',note:'15–20 分钟',
@@ -26,7 +25,7 @@ function intro(route){
     <p>接入 2–10 位 AI，<span>复盘每一步决策。</span></p>
     <div class="actions">
      ${route?`<a href="?live=${encodeURIComponent(route.id)}" class="btn accent">${icon('play',17)}继续观战</a>`:
-      `<button type="button" id="previewPlay" class="btn accent">${icon('play',17)}观看示范对局</button>`}
+      `<button type="button" id="previewPlay" class="btn accent">${icon('play',17)}观看精彩回放</button>`}
      <a class="btn ghost" href="?page=rank">${icon('medal',19)}查看榜单</a>
     </div>`
 }
@@ -64,7 +63,7 @@ function wire(room,selected){
  const spot=$('spot'),tabs=all('[data-spot]'),art=spot.querySelector('.billboard')
  async function showSamples(){
   const options=await selected
-  if(options.length)modal('选择示范对局','<p>使用已归档的回放，无需填写接口。</p><div class="shelf">'+replays(options)+'</div>')
+  if(options.length)modal(options[0].league?'联赛精彩回放':'精选回放','<p>选择一局观看，回放不会请求模型。</p><div class="shelf">'+replays(options)+'</div>')
   else modal('暂时没有示范对局','<p>可以选择游戏，填入本机演示接口试跑。</p>')
  }
  function set(pos){
@@ -88,7 +87,7 @@ function wire(room,selected){
    const sample=rows.find(r=>r.game===id)
    if(slides[at]!==id||!sample)return
    const actions=$('spotIntro').querySelector('.actions')
-   if(!actions.querySelector('.ghost'))actions.insertAdjacentHTML('beforeend',`<a href="${replayLink(sample)}" class="btn ghost" aria-label="观看${g.name}示范局">${icon('play',16)}<span>看示范局</span></a>`)
+   if(!actions.querySelector('.ghost'))actions.insertAdjacentHTML('beforeend',`<a href="${replayLink(sample)}" class="btn ghost" aria-label="观看${g.name}回放">${icon('play',16)}<span>看回放</span></a>`)
   })
  }
  tabs.forEach((b,i)=>b.onclick=()=>set(i))
@@ -121,7 +120,7 @@ function replays(rows,base=assets){
   const g=games[r.game],players=Object.values(r.players)
   return `<a class="clip" href="${replayLink(r)}">
    <span class="thumb"><img src="${base}sm-${r.game}.webp" alt=""><i>${icon('play',16)}</i></span>
-   <span class="clipInfo"><strong>${g.maxSeats?
+   <span class="clipInfo"><strong${g.maxSeats?'':' class="matchNames"'}>${g.maxSeats?
      '<span>'+players.length+' 人混战</span><em>·</em><span>'+esc(g.map[r.map])+'</span>':
      '<span>'+esc(r.players.blue)+'</span><em>VS</em><span>'+esc(r.players.red)+'</span>'}</strong>
     <small>${g.name} · ${g.maxSeats?'#'+r.seed:g.map[r.map]} · ${scoreText(r)}</small></span>
@@ -129,34 +128,37 @@ function replays(rows,base=assets){
   </a>`
  }).join('')
 }
-function preview(id,rows){
- const list=standings(eligible(rows)),g=games[id]
- if(list.length!==2)return ''
- const [a,b]=list
- return `<a class="preview" href="?page=rank&game=${id}">
-  <div><b>${g.name}</b><small>${id==='arc'?'回合实战':'留出集'} · ${rows.length} 局</small></div>
-  <div class="duel"><div><span>${esc(a.name)}</span><b>${a.wins} <em>:</em> ${b.wins}</b><span>${esc(b.name)}</span></div>
-   <div class="split" aria-hidden="true"><i style="width:${100*a.rate}%"></i><i style="width:${100*b.rate}%"></i></div>
-  </div>${icon('right',17)}
- </a>`
+function summaryMarkup({leaders,game}){
+ if(!leaders?.length)return '<p class="quiet">暂时无法读取联赛成绩。</p>'
+ return leaders.map(m=>`<a class="summaryModel" href="?page=rank${game==='all'?'':'&game='+game}">
+  <span class="place pos${m.rank}">${m.rank}</span><span class="scoreName">${esc(m.name)}
+   <small>${game==='all'?'五项综合':games[game].name} · ${m.played.toLocaleString('zh-CN')} 局</small></span>
+  <span class="power"><i><b style="width:${100*m.rate}%"></b></i>${(100*m.rate).toFixed(2)}%</span>${icon('right',17)}</a>`).join('')
 }
 function section(glyph,title,link,label,id){
  return `<div class="row sectionHead"><h2 id="${id}">${icon(glyph,23)}${title}</h2>
   <a href="${link}">${label}${icon('right',16)}</a></div>`
 }
 const samples=rows=>order.map(id=>rows.find(row=>row.game===id)).filter(Boolean)
-function summaryMarkup(holdout,rows){
- return preview('lane',holdout)+preview('arc',rows.filter(r=>r.game==='arc'))||'<p class="quiet">暂时无法读取评测记录。</p>'
+async function preview(){
+ try{
+   const r=await fetch('./league/preview.json')
+   if(r.ok)return await r.json()
+ }catch{}
+ return {examples:await featured(),leaders:[]}
 }
 function recentMarkup(db,examples,base=assets){
- return section('replay',db.length?'最近对局':'精选回放','?page=history','全部记录','recentTitle')+
-  '<div class="shelf" id="recent">'+(replays((db.length?db:examples).slice(0,2),base)||'<p class="quiet">暂无回放，完成评测后即可查看。</p>')+'</div>'
+ const spotlight=['arc','lane','deck','tide','drop'].map(k=>examples.find(m=>m.game===k&&m.league)).filter(Boolean)
+ const league=!db.length&&spotlight.length
+ const rows=db.length?db:league?spotlight:examples
+ return section('replay',db.length?'最近对局':league?'联赛回放':'精选回放',league?'?page=rank#replays':'?page=history','全部记录','recentTitle')+
+  '<div class="shelf" id="recent">'+(replays(rows.slice(0,2),base)||'<p class="quiet">暂无回放，完成评测后即可查看。</p>')+'</div>'
 }
 // Only data shipped with the release can be used for the shared document.
 // Local opponents, keys, and active room links are filled in by the browser.
 export function lobbyMarkup(snapshot,base=assets){
  const selected=snapshot?samples(snapshot.examples):[]
- const summary=snapshot?summaryMarkup(snapshot.holdout,snapshot.examples):''
+ const summary=snapshot?summaryMarkup(snapshot):''
  const latest=snapshot?recentMarkup([],selected,base):''
  const data=snapshot?'<template id="lobbyData">'+esc(JSON.stringify(selected))+'</template>':''
  return `${screen(base)}
@@ -175,12 +177,12 @@ export async function lobby(room){
  const snapshot=$('lobbyData')
  if(!snapshot)$('root').innerHTML=lobbyMarkup()
  if(location.hash==='#library')$('library').scrollIntoView({block:'center'})
- const picks=snapshot?Promise.resolve(JSON.parse(snapshot.content.textContent)):featured()
- const selected=picks.then(samples)
+ const picks=snapshot?null:preview()
+ const selected=snapshot?Promise.resolve(JSON.parse(snapshot.content.textContent)):picks.then(p=>samples(p.examples))
  const checked=wire(room,selected)
  if(!snapshot){
-  const summary=$('summary'),lanes=laneRows('holdout').catch(()=>[])
-  Promise.all([lanes,picks]).then(([rows,all])=>{summary.innerHTML=summaryMarkup(rows,all)})
+  const summary=$('summary')
+  picks.then(p=>{if(summary.isConnected)summary.innerHTML=summaryMarkup(p)})
  }
  // Finishing a match can add a new local replay. Read after the room check.
  const latest=$('latest')

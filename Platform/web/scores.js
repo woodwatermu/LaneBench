@@ -7,7 +7,7 @@ const quote=value=>{
  // Spreadsheet apps can interpret user-selected names as formulas, even in a quoted cell.
  return '"'+(/^[\s\uFEFF]*[=+\-@]/u.test(s)?"'":'')+s+'"'
 }
-const encode=rows=>'\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n'
+export const encodeCsv=rows=>'\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n'
 const source=r=>r.imported?'导入战报':r.human?'自由练习':r.localBooks?'本地行为树':r.training?'本机演示':r.builtIn?'示范存档':'接口对局'
 function seatsCsv(entries){
  const header=['对局','来源','游戏','职业或地图','种子','参赛人数','席号','选手','控制方式','名次','胜方','结束原因','时长秒','存活秒','淘汰','伤害',
@@ -25,7 +25,7 @@ function seatsCsv(entries){
        p.accuracy,p.hp,p.wins,p.points,p.cs,p.flights,stats?.requests,stats?.ms]
    })
  })
- return encode([header,...data])
+ return encodeCsv([header,...data])
 }
 export function resultsCsv(entries){
  if(entries.some(r=>games[r.game].maxSeats))return seatsCsv(entries)
@@ -47,7 +47,7 @@ export function resultsCsv(entries){
    return [r.id,source(r),games[g].name,games[g].map[r.map],r.seed,players.blue,players.red,
      victor?sideName(result.winner):'平局',victor||'',reason[result.reason],result.turn,result.time,...sides.flatMap(stats),...extra.map(x=>x.g===g?t.score[x.k][x.id]:'')]
  })
- return encode([header,...data])
+ return encodeCsv([header,...data])
 }
 export function downloadCsv(entries){
  const data=resultsCsv(entries)
