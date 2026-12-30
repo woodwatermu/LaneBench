@@ -1,3 +1,4 @@
+/* lobby:start */
 :root {
  --bg:#1a1038; --panel:#2d1d55; --panel2:#3a2669; --line:#493577; --sub:#c1b9df;
  --ink:#110829; --frame:#26184a; --key:#493675; --text:#fffcf2; --mint:#76e8f7;
@@ -247,6 +248,7 @@ input:not([type=range]):user-invalid{border-color:#ff8b92}
  .seatTop h2{font-size:18px}
 }
 
+/* lobby:end */
 /* Shared match viewer */
 .viewing .bar{min-height:60px}
 .viewing #root{padding-bottom:40px}
