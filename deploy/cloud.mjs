@@ -1,3 +1,4 @@
+import {buildLobby} from './lobby.mjs'
 import {createApp} from '../LaneBench/server.mjs'
 import {app as artillery} from '../ArcBench/server.mjs'
 import {dashboard} from '../评测资料/本机展台.mjs'
@@ -13,6 +14,7 @@ export async function serve(lanePort,arcPort){
 
  const revision=basename(process.cwd())
  const allowPractice=requestBudget(24)
+ const lobby=buildLobby()
  function beforeRequest(req,res,path){
   if(path==='/healthz'&&['GET','HEAD'].includes(req.method)){
    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
@@ -24,7 +26,7 @@ export async function serve(lanePort,arcPort){
    res.end(JSON.stringify({error:'创建过于频繁，请稍后再试'}))
    return true
   }
-  return false
+  return lobby(req,res,path)
  }
  const lane=createApp({archive:null,dashboard,beforeRequest}),arc=artillery()
  function close(){

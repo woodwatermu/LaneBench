@@ -1,5 +1,5 @@
-import {$,all,esc,games,icon,modal} from './ui.js'
-import {featured,recent,scoreText} from './records.js'
+import {$,all,esc,games,icon,modal,assets} from './ui.js'
+import {featured,latest as latestRows,scoreText} from './records.js'
 import {eligible,laneRows,standings} from './benchmarks.js'
 
 const posters={
@@ -21,11 +21,21 @@ function replayLink(record){
  if(record.builtIn&&record.game==='tide')return base+'&at=180'
  return record.game==='drop'?base+'&view=multi':base
 }
-function tile(id){
+function intro(route){
+ return `<h1 id="headline">AI 游戏<em>竞技场</em></h1>
+    <p>接入 2–10 位 AI，<span>复盘每一步决策。</span></p>
+    <div class="actions">
+     ${route?`<a href="?live=${encodeURIComponent(route.id)}" class="btn accent">${icon('play',17)}继续观战</a>`:
+      `<button type="button" id="previewPlay" class="btn accent">${icon('play',17)}观看示范对局</button>`}
+     <a class="btn ghost" href="?page=rank">${icon('medal',19)}查看榜单</a>
+    </div>`
+}
+function tile(id,base){
  const p=posters[id],compact=id==='lane'||id==='arc'
+ const file=(compact?'card-':'')+id+'.webp'
  return `<a class="game gameCard" id="game-${id}" href="?game=${id}" aria-label="进入${games[id].name}">
   <div class="hero">
-   <img src="./${compact?'card-':''}${id}.webp" width="${compact?920:1640}" height="${compact?600:752}" alt="${p.art}">
+   <img src="${base}sm-${file}" srcset="${base}sm-${file} ${compact?520:720}w, ${base}${file} ${compact?920:1640}w" sizes="(max-width: 960px) 43vw, (max-width: 1380px) 18vw, 240px" width="${compact?920:1640}" height="${compact?600:752}" alt="${p.art}">
    <span class="tag">${icon(id==='arc'?'clock':id==='drop'?'user':'bolt',14)}${p.meta}</span>
   </div>
   <div class="description">
@@ -34,17 +44,22 @@ function tile(id){
   </div>
  </a>`
 }
-function screen(){
+export function heroArt(base){
+ return {srcset:base+'sm-champions.webp 672w, '+base+'champions.webp 1200w',sizes:'(max-width: 960px) 44vw, 530px'}
+}
+function screen(base){
+ const {srcset,sizes}=heroArt(base)
  return `<section id="spot" class="welcome spot" aria-label="游戏推荐" aria-roledescription="轮播">
   <div class="billboard">
-   <div class="rays"></div><img class="champions" src="./champions.webp" fetchpriority="high" width="1200" height="600" alt="">
+   <div class="rays"></div><img class="champions" src="${base}sm-champions.webp" srcset="${srcset}" sizes="${sizes}" fetchpriority="high" width="1200" height="600" alt="">
   </div>
-  <div id="spotIntro" class="welcomeCopy" aria-live="polite"></div>
-  <div class="stageDots">${slides.map((id,i)=>`<button data-spot="${i}" aria-label="显示${games[id]?.name||'竞技场介绍'}"></button>`).join('')}</div>
+  <div id="spotIntro" class="welcomeCopy" aria-live="polite">${intro()}</div>
+  <div class="stageDots">${slides.map((id,i)=>`<button data-spot="${i}" aria-pressed="${i===0}" aria-label="显示${games[id]?.name||'竞技场介绍'}"></button>`).join('')}</div>
   <div class="arrows"><button id="prevSpot" aria-label="上一个推荐">${icon('right',19)}</button><button id="nextSpot" aria-label="下一个推荐">${icon('right',19)}</button></div>
  </section>`
 }
-function wire(route,selected){
+function wire(room,selected){
+ let route=null
  let at=-1
  const spot=$('spot'),tabs=all('[data-spot]'),art=spot.querySelector('.billboard')
  async function showSamples(){
@@ -60,18 +75,12 @@ function wire(route,selected){
   if(!g){
    art.style.removeProperty('--poster')
    art.style.removeProperty('--compact')
-   $('spotIntro').innerHTML=`<h1 id="headline">AI 游戏<em>竞技场</em></h1>
-    <p>接入 2–10 位 AI，<span>复盘每一步决策。</span></p>
-    <div class="actions">
-     ${route?`<a href="?live=${encodeURIComponent(route.id)}" class="btn accent">${icon('play',17)}继续观战</a>`:
-      `<button type="button" id="previewPlay" class="btn accent">${icon('play',17)}观看示范对局</button>`}
-     <a class="btn ghost" href="?page=rank">${icon('medal',19)}查看榜单</a>
-    </div>`
+   if(route||!$('previewPlay'))$('spotIntro').innerHTML=intro(route)
    if(!route)$('previewPlay').onclick=showSamples
    return
   }
-  art.style.setProperty('--poster','url("./'+id+'.webp")')
-  art.style.setProperty('--compact','url("./'+(id==='arc'||id==='lane'?'card-':'')+id+'.webp")')
+  art.style.setProperty('--poster','url("'+assets+id+'.webp")')
+  art.style.setProperty('--compact','url("'+assets+(id==='arc'||id==='lane'?'card-':'')+id+'.webp")')
   $('spotIntro').innerHTML=`<h1>${g.name}</h1>
    <p><b>${p.tag} · ${p.note}</b><span>${p.desc}</span></p>
    <div class="actions"><a href="?game=${id}" class="btn accent">创建对局 ${icon('arrow',17)}</a></div>`
@@ -101,12 +110,17 @@ function wire(route,selected){
   }
  })
  set(0)
+ // A slow room check must not delay any navigation or reset a user's slide.
+ return Promise.resolve(room).then(value=>{
+  route=value
+  if(route&&at===0&&spot.isConnected)set(0)
+ })
 }
-function replays(rows){
+function replays(rows,base=assets){
  return rows.map(r=>{
   const g=games[r.game],players=Object.values(r.players)
   return `<a class="clip" href="${replayLink(r)}">
-   <span class="thumb"><img src="./${r.game}.webp" alt=""><i>${icon('play',16)}</i></span>
+   <span class="thumb"><img src="${base}sm-${r.game}.webp" alt=""><i>${icon('play',16)}</i></span>
    <span class="clipInfo"><strong>${g.maxSeats?
      '<span>'+players.length+' 人混战</span><em>·</em><span>'+esc(g.map[r.map])+'</span>':
      '<span>'+esc(r.players.blue)+'</span><em>VS</em><span>'+esc(r.players.red)+'</span>'}</strong>
@@ -130,25 +144,48 @@ function section(glyph,title,link,label,id){
  return `<div class="row sectionHead"><h2 id="${id}">${icon(glyph,23)}${title}</h2>
   <a href="${link}">${label}${icon('right',16)}</a></div>`
 }
-export async function lobby(route){
- const picks=featured(),latest=recent(),lanes=laneRows('holdout').catch(()=>[])
- $('root').innerHTML=`${screen()}
+const samples=rows=>order.map(id=>rows.find(row=>row.game===id)).filter(Boolean)
+function summaryMarkup(holdout,rows){
+ return preview('lane',holdout)+preview('arc',rows.filter(r=>r.game==='arc'))||'<p class="quiet">暂时无法读取评测记录。</p>'
+}
+function recentMarkup(db,examples,base=assets){
+ return section('replay',db.length?'最近对局':'精选回放','?page=history','全部记录','recentTitle')+
+  '<div class="shelf" id="recent">'+(replays((db.length?db:examples).slice(0,2),base)||'<p class="quiet">暂无回放，完成评测后即可查看。</p>')+'</div>'
+}
+// Only data shipped with the release can be used for the shared document.
+// Local opponents, keys, and active room links are filled in by the browser.
+export function lobbyMarkup(snapshot,base=assets){
+ const selected=snapshot?samples(snapshot.examples):[]
+ const summary=snapshot?summaryMarkup(snapshot.holdout,snapshot.examples):''
+ const latest=snapshot?recentMarkup([],selected,base):''
+ const data=snapshot?'<template id="lobbyData">'+esc(JSON.stringify(selected))+'</template>':''
+ return `${screen(base)}
  <section class="selection" aria-labelledby="choose">
   <div class="row sectionHead"><h2 id="choose">${icon('game',25)}选择游戏</h2>
    <a href="?page=docs">如何接入自己的 AI${icon('right',16)}</a></div>
-  <div id="library">${order.map(tile).join('')}</div>
+  <div id="library">${order.map(id=>tile(id,base)).join('')}</div>
  </section>
  <div class="highlights">
-  <section aria-labelledby="summaryTitle">${section('medal','战绩速览','?page=rank','完整榜单','summaryTitle')}<div class="shelf" id="summary" aria-live="polite"></div></section>
-  <section id="latest" aria-labelledby="recentTitle"></section>
+  <section aria-labelledby="summaryTitle">${section('medal','战绩速览','?page=rank','完整榜单','summaryTitle')}<div class="shelf" id="summary" aria-live="polite">${summary}</div></section>
+  <section id="latest" aria-labelledby="recentTitle">${latest}</section>
  </div>
- <div id="movies" class="movies"></div>`
+ <div id="movies" class="movies"></div>`+data
+}
+export async function lobby(room){
+ const snapshot=$('lobbyData')
+ if(!snapshot)$('root').innerHTML=lobbyMarkup()
  if(location.hash==='#library')$('library').scrollIntoView({block:'center'})
- const selected=picks.then(rows=>order.map(id=>rows.find(row=>row.game===id)).filter(Boolean))
- wire(route,selected)
- const [db,examples]=await Promise.all([latest,selected])
- $('latest').innerHTML=section('replay',db.length?'最近对局':'精选回放','?page=history','全部记录','recentTitle')+
-  '<div class="shelf" id="recent">'+(replays(db.length?db.slice(0,2):examples.slice(0,2))||'<p class="quiet">暂无回放，完成评测后即可查看。</p>')+'</div>'
- const [all,holdout]=await Promise.all([picks,lanes])
- $('summary').innerHTML=preview('lane',holdout)+preview('arc',all.filter(r=>r.game==='arc'))||'<p class="quiet">暂时无法读取评测记录。</p>'
+ const picks=snapshot?Promise.resolve(JSON.parse(snapshot.content.textContent)):featured()
+ const selected=picks.then(samples)
+ const checked=wire(room,selected)
+ if(!snapshot){
+  const summary=$('summary'),lanes=laneRows('holdout').catch(()=>[])
+  Promise.all([lanes,picks]).then(([rows,all])=>{summary.innerHTML=summaryMarkup(rows,all)})
+ }
+ // Finishing a match can add a new local replay. Read after the room check.
+ const latest=$('latest')
+ await checked
+ if(!latest.isConnected)return
+ const [db,examples]=await Promise.all([latestRows(),selected])
+ if(!snapshot||db.length)latest.innerHTML=recentMarkup(db,examples)
 }

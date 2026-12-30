@@ -16,3 +16,4 @@ node_modules/
 NeonConnect/
 *录像/
 本机资源.js
+/deploy/.client/
