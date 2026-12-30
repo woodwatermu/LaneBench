@@ -1,3 +1,4 @@
+/* lobby:start */
 /* Lobby illustrations and the results board */
 .welcome{
  position:relative;isolation:isolate;overflow:clip;display:flex;align-items:center;
@@ -204,6 +205,7 @@
  .clipInfo small{font-size:11px}
  .clipInfo strong{font-size:12px}
 }
+/* lobby:end */
 /* Benchmark rankings */
 .rankFilters,.rankFacts,.gameTabs,.gameTabs a,.percent,.pager{display:flex;align-items:center}
 .rankFilters{margin-bottom:19px;flex-wrap:wrap}
@@ -366,7 +368,9 @@ pre{padding:18px 51px 18px 17px;border-radius:11px}
  .contents a svg{display:none}
  .docs{padding-inline:13px}
 }
+/* lobby:start */
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important}
  .game:hover .hero img,.game:hover,.btn:hover{transform:none}
 }
+/* lobby:end */

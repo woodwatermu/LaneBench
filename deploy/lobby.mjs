@@ -3,6 +3,7 @@ import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {posix} from 'node:path'
 import {createHash} from 'node:crypto'
+import {brotliCompressSync,constants} from 'node:zlib'
 import {heroArt,lobbyMarkup} from '../Platform/web/lobby.js'
 import {laneIndex} from '../Platform/web/benchmarks.js'
 import {icon} from '../Platform/web/ui.js'
@@ -51,6 +52,12 @@ export function buildLobby(){
   }
  }
  const entry=entryFiles(files)
+ const source=read('index.html')
+ const styleLinks=/<link rel="stylesheet" href="\.\/([\w/-]+\.css)">/g
+ const sheets=[...source.matchAll(styleLinks)].map(([,name])=>name)
+ const css=sheets.map(name=>files.get(name).toString()).join('\n')
+ const critical=[...css.matchAll(/\/\* lobby:start \*\/([\s\S]*?)\/\* lobby:end \*\//g)].map(m=>m[1]).join('\n')
+ files.set('theme.css',Buffer.from(css))
  if(!release)for(const [name,data] of files)hash.update(name).update(data)
  const version=release||hash.digest('hex').slice(0,40)
  const base='/bench/assets/'+version+'/'
@@ -59,14 +66,13 @@ export function buildLobby(){
   examples:[...json('showcase/fields.json'),...json('showcase/index.json')],
   holdout:laneIndex('holdout',json('../../LaneBench/public/holdout/index.json'))
  }
- const template=read('index.html')
+ const template=source.replace(styleLinks,'')
   .replace('本机服务在线','云端服务在线')
   .replace(/<i data-icon="(\w+)"><\/i>/g,(_,id)=>'<i>'+icon(id,id==='diagonal'?14:19)+'</i>')
-  .replaceAll('./mark.svg',base+'mark.svg')
+  .replaceAll('./mark.svg','data:image/svg+xml;base64,'+files.get('mark.svg').toString('base64'))
   .replace('./platform.js',base+'platform.js')
  function document(home){
-  let page=template.replace(/<link rel="stylesheet" href="\.\/([\w/-]+\.css)">/g,(_,file)=>
-   '<style>'+files.get(file).toString()+'</style>')
+  let page=template
   if(home){
    page=page.replace('id="games"','id="games" class="active" aria-current="page"')
     .replace(/<div class="pending">[^<]*<\/div>/,()=>lobbyMarkup(snapshot,base))
@@ -74,11 +80,26 @@ export function buildLobby(){
   // Discover scripts and responsive hero art before parsing the stylesheet.
   const {srcset,sizes}=heroArt(base)
   const hint=home?'<link rel="preload" as="image" fetchpriority="high" imagesrcset="'+srcset+'" imagesizes="'+sizes+'">':''
-  return Buffer.from(page.replace('<style>',hint+'\n'+links+'\n<style>'))
+  const style=home?
+   '<style id="lobbyStyle">'+critical+'</style><link rel="preload" as="style" id="fullStyle" href="'+base+'theme.css">':
+   '<link rel="stylesheet" href="'+base+'theme.css">'
+  return Buffer.from(page.replace('</head>',()=>hint+'\n'+links+'\n'+style+'\n</head>'))
  }
  const home=document(true),app=document(false)
  const worker=readFileSync(new URL('./lobby-worker.js',import.meta.url))
+ // Compress once, not in the request path. Caddy handles other encodings.
+ const compressed=new Map()
+ for(const body of [home,app,files.get('theme.css'),...entry.map(name=>files.get(name))]){
+  compressed.set(body,brotliCompressSync(body,{params:{[constants.BROTLI_PARAM_QUALITY]:10}}))
+ }
  function send(req,res,body,type,control){
+  if(compressed.has(body)){
+   res.setHeader('Vary','Accept-Encoding')
+   if((req.headers['accept-encoding']||'').split(',').some(token=>token.trim().toLowerCase()==='br')){
+    res.setHeader('Content-Encoding','br')
+    body=compressed.get(body)
+   }
+  }
   res.writeHead(200,{'Content-Type':type,'Content-Length':body.length,'Cache-Control':control})
   res.end(req.method==='HEAD'?undefined:body)
   return true
@@ -100,10 +121,11 @@ export function buildLobby(){
    // A tab opened immediately before a rollout can still load its own lazy
    // chunks from an immutable, root-owned release kept by the rollback policy.
    if(!release||(!data&&!bundle.test(name)))return false
-   const folder=bundle.test(name)?'deploy/.client':'Platform/web'
-   const old='/opt/gamebench/releases/'+id+'/'+folder+'/'+name
-   if(!existsSync(old))return false
-   data=readFileSync(old)
+   const dir='/opt/gamebench/releases/'+id+'/'
+   const paths=name==='theme.css'?sheets.map(file=>dir+'Platform/web/'+file):
+    [dir+(bundle.test(name)?'deploy/.client/':'Platform/web/')+name]
+   if(!paths.every(file=>existsSync(file)))return false
+   data=paths.length===1?readFileSync(paths[0]):Buffer.from(paths.map(file=>readFileSync(file,'utf8')).join('\n'))
   }
   if(!data)return false
   return send(req,res,data,types[ext],'public, max-age=31536000, immutable')
