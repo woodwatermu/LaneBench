@@ -48,9 +48,9 @@ switch_to() {
 healthy() {
  local rev=$1
  for _ in {1..24}; do
-  if curl --connect-timeout 1 --max-time 2 -fsS http://127.0.0.1:4180/healthz 2>/dev/null | grep -Fq "\"revision\":\"$rev\"" &&
-     curl --max-time 3 -fsS http://127.0.0.1:4180/bench/ | grep -q 'GameBench' &&
-     curl --max-time 3 -fsS http://127.0.0.1:4181/ | grep -q 'ArcBench'; then
+  if curl --connect-timeout 1 --max-time 2 -fsS http://127.0.0.1:4180/healthz 2>/dev/null | grep -F "\"revision\":\"$rev\"" >/dev/null &&
+     curl --max-time 3 -fsS http://127.0.0.1:4180/bench/ | grep -F 'GameBench' >/dev/null &&
+     curl --max-time 3 -fsS http://127.0.0.1:4181/ | grep -F 'ArcBench' >/dev/null; then
     return 0
   fi
   sleep 1

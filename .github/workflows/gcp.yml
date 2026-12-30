@@ -69,8 +69,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          get() { curl --retry 4 --retry-all-errors --fail --silent --show-error --max-time 20 --proto '=https' "$1"; }
-          get "$SITE/healthz" | jq -e --arg sha "$GITHUB_SHA" '.ok == true and .revision == $sha'
-          get "$SITE/bench/" | grep -q 'GameBench'
-          get "$SITE/bench/showcase/fields.json" | jq -e 'length >= 3'
-          get "https://arc.${SITE#https://}/" | grep -q 'ArcBench'
+          d=$(mktemp -d)
+          trap 'rm -rf -- "$d"' EXIT
+          # Read complete bodies before checking them. With pipefail, a fast
+          # grep -q can close a curl pipe before its last write.
+          get() {
+            curl --retry 4 --retry-all-errors --fail --silent --show-error \
+              --max-time 20 --proto '=https' --output "$d/$2" "$1"
+          }
+          get "$SITE/healthz" health
+          jq -e --arg sha "$GITHUB_SHA" '.ok == true and .revision == $sha' "$d/health"
+          get "$SITE/bench/" lobby
+          grep -Fq 'GameBench' "$d/lobby"
+          get "$SITE/bench/showcase/fields.json" examples
+          jq -e 'length >= 3' "$d/examples"
+          get "https://arc.${SITE#https://}/" arc
+          grep -Fq 'ArcBench' "$d/arc"
