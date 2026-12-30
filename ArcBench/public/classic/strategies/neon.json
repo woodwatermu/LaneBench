@@ -1,0 +1,466 @@
+{
+  "version": 1,
+  "title": "玄盾聚裂控能策",
+  "doctrine": [
+    "常驻护盾换取最高能效血差，主以三联弹与单发循环压血",
+    "按距离与风力细分弹道盒，集中算力打出满伤聚束与高落差",
+    "严控脚下岩层厚度，薄岩即刻火箭跳脱险并抓住敌方薄岩地裂速胜",
+    "斩杀窗口与终局两发切换全攻模式，零冗余保留能量直取胜局"
+  ],
+  "weights": {
+    "win": 500000,
+    "loss": -500000,
+    "draw": -50000,
+    "damage": 1,
+    "selfDamage": -1.35,
+    "blocked": 0,
+    "guard": 122,
+    "left": 2.25,
+    "charged": 8,
+    "dig": 0.25,
+    "ownRock": 0.15,
+    "advance": 0.06,
+    "altitude": 0.15,
+    "miss": -0.12
+  },
+  "rules": [
+    {
+      "label": "终局末发",
+      "when": [
+        "turn==24"
+      ],
+      "packages": [
+        "nova",
+        "split",
+        "drill",
+        "shell"
+      ],
+      "moves": [
+        0,
+        40,
+        -40,
+        80
+      ],
+      "angle": [
+        12,
+        82
+      ],
+      "power": [
+        20,
+        100
+      ],
+      "bias": {
+        "guard": -122,
+        "left": -2.25,
+        "charged": -8,
+        "dig": -0.25,
+        "ownRock": -0.15,
+        "advance": -0.06,
+        "altitude": -0.15
+      }
+    },
+    {
+      "label": "倒数次发",
+      "when": [
+        "turn==23"
+      ],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard",
+        "nova",
+        "split",
+        "drill"
+      ],
+      "moves": [
+        0,
+        48,
+        -48
+      ],
+      "angle": [
+        16,
+        80
+      ],
+      "power": [
+        26,
+        100
+      ],
+      "bias": {
+        "left": -2.25,
+        "charged": -8,
+        "guard": 28
+      }
+    },
+    {
+      "label": "己方薄岩避险",
+      "when": [
+        "rock<=94"
+      ],
+      "packages": [
+        "nova",
+        "split+guard",
+        "shell+guard",
+        "drill",
+        "shell"
+      ],
+      "moves": [
+        -88,
+        -48,
+        0,
+        48,
+        88
+      ],
+      "angle": [
+        18,
+        78
+      ],
+      "power": [
+        36,
+        100
+      ],
+      "bias": {
+        "ownRock": 3.4,
+        "guard": 20
+      }
+    },
+    {
+      "label": "远距超载斩杀",
+      "when": [
+        "enemyHp<=500",
+        "energy>=76",
+        "distance>=660"
+      ],
+      "packages": [
+        "nova",
+        "nova+guard",
+        "split+guard",
+        "shell+guard",
+        "drill"
+      ],
+      "moves": [
+        0,
+        40,
+        80,
+        -40
+      ],
+      "angle": [
+        24,
+        74
+      ],
+      "power": [
+        56,
+        100
+      ],
+      "bias": {
+        "guard": 15
+      }
+    },
+    {
+      "label": "近距超载斩杀",
+      "when": [
+        "enemyHp<=500",
+        "energy>=76",
+        "distance<660"
+      ],
+      "packages": [
+        "nova",
+        "nova+guard",
+        "split+guard",
+        "shell+guard",
+        "drill"
+      ],
+      "moves": [
+        0,
+        48,
+        -48
+      ],
+      "angle": [
+        14,
+        82
+      ],
+      "power": [
+        22,
+        100
+      ],
+      "bias": {
+        "guard": 15
+      }
+    },
+    {
+      "label": "远距常规斩杀",
+      "when": [
+        "enemyHp<=395",
+        "distance>=660"
+      ],
+      "packages": [
+        "split",
+        "split+guard",
+        "shell+guard",
+        "shell",
+        "drill"
+      ],
+      "moves": [
+        0,
+        40,
+        80,
+        -40
+      ],
+      "angle": [
+        24,
+        74
+      ],
+      "power": [
+        56,
+        100
+      ],
+      "bias": {
+        "guard": 15
+      }
+    },
+    {
+      "label": "近距常规斩杀",
+      "when": [
+        "enemyHp<=395",
+        "distance<660"
+      ],
+      "packages": [
+        "split",
+        "split+guard",
+        "shell+guard",
+        "shell",
+        "drill"
+      ],
+      "moves": [
+        0,
+        48,
+        -48
+      ],
+      "angle": [
+        14,
+        82
+      ],
+      "power": [
+        22,
+        100
+      ],
+      "bias": {
+        "guard": 15
+      }
+    },
+    {
+      "label": "薄岩击穿速胜",
+      "when": [
+        "enemyRock<=118"
+      ],
+      "packages": [
+        "drill",
+        "drill+guard",
+        "nova",
+        "split+guard",
+        "shell+guard"
+      ],
+      "moves": [
+        0,
+        40,
+        80,
+        -40
+      ],
+      "angle": [
+        20,
+        78
+      ],
+      "power": [
+        42,
+        100
+      ],
+      "bias": {
+        "dig": 0.45
+      }
+    },
+    {
+      "label": "远距强逆风逼近",
+      "when": [
+        "distance>=680",
+        "wind<=-2.2"
+      ],
+      "packages": [
+        "split+guard",
+        "shell+guard",
+        "nova+guard",
+        "shell"
+      ],
+      "moves": [
+        0,
+        32,
+        64,
+        88
+      ],
+      "angle": [
+        24,
+        62
+      ],
+      "power": [
+        66,
+        100
+      ],
+      "bias": {
+        "advance": 0.25
+      }
+    },
+    {
+      "label": "远距轻逆风压制",
+      "when": [
+        "distance>=680",
+        "wind<-0.5"
+      ],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard"
+      ],
+      "moves": [
+        0,
+        28,
+        60,
+        -32
+      ],
+      "angle": [
+        26,
+        68
+      ],
+      "power": [
+        62,
+        100
+      ]
+    },
+    {
+      "label": "远距微风控盾",
+      "when": [
+        "distance>=680",
+        "wind<=1.2"
+      ],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard"
+      ],
+      "moves": [
+        0,
+        24,
+        -24,
+        56
+      ],
+      "angle": [
+        28,
+        72
+      ],
+      "power": [
+        56,
+        100
+      ]
+    },
+    {
+      "label": "远距顺风高抛",
+      "when": [
+        "distance>=680"
+      ],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard"
+      ],
+      "moves": [
+        0,
+        24,
+        -24,
+        56
+      ],
+      "angle": [
+        28,
+        79
+      ],
+      "power": [
+        50,
+        100
+      ]
+    },
+    {
+      "label": "中距逆平风对射",
+      "when": [
+        "distance>=460",
+        "wind<=0.5"
+      ],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard"
+      ],
+      "moves": [
+        0,
+        36,
+        -36,
+        72
+      ],
+      "angle": [
+        22,
+        74
+      ],
+      "power": [
+        46,
+        100
+      ]
+    },
+    {
+      "label": "中距顺风对射",
+      "when": [
+        "distance>=460"
+      ],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard"
+      ],
+      "moves": [
+        0,
+        32,
+        -32,
+        -64
+      ],
+      "angle": [
+        22,
+        80
+      ],
+      "power": [
+        34,
+        98
+      ]
+    },
+    {
+      "label": "近距兜底交火",
+      "when": [],
+      "packages": [
+        "nova+guard",
+        "split+guard",
+        "shell+guard",
+        "shell"
+      ],
+      "moves": [
+        0,
+        -36,
+        -72,
+        36
+      ],
+      "angle": [
+        10,
+        82
+      ],
+      "power": [
+        16,
+        98
+      ],
+      "bias": {
+        "advance": -0.25
+      }
+    }
+  ]
+}

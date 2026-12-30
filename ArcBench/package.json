@@ -1,0 +1,16 @@
+{
+  "name": "arc-bench",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Original side-view artillery game and behavior-book benchmark",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "bench": "node bench/series.mjs",
+    "mobility": "node bench/mobility.mjs"
+  }
+}

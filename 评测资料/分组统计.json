@@ -1,0 +1,686 @@
+{
+  "LaneBench": {
+    "matches": {
+      "all": {
+        "n": 30,
+        "win": {
+          "Codex": 30,
+          "Gemini Neon": 0
+        },
+        "blue": 15,
+        "reason": {
+          "补刀": 26,
+          "击杀": 4
+        },
+        "avgTime": 394.75,
+        "codex": {
+          "cs": 95.53,
+          "kills": 0.53,
+          "gold": 7279.53,
+          "damage": 28816.07,
+          "early": 13.13,
+          "earlyGold": 1287.13
+        },
+        "neon": {
+          "cs": 87.47,
+          "kills": 0,
+          "gold": 6903.07,
+          "damage": 24005.93,
+          "early": 11.93,
+          "earlyGold": 1219.8
+        },
+        "pair": [
+          0,
+          0,
+          15
+        ]
+      },
+      "warrior": {
+        "n": 10,
+        "win": {
+          "Codex": 10,
+          "Gemini Neon": 0
+        },
+        "blue": 5,
+        "reason": {
+          "补刀": 10,
+          "击杀": 0
+        },
+        "avgTime": 412.18,
+        "codex": {
+          "cs": 100,
+          "kills": 0,
+          "gold": 7502.8,
+          "damage": 31448.8,
+          "early": 13,
+          "earlyGold": 1232
+        },
+        "neon": {
+          "cs": 85.2,
+          "kills": 0,
+          "gold": 6941.8,
+          "damage": 27529.2,
+          "early": 11.6,
+          "earlyGold": 1221.4
+        },
+        "pair": [
+          0,
+          0,
+          5
+        ]
+      },
+      "mage": {
+        "n": 10,
+        "win": {
+          "Codex": 10,
+          "Gemini Neon": 0
+        },
+        "blue": 5,
+        "reason": {
+          "补刀": 6,
+          "击杀": 4
+        },
+        "avgTime": 385.57,
+        "codex": {
+          "cs": 86.6,
+          "kills": 1.2,
+          "gold": 7099.2,
+          "damage": 24642,
+          "early": 12.8,
+          "earlyGold": 1366.2
+        },
+        "neon": {
+          "cs": 83.8,
+          "kills": 0,
+          "gold": 6744.4,
+          "damage": 18708.2,
+          "early": 11.6,
+          "earlyGold": 1182.8
+        },
+        "pair": [
+          0,
+          0,
+          5
+        ]
+      },
+      "ranger": {
+        "n": 10,
+        "win": {
+          "Codex": 10,
+          "Gemini Neon": 0
+        },
+        "blue": 5,
+        "reason": {
+          "补刀": 10,
+          "击杀": 0
+        },
+        "avgTime": 386.5,
+        "codex": {
+          "cs": 100,
+          "kills": 0.4,
+          "gold": 7236.6,
+          "damage": 30357.4,
+          "early": 13.6,
+          "earlyGold": 1263.2
+        },
+        "neon": {
+          "cs": 93.4,
+          "kills": 0,
+          "gold": 7023,
+          "damage": 25780.4,
+          "early": 12.6,
+          "earlyGold": 1255.2
+        },
+        "pair": [
+          0,
+          0,
+          5
+        ]
+      }
+    },
+    "holdout": {
+      "all": {
+        "n": 120,
+        "win": {
+          "Codex": 110,
+          "Gemini Neon": 10
+        },
+        "blue": 60,
+        "reason": {
+          "补刀": 104,
+          "击杀": 16
+        },
+        "avgTime": 387.48,
+        "codex": {
+          "cs": 93.82,
+          "kills": 0.48,
+          "gold": 7124.27,
+          "damage": 28824.82,
+          "early": 12.77,
+          "earlyGold": 1267.37
+        },
+        "neon": {
+          "cs": 84.07,
+          "kills": 0.03,
+          "gold": 6762.92,
+          "damage": 23546,
+          "early": 10.77,
+          "earlyGold": 1179.2
+        },
+        "pair": [
+          5,
+          0,
+          55
+        ]
+      },
+      "warrior": {
+        "n": 40,
+        "win": {
+          "Codex": 40,
+          "Gemini Neon": 0
+        },
+        "blue": 20,
+        "reason": {
+          "补刀": 40,
+          "击杀": 0
+        },
+        "avgTime": 408.67,
+        "codex": {
+          "cs": 100,
+          "kills": 0,
+          "gold": 7408.45,
+          "damage": 30706.6,
+          "early": 12.45,
+          "earlyGold": 1209.1
+        },
+        "neon": {
+          "cs": 80.55,
+          "kills": 0,
+          "gold": 6841.8,
+          "damage": 27144.3,
+          "early": 8.45,
+          "earlyGold": 1115.8
+        },
+        "pair": [
+          0,
+          0,
+          20
+        ]
+      },
+      "mage": {
+        "n": 40,
+        "win": {
+          "Codex": 40,
+          "Gemini Neon": 0
+        },
+        "blue": 20,
+        "reason": {
+          "补刀": 24,
+          "击杀": 16
+        },
+        "avgTime": 365.58,
+        "codex": {
+          "cs": 81.8,
+          "kills": 1.2,
+          "gold": 6727.7,
+          "damage": 24060.2,
+          "early": 12.3,
+          "earlyGold": 1320.75
+        },
+        "neon": {
+          "cs": 76.6,
+          "kills": 0,
+          "gold": 6344.9,
+          "damage": 17287.75,
+          "early": 10.95,
+          "earlyGold": 1173
+        },
+        "pair": [
+          0,
+          0,
+          20
+        ]
+      },
+      "ranger": {
+        "n": 40,
+        "win": {
+          "Codex": 30,
+          "Gemini Neon": 10
+        },
+        "blue": 20,
+        "reason": {
+          "补刀": 40,
+          "击杀": 0
+        },
+        "avgTime": 388.19,
+        "codex": {
+          "cs": 99.65,
+          "kills": 0.25,
+          "gold": 7236.65,
+          "damage": 31707.65,
+          "early": 13.55,
+          "earlyGold": 1272.25
+        },
+        "neon": {
+          "cs": 95.05,
+          "kills": 0.1,
+          "gold": 7102.05,
+          "damage": 26205.95,
+          "early": 12.9,
+          "earlyGold": 1248.8
+        },
+        "pair": [
+          5,
+          0,
+          15
+        ]
+      }
+    }
+  },
+  "ArcBench": {
+    "matches": {
+      "all": {
+        "n": 60,
+        "win": {
+          "Codex": 45,
+          "Gemini Neon": 15
+        },
+        "blue": 41,
+        "reason": {
+          "击破": 16,
+          "坠落": 44
+        },
+        "avgTime": 7.42,
+        "codex": {
+          "flights": 83,
+          "pickups": 55,
+          "descents": 52,
+          "flanks": 36,
+          "breaches": 1,
+          "hp": 20037,
+          "dealt": 62120,
+          "hits": 205,
+          "fired": 230,
+          "guard": 215,
+          "drill": 65,
+          "move": 46,
+          "split": 43,
+          "nova": 7
+        },
+        "neon": {
+          "flights": 90,
+          "pickups": 88,
+          "descents": 63,
+          "flanks": 23,
+          "breaches": 5,
+          "hp": 5110,
+          "dealt": 44712,
+          "hits": 199,
+          "fired": 215,
+          "guard": 203,
+          "drill": 41,
+          "move": 11,
+          "split": 37,
+          "nova": 9
+        },
+        "pair": [
+          1,
+          13,
+          16
+        ]
+      },
+      "harbor": {
+        "n": 20,
+        "win": {
+          "Codex": 17,
+          "Gemini Neon": 3
+        },
+        "blue": 13,
+        "reason": {
+          "击破": 5,
+          "坠落": 15
+        },
+        "avgTime": 7.25,
+        "codex": {
+          "flights": 23,
+          "pickups": 16,
+          "descents": 16,
+          "flanks": 12,
+          "breaches": 0,
+          "hp": 8066,
+          "dealt": 21898,
+          "hits": 76,
+          "fired": 76,
+          "guard": 74,
+          "drill": 19,
+          "move": 15,
+          "split": 18,
+          "nova": 0
+        },
+        "neon": {
+          "flights": 30,
+          "pickups": 30,
+          "descents": 19,
+          "flanks": 4,
+          "breaches": 2,
+          "hp": 627,
+          "dealt": 13211,
+          "hits": 67,
+          "fired": 69,
+          "guard": 63,
+          "drill": 10,
+          "move": 2,
+          "split": 13,
+          "nova": 3
+        },
+        "pair": [
+          0,
+          3,
+          7
+        ]
+      },
+      "ridge": {
+        "n": 20,
+        "win": {
+          "Codex": 10,
+          "Gemini Neon": 10
+        },
+        "blue": 16,
+        "reason": {
+          "击破": 9,
+          "坠落": 11
+        },
+        "avgTime": 8,
+        "codex": {
+          "flights": 27,
+          "pickups": 20,
+          "descents": 19,
+          "flanks": 9,
+          "breaches": 1,
+          "hp": 4646,
+          "dealt": 19027,
+          "hits": 70,
+          "fired": 80,
+          "guard": 72,
+          "drill": 18,
+          "move": 8,
+          "split": 16,
+          "nova": 7
+        },
+        "neon": {
+          "flights": 29,
+          "pickups": 27,
+          "descents": 25,
+          "flanks": 9,
+          "breaches": 2,
+          "hp": 3338,
+          "dealt": 17116,
+          "hits": 70,
+          "fired": 80,
+          "guard": 75,
+          "drill": 16,
+          "move": 5,
+          "split": 14,
+          "nova": 5
+        },
+        "pair": [
+          1,
+          8,
+          1
+        ]
+      },
+      "rift": {
+        "n": 20,
+        "win": {
+          "Codex": 18,
+          "Gemini Neon": 2
+        },
+        "blue": 12,
+        "reason": {
+          "击破": 2,
+          "坠落": 18
+        },
+        "avgTime": 7,
+        "codex": {
+          "flights": 33,
+          "pickups": 19,
+          "descents": 17,
+          "flanks": 15,
+          "breaches": 0,
+          "hp": 7325,
+          "dealt": 21195,
+          "hits": 59,
+          "fired": 74,
+          "guard": 69,
+          "drill": 28,
+          "move": 23,
+          "split": 9,
+          "nova": 0
+        },
+        "neon": {
+          "flights": 31,
+          "pickups": 31,
+          "descents": 19,
+          "flanks": 10,
+          "breaches": 1,
+          "hp": 1145,
+          "dealt": 14385,
+          "hits": 62,
+          "fired": 66,
+          "guard": 65,
+          "drill": 15,
+          "move": 4,
+          "split": 10,
+          "nova": 1
+        },
+        "pair": [
+          0,
+          2,
+          8
+        ]
+      }
+    },
+    "holdout": {
+      "all": {
+        "n": 600,
+        "win": {
+          "Codex": 449,
+          "Gemini Neon": 151
+        },
+        "blue": 353,
+        "reason": {
+          "击破": 181,
+          "坠落": 419
+        },
+        "avgTime": 7.71,
+        "codex": {
+          "flights": 862,
+          "pickups": 544,
+          "descents": 526,
+          "flanks": 417,
+          "breaches": 7,
+          "hp": 180220,
+          "dealt": 623218,
+          "hits": 2156,
+          "fired": 2387,
+          "guard": 2298,
+          "drill": 618,
+          "move": 555,
+          "split": 472,
+          "nova": 52
+        },
+        "neon": {
+          "flights": 918,
+          "pickups": 868,
+          "descents": 639,
+          "flanks": 239,
+          "breaches": 23,
+          "hp": 48313,
+          "dealt": 467365,
+          "hits": 2116,
+          "fired": 2238,
+          "guard": 2100,
+          "drill": 337,
+          "move": 130,
+          "split": 363,
+          "nova": 123
+        },
+        "pair": [
+          14,
+          123,
+          163
+        ]
+      },
+      "harbor": {
+        "n": 200,
+        "win": {
+          "Codex": 151,
+          "Gemini Neon": 49
+        },
+        "blue": 113,
+        "reason": {
+          "击破": 52,
+          "坠落": 148
+        },
+        "avgTime": 7.8,
+        "codex": {
+          "flights": 275,
+          "pickups": 168,
+          "descents": 166,
+          "flanks": 122,
+          "breaches": 2,
+          "hp": 62565,
+          "dealt": 210519,
+          "hits": 768,
+          "fired": 806,
+          "guard": 777,
+          "drill": 192,
+          "move": 204,
+          "split": 176,
+          "nova": 15
+        },
+        "neon": {
+          "flights": 313,
+          "pickups": 290,
+          "descents": 212,
+          "flanks": 73,
+          "breaches": 3,
+          "hp": 14462,
+          "dealt": 151757,
+          "hits": 741,
+          "fired": 755,
+          "guard": 717,
+          "drill": 111,
+          "move": 48,
+          "split": 149,
+          "nova": 24
+        },
+        "pair": [
+          6,
+          37,
+          57
+        ]
+      },
+      "ridge": {
+        "n": 200,
+        "win": {
+          "Codex": 122,
+          "Gemini Neon": 78
+        },
+        "blue": 136,
+        "reason": {
+          "击破": 102,
+          "坠落": 98
+        },
+        "avgTime": 8.41,
+        "codex": {
+          "flights": 260,
+          "pickups": 196,
+          "descents": 182,
+          "flanks": 113,
+          "breaches": 5,
+          "hp": 43804,
+          "dealt": 198207,
+          "hits": 775,
+          "fired": 852,
+          "guard": 807,
+          "drill": 226,
+          "move": 154,
+          "split": 198,
+          "nova": 30
+        },
+        "neon": {
+          "flights": 272,
+          "pickups": 254,
+          "descents": 239,
+          "flanks": 65,
+          "breaches": 18,
+          "hp": 24493,
+          "dealt": 173274,
+          "hits": 781,
+          "fired": 830,
+          "guard": 763,
+          "drill": 112,
+          "move": 34,
+          "split": 144,
+          "nova": 67
+        },
+        "pair": [
+          8,
+          62,
+          30
+        ]
+      },
+      "rift": {
+        "n": 200,
+        "win": {
+          "Codex": 176,
+          "Gemini Neon": 24
+        },
+        "blue": 104,
+        "reason": {
+          "击破": 27,
+          "坠落": 173
+        },
+        "avgTime": 6.91,
+        "codex": {
+          "flights": 327,
+          "pickups": 180,
+          "descents": 178,
+          "flanks": 182,
+          "breaches": 0,
+          "hp": 73851,
+          "dealt": 214492,
+          "hits": 613,
+          "fired": 729,
+          "guard": 714,
+          "drill": 200,
+          "move": 197,
+          "split": 98,
+          "nova": 7
+        },
+        "neon": {
+          "flights": 333,
+          "pickups": 324,
+          "descents": 188,
+          "flanks": 101,
+          "breaches": 2,
+          "hp": 9358,
+          "dealt": 142334,
+          "hits": 594,
+          "fired": 653,
+          "guard": 620,
+          "drill": 114,
+          "move": 48,
+          "split": 70,
+          "nova": 32
+        },
+        "pair": [
+          0,
+          24,
+          76
+        ]
+      }
+    }
+  }
+}

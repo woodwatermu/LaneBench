@@ -1,0 +1,1 @@
+{"format":"arc-bench","version":1,"map":"ridge","seed":1027,"players":{"blue":"Codex","red":"Gemini Neon"},"actions":[{"move":0,"angle":35,"power":89,"gun":"drill","guard":true,"node":3}],"score":{"result":{"winner":"blue","reason":"fall","turn":1},"blue":{"hp":1000,"dealt":1000,"hits":1,"fired":1,"fallen":false},"red":{"hp":0,"dealt":0,"hits":0,"fired":0,"fallen":true}}}
