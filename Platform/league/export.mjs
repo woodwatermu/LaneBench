@@ -4,7 +4,7 @@ import {resolve,dirname,join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {season} from './archive.mjs'
 import {inspect} from './audit.mjs'
-import {strategyPrompt} from './season-one.mjs'
+import {strategyPrompt,turnPrompts} from './season-one.mjs'
 import {rankingCsv,matchesCsv,percent} from '../web/league-data.js'
 import {disciplines,opponents} from '../web/league-stats.js'
 import {games} from '../web/ui.js'
@@ -48,7 +48,14 @@ const exported=new Set()
 for(const {game,map,id,players} of rows){
  const {tape}=batch.get(id)
  json(game+'/replays/'+id+'.json',tape)
- if(game==='arc')continue
+ if(game==='arc'){
+   // Recreate only what a player knew at the beginning of each turn.
+   turnPrompts(tape).forEach((input,i)=>{
+     const turn=String(i+1).padStart(2,'0')
+     put('prompts/arc/'+id+'/'+turn+'.txt',input)
+   })
+   continue
+ }
  const task=game==='lane'?map:game
  if(!exported.has(task)){
    put('prompts/'+task+'.txt',strategyPrompt(game,map))
@@ -75,7 +82,8 @@ const lines=[
  '- 综合排名.csv 和逐席成绩.csv 包含模型名、模型 ID 和思考档位。两两交锋.csv 列出双方在五个项目中的交手得分率。猎场交手按两人的相对名次比较。',
  '- 各游戏文件夹包含单项榜单、地图或职业明细 maps 和逐局 JSON 文件 replays。按逐席成绩里的对局 ID 查找对应文件。可在 GameBench 的对局记录中导入战报。',
  ...disciplines.map(id=>`- ${id} 为${games[id].name}，共 ${rows.filter(r=>r.game===id).length} 局。`),
- '- strategies 按模型 ID 保存策略，prompts 是固定策略的原始题面。终圈猎场原定 7 人，MiniMax M4 缺席后实际为 6 人。炮战逐手行动和行动点账单随单局回放保存。',
+ '- strategies 按模型 ID 保存策略，prompts 保存各项目题面。终圈猎场原定 7 人，MiniMax M4 缺席后实际为 6 人。炮战逐手行动和行动点账单随单局回放保存。',
+ '- prompts/arc 下按对局 ID、回合号保存当手首次请求的原始题面，包含行动前的场景观察。文件的 SHA-256 对应 requests.json 中的 originalInputSha256。回答被拒后可能增加的纠错提示不在其中。',
  '- index.json 收录全部场次，requests.json 记录有效请求的模型档位、耗时和摘要。SHA256SUMS 可核对解压出的文件。',
  '- 完整赛制及离线验证方法见代码包 Platform/league/README.md。',''
 ]
