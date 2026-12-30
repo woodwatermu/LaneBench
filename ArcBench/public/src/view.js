@@ -226,13 +226,19 @@ export class Field{
   this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false})
   this.maps=new WeakMap();this.feedback=true;this.preview=false
   this.resize()
-  new ResizeObserver(()=>this.resize()).observe(canvas)
+  // Setting canvas.width clears its backing store. Defer until we are
+  // drawing so a resize between animation frames never exposes a black frame.
+  new ResizeObserver(()=>{this.needsResize=true}).observe(canvas)
   this.ready=artReady().then(art=>{this.art=art})
  }
  resize(){
    const {width,height}=this.canvas.getBoundingClientRect()
    const d=Math.min(2,devicePixelRatio||1)
-   this.w=width;this.h=height;this.canvas.width=Math.round(width*d);this.canvas.height=Math.round(height*d)
+   this.needsResize=false
+   this.w=width;this.h=height
+   const w=Math.round(width*d),h=Math.round(height*d)
+   if(this.canvas.width!==w)this.canvas.width=w
+   if(this.canvas.height!==h)this.canvas.height=h
    this.c.setTransform(d,0,0,d,0,0);this.c.imageSmoothingQuality="high"
  }
  reset(s){
@@ -253,6 +259,7 @@ export class Field{
    return [(clientX-r.left-this.offX)/this.scale,(clientY-r.top-this.offY)/this.scale]
  }
  render(s,at,entry,plan,guideEnabled,ambient){
+   if(this.needsResize)this.resize()
    if(!this.art||!this.w||!this.h)return
    const c=this.c,w=this.w,h=this.h,t=ambient,r=entry?.r
    const age=entry?at-entry.at:0

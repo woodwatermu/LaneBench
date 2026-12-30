@@ -517,6 +517,7 @@ async function init(){
    if(Number.isInteger(turn)&&turn>=1&&turn<=list.length)seek(list[turn-1].at)
  }else if(params.get('flight')==='1')trialFlight()
  else if(params.get('pilot')==='blue'){setup({blue:'human'});choose()}
+ field.render(s,elapsed,entry,customAction,isHuman()||phase==='setup',ambient)
  $('loading').hidden=true
  requestAnimationFrame(frame)
 }
