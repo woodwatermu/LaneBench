@@ -5,7 +5,7 @@ export async function receive(opts){
  const {link,clear,refreshLink,editFailed,rematch}=opts
  const call=(path='',body)=>api('/'+link.id+path,{token:link.token,body})
  const game=games[link.game],root=$('root')
- root.innerHTML='<section class="roomWait"><div class="waitHero"><img src="./'+link.game+'.webp"><div><h1>'+game.name+'</h1><p id="waitTitle">准备赛场</p></div></div><div id="arrivals"></div><div id="waitHint" role="status"></div><div class="row actions"><button class="btn ghost" id="stop">停止对局</button><div class="actions" id="retryActions"></div></div></section>'
+ root.innerHTML='<section class="roomWait"><div class="waitHero"><img src="./field/'+link.game+'-stage.webp" alt=""><div><h1>'+game.name+'</h1><p id="waitTitle">准备赛场</p></div></div><div id="arrivals"></div><div id="waitHint" role="status"></div><div class="row actions"><button class="btn ghost" id="stop">停止对局</button><div class="actions" id="retryActions"></div></div></section>'
  let finished=false,busy=false
  $('stop').onclick=()=>{
    modal('停止这场评测？','<p>仍在等待的提交会取消，已发出的请求可能产生费用。</p>','<div class="row right"><button id="confirm" class="btn danger">停止对局</button></div>')

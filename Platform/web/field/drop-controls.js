@@ -1,3 +1,4 @@
+import {portrait} from './badges.js'
 import {$,all,esc,fmt,icon} from '../ui.js'
 import {clamp,dist,closest,delta,aimAt,palette,TAU} from './core.js'
 import {guns,tools} from './weapons.js'
@@ -43,7 +44,7 @@ export function reportExtra(rec,events){
 }
 function roster(rec){
  return Object.entries(rec.players).map(([k,n],i)=>
-   '<button data-seat="'+i+'" style="--tone:'+palette[i]+'"><b>'+number(i+1)+'</b><div><strong>'+esc(n)+'</strong><div class="gauge"><i></i></div></div><small></small></button>'
+   '<button data-seat="'+i+'" style="--tone:'+palette[i]+'"><b>'+number(i+1)+'</b>'+portrait(i)+'<div><strong>'+esc(n)+'</strong><div class="gauge"><i></i></div></div><small></small></button>'
  ).join('')
 }
 const modeLabel={pov:'第一人称',map:'战术全景',multi:'多视角'}
@@ -53,7 +54,7 @@ function strip(practice){
  (practice?'<div id="dropHelp">空降时点击雷达选择落点 · E 拾取 · X 切枪 · Q 治疗 · G 投掷 · R 换弹 · V 破窗</div>':'')
 }
 function band(){
- return '<div class="huntHead"><div class="watching"><b id="huntSeat"></b><div><strong id="huntName"></strong><small id="huntGear"></small></div></div>'+
+ return '<div class="huntHead"><div class="watching"><span class="seatBadge"><span id="huntFace"></span><b id="huntSeat"></b></span><div><strong id="huntName"></strong><small id="huntGear"></small></div></div>'+
  '<div class="huntAlive"><small>存活人数</small><b id="huntAlive"></b></div>'+
  '<div class="huntStorm"><div><b id="huntTimer"></b><small id="huntPhase"></small></div><i id="stormIcon">'+icon('target',26)+'</i></div></div>'
 }
@@ -66,7 +67,7 @@ function paint(info,rec,personal,pointer,wld){
  function pill(str,y,c='#ecf9ff',x=mid,size=15){
    g.font='650 '+size+'px -apple-system, PingFang SC,sans-serif'
    const width=Math.min(750,g.measureText(str).width+32)
-   fill(g,x-width/2,y,width,size+16,7,'#071325d9')
+   fill(g,x-width/2,y,width,size+16,7,'#1a0a32f0')
    text(g,str,x,y+size+7,c,size)
  }
  if(a.stage==='glide'){
@@ -75,18 +76,35 @@ function paint(info,rec,personal,pointer,wld){
  }
  if(overview){
    const circle=(o,color,dotted)=>{
-     g.beginPath()
-     for(let j=0;j<=120;j++){
+     const path=new Path2D()
+     for(let j=0;j<120;j++){
        const u=j*TAU/120,x=o.x+o.r*Math.cos(u),z=o.z+o.r*Math.sin(u)
        const q=project(x,wld.terrain.at(x,z)+.32,z)
-       if(j)g.lineTo(q.x/s,q.y/s)
-       else g.moveTo(q.x/s,q.y/s)
+       if(j)path.lineTo(q.x/s,q.y/s)
+       else path.moveTo(q.x/s,q.y/s)
      }
-     g.lineWidth=2.65;g.strokeStyle=color
+     path.closePath();g.save()
      if(dotted)g.setLineDash([6,6])
-     g.stroke();g.setLineDash([])
+     else{
+       g.strokeStyle='#cd30ff';g.lineWidth=6;g.stroke(path)
+       const outside=new Path2D(path)
+       outside.rect(0,0,W,H)
+       g.fillStyle='#8117a354';g.fill(outside,'evenodd')
+     }
+     g.lineWidth=2.65;g.strokeStyle=color;g.stroke(path);g.restore()
    }
-   circle(z,'#6af5ff',false);circle(z.next,'#ffffed',true)
+   circle(z,'#ffe9ff',false);circle(z.next,'#ffed9b',true)
+   // Short ticks face the safe side even on a monochrome display.
+   for(let j=0;z.r>4&&j<24;j++){
+     const angle=j*TAU/24
+     const edge=f=>{
+       const x=z.x+Math.cos(angle)*f,y=z.z+Math.sin(angle)*f
+       return project(x,wld.terrain.at(x,y)+.32,y)
+     }
+     const inner=edge(z.r-Math.min(2.15,z.r*.19)),outer=edge(z.r)
+     g.beginPath();g.moveTo(inner.x/s,inner.y/s);g.lineTo(outer.x/s,outer.y/s)
+     g.lineWidth=1.7;g.strokeStyle='#ffe7ff';g.stroke()
+   }
    for(const u of a.items)if(u.kind==='air'){
      const q=project(u.x,u.y+.6,u.z)
      circ(g,q.x/s,q.y/s,5.4,'#ff5728','white')
@@ -96,23 +114,23 @@ function paint(info,rec,personal,pointer,wld){
 
    }
  }else if(p.hp&&p.grounded){
-   fill(g,22,17,226,54,9,'#0a162ad9')
+   fill(g,22,17,226,54,9,'#1a0a32f2')
    text(g,number(p.slot+1)+'   '+name.slice(0,10),35,40,tone,16,'left')
    text(g,p.kills+' 次淘汰　'+p.damage+' 伤害',35,59,'#d5e6f8',12,'left')
    const location=p.floor?(p.floor===1?'一楼':'二楼'):'室外'
-   fill(g,22,77,164,26,7,'#0a162ad1')
+   fill(g,22,77,164,26,7,'#281442e8')
    text(g,location+'　·　海拔 '+p.y.toFixed(1)+' m',35,95,'#b9def6',13,'left')
    const n=dist(p,z),to=dist(p,z.next),unsafe=n>z.r
    const a1=delta(p.yaw,aimAt(p,z.next))
    if(to>z.next.r){
      const metres=Math.max(1,Math.ceil(to-z.next.r))
      const str='进圈  '+metres+' m'
-     const c=unsafe?'#ffad78':'#a9efff'
+     const c=unsafe?'#ffa9f6':'#a9efff'
      pill(str,17,c,mid+12)
      g.save();g.translate(mid-57,33);g.rotate(-a1)
      g.beginPath();g.moveTo(0,-11);g.lineTo(9,8);g.lineTo(0,3);g.lineTo(-9,8);g.closePath();g.fillStyle=c;g.fill();g.restore()
      if(unsafe)pill('风暴伤害  −'+z.damage+' / 秒',55,'#ffc16e')
-   }else pill(z.closing?'安全区收缩中':'下一圈内',17,'#aff7d8',mid,14)
+   }else pill(z.closing?'安全区收缩中':'下一圈内',17,'#b3ff9a',mid,14)
    const nearby=personal&&closest(p,a.items,u=>canReach(wld,p,u))
    if(p.heal>t)pill('治疗中　'+(p.heal-t).toFixed(1)+'s',H-133,'#87f9ca')
    else if(nearby&&personal)pill('E　'+lootName(nearby),H-132,'#ffdd81')
@@ -120,7 +138,7 @@ function paint(info,rec,personal,pointer,wld){
      const pickup=events.findLast(e=>e.type==='pickup'&&e.side===p.side&&t-e.time<1.61)
      if(pickup)pill('拾取　'+lootName(pickup.item),H-132,'#ffdd81')
    }
-   fill(g,24,H-113,200,26,6,'#0e1c2ac9')
+   fill(g,24,H-113,200,26,6,'#2a1249ee')
    text(g,'医疗包 '+p.kits+'　/　副枪 '+(p.spare?guns[p.spare.gun].name:'无'),34,H-95,'#e7f5ff',13,'left')
    if(personal&&!pointer&&!matchMedia('(pointer:coarse)').matches)pill('点击锁定鼠标　·　Esc 释放',H-52,'#d8f3ff',mid,13)
  }
@@ -192,7 +210,10 @@ export function mount(ctx){
  function sidebar(info){
    const {p,a,actors}=info,control=practice&&manual
    $('huntName').textContent=rec.players[p.side]
-   $('huntSeat').textContent=number(p.slot+1);$('huntSeat').style.color=palette[p.slot]
+   if($('huntSeat').textContent!==number(p.slot+1)){
+     $('huntSeat').textContent=number(p.slot+1);$('huntSeat').style.color=palette[p.slot]
+     $('huntFace').innerHTML=portrait(p.slot)
+   }
    $('huntGear').textContent=p.hp?guns[p.gun].name+'　·　'+p.kills+' 次淘汰':'已出局　·　第 '+p.place+' 名'
    $('huntAlive').textContent=number(a.alive)+' / '+number(keys.length)
    $('huntTimer').textContent=fmt(Math.ceil(a.clock))

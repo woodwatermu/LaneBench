@@ -1,6 +1,6 @@
 import {Sculpt,shade,steel} from './gfx.js'
 import {clamp,mix} from './core.js'
-const sand=0xe0c18e,white=0xffdfa0
+const white=0xffefb7
 function strip(g,w,a,b,width,height,color){
  const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),x=-dz/d*width*.5,z=dx/d*width*.5
  const n=Math.ceil(d/.5)
@@ -34,13 +34,13 @@ export function hills(scene,w,bio,r){
  for(let i=0;i<w.w;i++)for(let j=0;j<w.h;j++){
    const a=next(i,j),b=next(i+1,j),c=next(i+1,j+1),d=next(i,j+1)
    const slope=Math.max(Math.abs(a[1]-c[1]),Math.abs(b[1]-d[1]))
-   const k=Math.floor(i*.25)*17+Math.floor(j*.25)*151
+   const k=Math.floor((1+Math.sin(i*.084)+Math.cos(j*.113))*.5+1.5)
    const road=w.roads.some(([u,v])=>
     i+.5>=u.x-3.5&&i+.5<=v.x+3.5&&j+.5>=u.z-3.5&&j+.5<=v.z+3.5)
    const verge=!road&&w.roads.some(([u,v])=>
      i+.5>=u.x-4.3&&i+.5<=v.x+4.3&&j+.5>=u.z-4.3&&j+.5<=v.z+4.3)
    const col=road?bio.road:verge||Math.min(i,j,w.w-i,w.h-j)<3?bio.sand:
-      slope>1.02?bio.rock[k%3]:bio.ground[(k+(a[1]>10?2:0))%5]
+      slope>1.02?bio.rock[1]:bio.ground[k+(a[1]>12?1:0)]
    const tile=land[(i/40|0)+4*(j/40|0)]
    const flat=a[1]===b[1]&&a[1]===c[1]&&a[1]===d[1]
    if(flat&&run&&run.tile===tile&&run.color===col&&j>0){
@@ -79,7 +79,22 @@ export function hills(scene,w,bio,r){
      signs.box(0xffebb6,a,y+4.61,b+1.55,.31,.057,.698)
    }
  }
- for(const tile of land)tile.bake(scene,'matte',false)
+ // A common slope normal across adjoining triangles removes diagonal
+ // facets. Positions still match the collision field vertex for vertex.
+ const normals=new Map()
+ for(const tile of land){
+   for(let i=0;i<tile.p.length;i+=3){
+     const x=tile.p[i],z=tile.p[i+2],id=x*(w.h+1)+z
+     if(!normals.has(id)){
+       const dx=field.at(x-1,z)-field.at(x+1,z),dz=field.at(x,z-1)-field.at(x,z+1)
+       const scale=1/Math.hypot(dx,2,dz)
+       normals.set(id,[dx*scale,2*scale,dz*scale])
+     }
+     const n=normals.get(id)
+     tile.normals[i]=n[0];tile.normals[i+1]=n[1];tile.normals[i+2]=n[2]
+   }
+   tile.bake(scene,'matte',false)
+ }
  border.bake(scene,'matte',false);signs.bake(scene,'matte',false)
 }
 export function rise(s,y,render){

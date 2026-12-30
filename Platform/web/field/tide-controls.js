@@ -1,3 +1,4 @@
+import {unitBadge} from './badges.js'
 import {tideView} from './tide-view.js'
 import {table,buildings,tideSpec,tech,unlockTime} from './arsenal.js'
 import {obstacle,unavailable,skillInfo,prodChannel} from './tide.js'
@@ -58,7 +59,7 @@ export function mount(ctx){
    const box=document.querySelector('.prodItems')
    box.innerHTML=Object.entries(tideSpec.channels[k].actions).filter(([v])=>v!=='wait').map(([v,name])=>{
     const d=table[v]||skillInfo[v]||{}
-    return '<button class="product" data-product="'+v+'"><strong>'+name+'</strong><span>'+(d.price!=null?'$'+d.price:'1 点')+(d.seconds?'　'+d.seconds+'s':'')+'</span><small></small></button>'
+    return '<button class="product" data-product="'+v+'">'+unitBadge(v)+'<strong>'+name+'</strong><span>'+(d.price!=null?'$'+d.price:'1 点')+(d.seconds?'　'+d.seconds+'s':'')+'</span><small></small></button>'
    }).join('')
    const hint=$('pHint');hint.textContent=helper[tab]
    for(const b of all('[data-product]')){

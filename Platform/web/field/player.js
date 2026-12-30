@@ -52,7 +52,7 @@ function route(rec,tail){
 async function gamePlayer(rec,opts,manual=false){
  const {game}=rec,root=$('root'),params=new URLSearchParams(location.search)
  const waiting=manual?'准备练习':'核对战报与决策'
- root.innerHTML='<div class="roomWait"><div class="waitHero"><img src="./'+game+'.webp"><div><h1>'+games[game].name+'</h1><p id="progressLabel">'+waiting+'</p></div></div></div>'
+ root.innerHTML='<div class="roomWait"><div class="waitHero"><img src="./field/'+game+'-stage.webp" alt=""><div><h1>'+games[game].name+'</h1><p id="progressLabel">'+waiting+'</p></div></div></div>'
  const loading=loadGame(game)
  let capture=manual?null:await film(rec.tape,p=>{$('progressLabel').textContent=waiting+' · '+Math.round(p)+'%'})
  const module=await loading

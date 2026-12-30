@@ -115,30 +115,30 @@ export function radarMap(canvas,w){
  const bg=document.createElement('canvas');bg.width=canvas.width;bg.height=canvas.height
  const width=bg.width,height=bg.height,scale=width/w.w,sy=height/w.h
  const g=bg.getContext('2d'),c=canvas.getContext('2d')
- g.fillStyle='#273a50';g.fillRect(0,0,width,height)
+ g.fillStyle='#37265c';g.fillRect(0,0,width,height)
  if(w.terrain){
    for(let x=0;x<w.w;x+=2)for(let z=0;z<w.h;z+=2){
      const v=Math.floor(w.terrain.at(x,z)/2)*3
-     g.fillStyle='rgb('+(22+v)+','+(48+v*2)+','+(66+v*1.3)+')'
+     g.fillStyle='rgb('+(42+v)+','+(44+v*2)+','+(81+v*1.3)+')'
      g.fillRect(x*scale,z*sy,2*scale,2*sy)
    }
-   for(const [a,b]of w.roads)line(g,a.x*scale,a.z*sy,b.x*scale,b.z*sy,'#9ab6ba55',10)
+   for(const [a,b]of w.roads)line(g,a.x*scale,a.z*sy,b.x*scale,b.z*sy,'#ffc48379',10)
  }
- for(let x=0;x<=width;x+=scale*4)line(g,x,0,x,height,'#8196af1f')
- for(let z=0;z<=height;z+=sy*4)line(g,0,z,width,z,'#8196af1f')
+ for(let x=0;x<=width;x+=scale*4)line(g,x,0,x,height,'#ac8ce623')
+ for(let z=0;z<=height;z+=sy*4)line(g,0,z,width,z,'#bdaaff1f')
  for(const box of [...w.raised,...(w.footprints||w.solid)]){
    const k=box.kind
-   g.fillStyle=k==='raised'||k==='bridge'?'#415673':k==='case'?'#9d866d':k==='cargo'?['#3f8292','#996859','#bb965d','#3867a2','#8494a3'][box.color]:'#667b91'
-   if(box.levels===2)g.fillStyle='#bc9a72'
+   g.fillStyle=k==='raised'||k==='bridge'?'#765592':k==='case'?'#eb9847':k==='cargo'?['#3777ff','#f35268','#ffc841','#ea4566','#7660be'][box.color]:'#8e80b3'
+   if(box.levels===2)g.fillStyle='#ffb479'
    g.fillRect(box.x0*scale,box.z0*sy,box.w*scale,box.d*sy)
    if(box.stairs){
-     g.fillStyle='#f5cf87';g.fillRect(box.stairs.x0*scale,box.stairs.z0*sy,box.stairs.w*scale,box.stairs.d*sy)
+     g.fillStyle='#fff592';g.fillRect(box.stairs.x0*scale,box.stairs.z0*sy,box.stairs.w*scale,box.stairs.d*sy)
    }
  }
  if(w.objective){
    const {x,z,r}=w.objective
-   g.lineWidth=2;circ(g,x*scale,z*sy,r*scale,'#fbc45025','#ffc85b')
-   text(g,'S',x*scale,z*sy+6,'#ffdb74',18)
+   g.lineWidth=2;circ(g,x*scale,z*sy,r*scale,'#ffe9443a','#ffc818')
+   text(g,'S',x*scale,z*sy+6,'#ffdf44',18)
  }
  function draw(info,restricted){
    c.drawImage(bg,0,0)
@@ -146,9 +146,9 @@ export function radarMap(canvas,w){
    if(a.zone){
      const q=a.zone
      c.save();c.beginPath();c.rect(0,0,width,height);c.arc(q.x*scale,q.z*sy,q.r*scale,0,2*Math.PI,true)
-     c.fillStyle='#2060ff55';c.fill('evenodd');c.restore()
-     c.lineWidth=2.4;circ(c,q.x*scale,q.z*sy,q.r*scale,null,'#84efff')
-     if(q.next){c.setLineDash([7,6]);circ(c,q.next.x*scale,q.next.z*sy,q.next.r*scale,null,'#eeffed');c.setLineDash([])}
+     c.fillStyle='#bb27de6e';c.fill('evenodd');c.restore()
+     c.lineWidth=2.4;circ(c,q.x*scale,q.z*sy,q.r*scale,null,'#ffbbff')
+     if(q.next){c.setLineDash([7,6]);circ(c,q.next.x*scale,q.next.z*sy,q.next.r*scale,null,'#fff4a8');c.setLineDash([])}
    }
    for(const m of a.smoke)circ(c,m.x*scale,m.z*sy,m.radius*scale,'#e8f4fe67')
    for(const b of actors){
@@ -160,9 +160,9 @@ export function radarMap(canvas,w){
      c.beginPath();c.moveTo(0,0);c.lineTo(-18,36);c.lineTo(18,36);c.closePath()
      c.fillStyle=col+'77';c.fill()
      c.lineWidth=me?3:2
-     circ(c,0,0,me?10:8,col,me?'white':'#0e1f26')
+     circ(c,0,0,me?10:8,col,me?'white':'#1a0a32')
      c.rotate(b.yaw)
-     if(actors.length>2)text(c,b.slot+1,0,4,'#091625',11)
+     if(actors.length>2)text(c,b.slot+1,0,4,'#150a33',11)
      c.restore()
    }
  }
