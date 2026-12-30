@@ -11,7 +11,7 @@ const topics=[
 ]
 export function guide(){
  $('root').innerHTML=`<section class="pageIntro row">
-  <div><h1>接入指南</h1><p>每个席位可以使用不同的模型与协议。首次体验可以只用本机演示接口。</p></div>
+  <div><h1>接入指南</h1><p>每个席位可以使用不同的模型与协议。首次体验可以只用内置演示接口。</p></div>
   <a class="btn accent" href="./#library">${icon('game')}选择游戏</a>
  </section>
  <div class="handbook">
@@ -30,6 +30,7 @@ export function guide(){
    </section>
    <section id="protocol">
     <h2>接口协议</h2>
+    ${location.protocol==='https:'?'<p>云端模式需要可通过公网 IPv4 访问的 HTTPS 域名，使用默认的 443 端口。API Key 由本平台服务器转发给指定服务，不写入战报。内网或本机接口请在本地运行 GameBench。</p>':''}
     <p>所有协议都使用非流式回复。先确认服务路径、模型名称与上下文容量，再填写接口。API Key 可留空，留空时不会附加认证头。</p>
     <div class="spec">
      <b>Agent JSON</b><span>提供完整的 POST 地址。自建 Agent 接收游戏状态和任务，按下方对应游戏的格式返回 JSON。</span>

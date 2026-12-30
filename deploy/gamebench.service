@@ -1,0 +1,36 @@
+[Unit]
+Description=GameBench game evaluation service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gamebench
+Group=gamebench
+WorkingDirectory=/opt/gamebench/current
+EnvironmentFile=/etc/gamebench/service.env
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node deploy/cloud.mjs
+Restart=on-failure
+RestartSec=4
+UMask=0077
+NoNewPrivileges=true
+CapabilityBoundingSet=
+PrivateDevices=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=169.254.0.0/16 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10
+TasksMax=96
+MemoryMax=3G
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

@@ -6,7 +6,9 @@ window.addTrials=function({L,A,actors,names,books,role,title,esc,icon,dialog,clo
  const loads={[L]:[null,null],[A]:[null,null]}
  const setup={[L]:{picks:[0,1],key:'all',seeds:'223'},[A]:{picks:[0,1],key:'all',seeds:'223'}}
  const go=$('newTrial')
- const href=g=>'http://127.0.0.1:'+(g===L?'4180':'4181')+'/'
+ const href=g=>location.protocol==='https:'?
+  (g===L?location.origin+'/?lane=1':'https://arc.'+location.host+'/'):
+  'http://127.0.0.1:'+(g===L?'4180':'4181')+'/'
  const download=(name,blob)=>{
   const el=document.createElement('a')
   el.href=URL.createObjectURL(blob);el.download=name;el.click()

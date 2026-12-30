@@ -3,7 +3,7 @@ import {keep,scoreText,pairSummary} from './records.js'
 import {makeScene,shot,invoice} from './viewers.js'
 
 const update=(id,text)=>{const el=$(id);if(el&&el.textContent!==String(text))el.textContent=text}
-const badge=r=>r.training?'本机演示':r.game==='arc'?'逐回合决策':'赛前战术'
+const badge=r=>r.training?'内置演示':r.game==='arc'?'逐回合决策':'赛前战术'
 const btn=(id,title,i='',style='')=>`<button id="${id}" type="button" class="btn ${style}">${i?icon(i,16):''}${title}</button>`
 const glyph=(id,title,i)=>`<button id="${id}" aria-label="${title}" title="${title}" type="button" class="bare">${icon(i,19)}</button>`
 const corner=k=>`<div class="fighter ${k}" id="${k}Fighter">
@@ -93,9 +93,9 @@ function finalReport(rec,events,play,rematch){
    const x=a[id]||0,y=b[id]||0,z=Math.max(1,x,y)
    return `<div class="pair metric"><span>${cell(a,id)}<i><b style="width:${100*x/z}%"></b></i></span><small>${label}</small><span><i><b style="width:${100*y/z}%"></b></i>${cell(b,id)}</span></div>`
  }).join('')}</div>
- <div class="sectionHead row"><h2>${arc?'逐回合复盘':'双方战术'}</h2><small>${arc?'点击某一行，从该回合开始播放':'战术提交后由本机引擎执行'}</small></div>
+ <div class="sectionHead row"><h2>${arc?'逐回合复盘':'双方战术'}</h2><small>${arc?'点击某一行，从该回合开始播放':'战术提交后由裁判引擎执行'}</small></div>
  ${arc?logTable(rec,events,true):seatStats(rec)}
- <p class="hint">${rec.training?'本局使用了本机演示接口，成绩仅供试跑。':arc?'每次行动独立请求当前一方的接口。回放重现已提交动作，省略等待时间。':'双方按相同节拍决策。接口用时只计算赛前准备。'}</p>
+ <p class="hint">${rec.training?'本局使用了内置演示接口，成绩仅供试跑。':arc?'每次行动独立请求当前一方的接口。回放重现已提交动作，省略等待时间。':'双方按相同节拍决策。接口用时只计算赛前准备。'}</p>
  </article>`
  void pairSummary(rec,$('pairSummary'))
  $('replay').onclick=()=>play(0)
