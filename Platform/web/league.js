@@ -107,7 +107,15 @@ function replayFilters(rows,models,game,map,params,local){
      p2.value=b?'':button.dataset.rival
      show(1,true)
    })
-   $('matchRows').innerHTML=filtered.length?table(local?current:current.map(x=>({...x,builtIn:true,league:true})),true):'<p class="empty">没有符合筛选条件的联赛回放。</p>'
+   if(filtered.length){
+     $('matchRows').innerHTML=table(local?current:current.map(x=>({...x,builtIn:true,league:true})),true)
+   }else{
+     const place=game!=='all'&&map!=='all'?games[game].map[map]:''
+     const hint=a&&b?esc(a.name)+' 和 '+esc(b.name)+(place?' 在「'+esc(place)+'」':'')+'没有交手记录。':'没有符合筛选条件的回放。'
+     const broader=place?rankUrl(game,{model:a?.id,vs:b?.id},local):rankUrl(game,{},local)
+     const label=place?(game==='lane'?'查看全部职业':'查看全部地图'):'清除筛选'
+     $('matchRows').innerHTML=`<div class="empty"><p>${hint}</p><a class="btn" href="${broader}#replays">${label}</a></div>`
+   }
    const href=rankUrl(game,{map,model:a?.id,vs:b?.id,p:page>1?page:null},local)+'#replays'
    $('matchRows').onclick=e=>{
      const link=e.target.closest('.entryLink')
