@@ -1,5 +1,8 @@
 import {randomBytes} from 'node:crypto'
 import {setImmediate as yieldLoop} from 'node:timers/promises'
+import {judge} from './referee.mjs'
+import {isField,mission,treeFor,cards} from './web/field/catalog.js'
+import {sideKeys} from './web/field/core.js'
 import {Game,observe} from '../LaneBench/public/src/game.js'
 import {HEROES,HZ,SIDES} from '../LaneBench/public/src/rules.js'
 import {compileBook} from '../LaneBench/public/src/strategy.js'
@@ -8,16 +11,25 @@ import {createLive,ARENAS,resolve,replay,record} from '../ArcBench/public/src/en
 import {observation,turnEntry,readMove} from '../ArcBench/public/src/turn.js'
 import {arcTask,laneTask,laneBook,profile,contact,ReplyError} from './agents.mjs'
 
-const pair=f=>Object.fromEntries(SIDES.map(k=>[k,f(k)]))
-const titled=(k,t)=>(k==='blue'?'蓝方':'红方')+' · '+t
+const pair=(f,ids=SIDES)=>Object.fromEntries(ids.map(k=>[k,f(k)]))
+const titled=(k,t)=>(k==='blue'?'蓝方':k==='red'?'红方':'选手 '+k.slice(1))+' · '+t
 const last=()=>Date.now()
 const terminal=new Set(['done','stopped','unscored'])
+export function fieldSeat(game,input,k){
+ if(input?.protocol==='book'&&isField(game)){
+   const book=treeFor(game,input.book).book
+   return {protocol:'book',name:String(input.name||book.title).trim().slice(0,28)||k,book}
+ }
+ return profile(input,k)
+}
 export function config(input){
  const {game,map,seed}=input||{}
- const list=game==='arc'?ARENAS:game==='lane'?HEROES:null
+ const list=game==='arc'?ARENAS:game==='lane'?HEROES:isField(game)?cards[game].map:null
  if(!list||typeof map!=='string'||!Object.hasOwn(list,map))throw Error('请选择游戏和场景')
  if(!Number.isInteger(seed)||seed<1||seed>2147483647)throw Error('种子应为 1 到 2147483647 的整数')
- const seats=pair(k=>{try{return profile(input[k],k)}catch(e){throw Error(titled(k,e.message))}})
+ const count=input.count??2
+ if(!Number.isInteger(count)||count<2||count>(cards[game]?.maxSeats||2))throw Error('参赛人数不正确')
+ const seats=pair(k=>{try{return fieldSeat(game,input[k],k)}catch(e){throw Error(titled(k,e.message))}},sideKeys(count))
  return {game,map,seed,seats}
 }
 const stat=()=>({requests:0,valid:0,ms:0,waiting:0,error:'',tries:0})
@@ -27,9 +39,10 @@ export class Match{
    this.id=randomBytes(12).toString('hex')
    this.token=randomBytes(24).toString('hex')
    this.game=game;this.map=map;this.seed=seed
-   this.players=pair(k=>seats[k].name)
+   this.ids=Object.keys(seats)
+   this.players=pair(k=>seats[k].name,this.ids)
    this.seats=seats
-   this.stats=pair(stat)
+   this.stats=pair(stat,this.ids)
    this.books={}
    this.created=this.touch=last()
    this.phase='ready';this.finished=0;this.journal=[];this.tape=null
@@ -49,7 +62,7 @@ export class Match{
    this.phase=phase;this.notice=notice;this.finished=last()
    this.abort.abort()
    this.seats=null;this.books=null
-   for(const k of SIDES)this.stats[k].waiting=0
+   for(const k of this.ids)this.stats[k].waiting=0
  }
  async query(k,job,validate){
    const stats=this.stats[k],p=this.seats[k],started=last()
@@ -66,7 +79,7 @@ export class Match{
      const wrong=!(error instanceof ReplyError)
      stats.invalid=wrong
      // Never forward arbitrary content returned by a remote agent into a log or the other agent's prompt.
-     stats.error=wrong?(this.game==='arc'?error.message:'中路行为书格式不正确，请检查装备、职业和规则条件'):error.message
+     stats.error=wrong?(this.game==='arc'||isField(this.game)?error.message:'中路行为书格式不正确，请检查装备、职业和规则条件'):error.message
      return null
    }finally{
      stats.waiting=0;stats.lastMs=last()-started;stats.ms+=stats.lastMs
@@ -121,10 +134,30 @@ export class Match{
    if(!new Replay(t).verify())throw Error('回放校验失败')
    this.tape=t;this.close('done')
  }
+ async field(){
+   await Promise.all(this.ids.map(async side=>{
+     if(this.books[side])return
+     const seat=this.seats[side]
+     if(seat.protocol==='book'){
+       this.books[side]=seat.book
+       this.stats[side].valid=1
+       this.stats[side].local=true
+       return
+     }
+     const book=await this.query(side,mission(this,side),d=>treeFor(this.game,d).book)
+     if(book&&!this.terminal)this.books[side]=book
+   }))
+   if(this.terminal)return
+   if(!this.ids.every(k=>this.books[k])){this.phase='retry';return}
+   this.phase='simulating'
+   const {game,map,seed,players}=this
+   const tape=await judge({game,map,seed,players,tactics:pair(k=>this.books[k],this.ids)},this.abort.signal)
+   if(!this.terminal){this.tape=tape;this.close('done')}
+ }
  async run(){
    if(this.busy||this.terminal||!['ready','retry','paused'].includes(this.phase))return
    this.busy=true;this.pause=false;this.phase='thinking'
-   try{if(this.game==='arc')await this.arc();else await this.lane()}
+   try{if(this.game==='arc')await this.arc();else if(isField(this.game))await this.field();else await this.lane()}
    catch{this.close('unscored','裁判校验未通过，未记录胜负。')}
    finally{this.busy=false}
  }

@@ -7,7 +7,7 @@ import {join,extname,sep} from 'node:path'
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)))
 const allowed=[
  /^(对战台\.html|使用说明\.md|42秒实录\.mp4)$/,
- /^(中路|炮战|全流程)录像\/(index\.html|acceptance\.mp4|chapters\.json)$/,
+ /^(中路|炮战|全流程|新游戏)录像\/(index\.html|acceptance\.mp4|chapters\.json)$/,
  /^评测资料\/(评测报告\.(html|md)|分组统计\.json|对战台\.css|(对战台|对局数据|战局曲线|本机引擎|新建评测|导出整批)\.js|(中路|炮战)逐局成绩\.csv|插图\/(中路\.jpg|炮战\.webp))$/,
  /^NeonConnect\/说明\.md$/,
  /^(LaneBench|ArcBench)\/(README\.md|docs\/(参赛题\.txt|(行为书实录|行为书协议|初版行为书实录|初版行为书协议|移动对照|美术素材|智能体接入|实战参考)\.md))$/,
@@ -33,7 +33,7 @@ export function dashboard(req,res,pathname){
  // Public clones serve playable replays. Only offer local movies if bundled.
  if(name==='media.json'){
   const has=rel=>statSync(join(root,rel),{throwIfNoEntry:false})?.isFile()===true
-  const ids=['中路','炮战','全流程'].filter(id=>has(id+'录像/acceptance.mp4')&&has(id+'录像/index.html'))
+  const ids=['中路','炮战','全流程','新游戏'].filter(id=>has(id+'录像/acceptance.mp4')&&has(id+'录像/index.html'))
   if(has('42秒实录.mp4'))ids.push('short')
   if(has('NeonConnect/说明.md'))ids.push('route')
   res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'})

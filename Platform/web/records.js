@@ -1,3 +1,5 @@
+import {palette} from './field/core.js'
+import {isField} from './field/catalog.js'
 import {downloadCsv} from './scores.js'
 import {games,reason,esc,fmt,icon,notice,modal,$,all} from './ui.js'
 const dbName='gamebench-local-v1',limit=40
@@ -34,13 +36,16 @@ async function remove(id){
 export async function featured(){
  try{const r=await fetch('./showcase/index.json')
   if(!r.ok)return []
-  return await r.json()
+  const legacy=await r.json()
+  let fields=[]
+  try{const f=await fetch('./showcase/fields.json');if(f.ok)fields=await f.json()}catch{}
+  return [...fields,...legacy]
  }catch{return []}
 }
 export async function getFeatured(id){
  const row=(await featured()).find(x=>x.id===id)
  if(!row)throw Error('示范对局不存在')
- const url=row.game==='arc'?'./showcase/'+id+'.json':'/matches/'+id+'.json'
+ const url=row.game==='arc'||isField(row.game)?'./showcase/'+id+'.json':'/matches/'+id+'.json'
  const r=await fetch(url)
  if(!r.ok)throw Error('示范对局无法读取')
  return {...row,tape:await r.json()}
@@ -54,11 +59,13 @@ export function table(list,short=false){
   const demo=!!x.builtIn
   const local=!x.builtIn
   const target=demo?'?example='+x.id:'?saved='+x.id
-  const facts=(demo?x.game==='arc'?'逐回合 • 实战':'赛前战术':x.training?'本地演示':'接口对局')
+  const roster=games[x.game].maxSeats
+  const group=Object.entries(x.players)
+  const facts=(demo?x.game==='arc'?'逐回合 • 实战':isField(x.game)?'行为树示范':'赛前战术':x.imported?'导入战报':x.human?'自由练习':x.localBooks?'本地行为树':x.training?'本地演示':'接口对局')
   return `<div class="entry">
    <a href="${target}" class="entryLink">
     <div class="mini"><img src="./${x.game}.webp" alt=""><span><b>${name(x.game)}</b><small>${games[x.game].map[x.map]} · #${x.seed}</small></span></div>
-    <div class="rivals"><b class="blue">${esc(x.players.blue)}</b><em>VS</em><b class="red">${esc(x.players.red)}</b></div>
+    ${roster?'<div class="rivals many" title="'+esc(Object.values(x.players).join(' · '))+'"><div>'+group.map(([,n],i)=>'<i style="--tone:'+palette[i]+'">'+esc(n.slice(0,1))+'</i>').join('')+'</div><b>'+group.length+' 人混战</b></div>':'<div class="rivals"><b class="blue">'+esc(x.players.blue)+'</b><em>VS</em><b class="red">'+esc(x.players.red)+'</b></div>'}
     <div class="meta"><span>${facts}</span><small>${scoreText(x)}</small></div>
     <div class="winner">${icon('medal',17)}<span>${victor?esc(victor)+' 胜':'平局'}<small>${reason[x.result.reason]||''}</small></span></div>
     <span class="watch">${icon('replay',17)}<span>回放</span></span>
@@ -67,16 +74,58 @@ export function table(list,short=false){
   </div>`
  }).join('')}</div>`
 }
+function importDialog(total){
+ modal('导入战报','<p>支持潮汐前线、甲板交锋和终圈猎场的完整 JSON 战报。文件仅在本机复算，不调用模型。</p>'+
+  '<input id="replayFile" type="file" accept=".json,application/json"><p id="checkLabel" role="status">请选择结算页导出的 JSON 文件，最大 8 MB。</p>'+
+  (total>=limit?'<p>已保存 '+limit+' 场。保存后最早的一场会被替换。</p>':''),
+  '<div class="ruleFooter"><button id="openReplay" class="btn accent" disabled>保存并查看</button></div>')
+ const file=$('replayFile'),label=$('checkLabel'),save=$('openReplay')
+ let worker,timer,verified
+ function stop(){clearTimeout(timer);worker?.terminate()}
+ $('modal').addEventListener('close',stop,{once:true})
+ file.onchange=()=>{
+   stop();save.disabled=true;verified=null
+   const source=file.files[0]
+   if(!source||source.size>8*1024*1024){label.textContent='请选择 8 MB 以内的文件';return}
+   label.textContent='正在独立复算时间、胜负与各席成绩…'
+   worker=new Worker(new URL('./field/check-import.js',import.meta.url),{type:'module'})
+   timer=setTimeout(()=>{stop();label.textContent='复核超时，请检查文件或稍后重试'},30000)
+   worker.onmessage=({data})=>{
+     stop()
+     if(data.error){label.textContent=data.error;return}
+     verified=data.tape
+     const {game,map,seed,result,players}=verified
+     label.textContent='复核通过 · '+games[game].name+' · '+games[game].map[map]+' #'+seed+' · '+Object.keys(players).length+' 人 · '+fmt(result.time)
+     save.disabled=false
+   }
+   worker.onerror=()=>{stop();label.textContent='本机无法复核该文件，请使用原始战报'}
+   worker.postMessage(source)
+ }
+ save.onclick=async()=>{
+   if(!verified)return
+   save.disabled=file.disabled=true
+   const {game,map,seed,players,result,human}=verified,id=crypto.randomUUID().replaceAll('-','')
+   try{
+     const now=Date.now()
+     await keep({id,game,map,seed,players,result,created:now,finished:now,imported:true,human:!!human,tape:verified})
+     location.assign('?saved='+id+'&result=1')
+   }catch{
+     label.textContent='浏览器未能保存战报，请检查站点存储空间'
+     save.disabled=file.disabled=false
+   }
+ }
+}
 export async function historyPage(){
  const db=await recent(),samples=await featured()
  let active=db.length?'local':'sample',which='all'
  $('root').innerHTML=`<section class="pageIntro row">
   <div><h1>对局记录</h1><p>本机保留最近 ${limit} 场已完成的评测。回放时不调用任何接口。</p></div>
-  <a class="btn ghost" href="./对战台.html">${icon('history')}旧版评测档案</a></section>
+  <div class="actions"><button id="importReplay" class="btn ghost">${icon('upload')}导入战报</button><a class="btn ghost" href="./对战台.html">${icon('history')}旧版评测档案</a></div></section>
   <div class="row historyTabs"><div class="pills"><button id="local">本机对局 <small>${db.length}</small></button><button id="sample">示范对局 <small>${samples.length}</small></button></div>
   <div class="actions exportTools"><button id="csv" class="textBtn">${icon('downfile',17)}导出成绩 CSV</button>
-  <select id="filter" aria-label="筛选游戏"><option value="all">全部游戏</option><option value="arc">浮空炮手</option><option value="lane">中路对决</option></select></div></div>
+  <select id="filter" aria-label="筛选游戏"><option value="all">全部游戏</option>${Object.entries(games).map(([id,x])=>`<option value="${id}">${x.name}</option>`).join('')}</select></div></div>
   <section id="records"></section>`
+ $('importReplay').onclick=()=>importDialog(db.length)
  const show=()=>{
    $('local').classList.toggle('active',active==='local')
    $('sample').classList.toggle('active',active==='sample')

@@ -296,12 +296,10 @@ nav a{height:100%}
 
 /* These two games share their in-game palette. Other games keep the
    platform defaults, including the dimensions of every viewing surface. */
-.game:is(.glane,.garc) .hero::after{background:none}
-.game:is(.glane,.garc) .tag{
-  background:#1a0a32;color:#fffcf2;border-color:#1a0a32;border-radius:10px;
+:is(#game-lane,#game-arc) .cover span{
+  background:#1a0a32;color:#fffcf2;border-color:#1a0a32;border-radius:9px;
   font-weight:750;box-shadow:0 3px #1a0a3233
 }
-.game:is(.glane,.garc) .tag svg{color:#ffde36}
 #viewport:is(.lane,.arc) .scoreHud{background:none}
 #viewport:is(.lane,.arc) :is(.fighter,.mid){
   border-color:#1a0a32;color:#fffcf2;border-radius:14px;
