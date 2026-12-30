@@ -1,0 +1,95 @@
+/* The two games share a frame. Layout and compact breakpoints live with
+   each game so the two sets of controls can grow independently. */
+:root {
+  --night:#190d34;
+  --frame:#26184a;
+  --key:#493675;
+  --muted:#d2cbef;
+  --dim:var(--muted);
+  --blue:#78e5ff;
+  --red:#ff9e9c;
+  --gold:#ffde32;
+  --bone:#fffdf4;
+  --panel-shadow:0 4px 0 #23103640;
+  --button-shadow:inset 0 2px #ffffff19, inset 0 -4px #29194c88, 0 2px 0 var(--night);
+}
+body { color:var(--bone); background:var(--night) }
+header {
+  background:var(--frame);
+  border-bottom:1px solid var(--night);
+  box-shadow:none;
+}
+header nav button,header .endNav button,header .iconBtn,#online,.label,.setupGroup label,#heroInfo { color:var(--muted) }
+header nav button { font-weight:700 }
+header nav .current,header nav .now { background:none; color:var(--gold) }
+header nav .current::after,header nav .now::after {
+  height:4px; border-radius:8px; background:var(--gold); box-shadow:none; bottom:0;
+}
+.logo strong,#logo em {
+  color:var(--bone);
+  text-shadow:0 3px var(--night);
+  font-weight:950;
+}
+footer,#app>#timeline,#deck {
+  background:var(--frame);
+  border-top:1px solid var(--night);
+  box-shadow:inset 0 2px #ffffff14;
+}
+#deck { border-top-width:2px }
+.heroChoice,.mode,.controls button,.button,.chip,.pick,.secondary,#seed,.weapon,.shield {
+  color:white;
+  border:2px solid var(--night);
+  border-radius:12px;
+  background:var(--key);
+  font-weight:750;
+  box-shadow:var(--button-shadow);
+}
+:is(.mode,.controls button,.button,.chip,.pick,.secondary,.heroChoice,.weapon,.shield):enabled:hover {
+  border-color:#b998fd;
+  background:#59428f;
+  color:white;
+}
+.controls .primary,.primary,#play,#pauseReplay,#trialFlight {
+  color:var(--night); font-weight:900;
+  background:linear-gradient(#ffe961,#ffcb08 67%);
+  border:2px solid var(--night); border-radius:12px;
+  box-shadow:inset 0 3px #fff69e,inset 0 -5px #ef8b0a,0 3px var(--night);
+}
+.controls .primary:enabled:hover,.primary:enabled:hover,#play:enabled:hover,#trialFlight:hover {
+  background:#ffea50; border-color:var(--night); color:var(--night);
+  box-shadow:inset 0 3px #fff9be,inset 0 -5px #f9ab0a,0 3px var(--night);
+}
+.primary:enabled:active,#play:enabled:active { transform:translateY(2px) }
+.heroChoice.active,.weapon.active,.shield.on,.secondary.selected {
+  border-color:var(--gold);
+  background:#66418f;
+  color:#fff586;
+  box-shadow:inset 0 -4px #3a225c,0 0 0 2px var(--night),0 4px var(--night);
+}
+.glass,#liveNodes button,.sceneBtns button,#liveLabel,#landBar,.wave {
+  border:2px solid var(--night);
+  border-radius:11px;
+  background:#21113dee;
+  color:var(--bone);
+  font-weight:700;
+  box-shadow:var(--panel-shadow);
+  backdrop-filter:none;
+}
+.glass:hover,.glass.selected,.sceneBtns button:hover { border-color:var(--gold); color:var(--gold); background:var(--frame) }
+#trialFlight i { color:inherit }
+.shade { background:none }
+#feed,#menu,dialog,.result {
+  color:var(--bone); border:3px solid var(--night);
+  background:#281b4c;
+  box-shadow:inset 0 2px #ffffff19,0 7px 0 #16093188,0 16px 45px #12002640;
+}
+#end { background:#1a0a326e }
+.result h2 { font-weight:900; color:#ffdf40; text-shadow:0 3px var(--night) }
+dialog::backdrop { background:#18073187 }
+button:focus-visible,select:focus-visible,input:focus-visible { outline:3px solid #ffed67; outline-offset:3px }
+@media (max-width:630px),(max-height:480px) {
+  .heroChoice,.controls button,.mode,.pick,.weapon,.glass,.shield,.chip,#seed,#play { border-radius:9px }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition-duration:0s !important }
+}

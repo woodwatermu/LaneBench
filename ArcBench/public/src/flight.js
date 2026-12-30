@@ -21,15 +21,14 @@ export function supplies(c,s,t,ignore){
    c.translate(x,y)
    dot(c,0,-2,16,'#133d4585',4)
    c.translate(0,-25+3*Math.cos(t*3.6+x))
-   glow(c,0,0,40,'#9bffd4',.56)
-   c.lineWidth=3;c.strokeStyle='#143856'
-   c.fillStyle='#1f9186'
-   c.beginPath();c.roundRect(-16,-13,32,27,6);c.fill();c.stroke()
-   c.fillStyle='#5bedb3';c.beginPath();c.roundRect(-14,-12,28,21,5);c.fill()
-   line(c,-14,-6,14,-6,'#c7ffe4',2.8)
-   dot(c,0,-1,10,'#058671')
-   line(c,-5,-1,5,-1,'#fff',4);line(c,0,-6,0,4,'#fff',4)
-   shape(c,[0,-30,5,-23,0,-17,-5,-23],'#ffe570','#9a5223',1.5)
+   c.lineWidth=3.3;c.strokeStyle='#1a0a32'
+   c.fillStyle='#ffd407'
+   c.beginPath();c.roundRect(-11,-21,22,9,3);c.fill();c.stroke()
+   c.fillStyle='#fffcf2'
+   c.beginPath();c.roundRect(-21,-15,42,31,6);c.fill();c.stroke()
+   line(c,-16,11,16,11,'#ffc978',4)
+   line(c,-10,0,10,0,'#ec3548',7)
+   line(c,0,-10,0,10,'#ec3548',7)
    c.restore()
  }
 }
@@ -64,10 +63,11 @@ function ring(c,x,y,size,light,phase){
 
 export function selectLand(c,s,p,t){
  c.save()
- c.fillStyle='#001d45a0';c.fillRect(-3000,-2000,8000,6000)
+ c.fillStyle='#240d4b77';c.fillRect(-3000,-2000,8000,6000)
  const path=landingSpans(s)
- c.shadowColor='#11eae1';c.shadowBlur=13
- c.strokeStyle='#36ffdb';c.lineWidth=9+1.5*Math.sin(t*5);c.stroke(path)
+ c.shadowColor='#270f52';c.shadowBlur=4
+ c.lineWidth=13;c.strokeStyle='#240b46';c.stroke(path)
+ c.strokeStyle='#24ffd9';c.lineWidth=8.7+1.12*Math.sin(t*5);c.stroke(path)
  c.shadowBlur=0;c.lineWidth=3.2;c.strokeStyle='#eafffb';c.stroke(path)
  c.restore()
  if(!p)return
@@ -80,7 +80,7 @@ export function selectLand(c,s,p,t){
  c.beginPath();c.moveTo(me.x,me.y-35)
  c.quadraticCurveTo((me.x+x)*.5,Math.min(y,me.y)-136,x,y-20)
  c.strokeStyle='#0b295fa1';c.lineWidth=5;c.stroke()
- c.strokeStyle='#ffea8f';c.lineWidth=3
+ c.strokeStyle='#fff4bf';c.lineWidth=5
  c.setLineDash([8,11]);c.lineDashOffset=-t*52;c.stroke()
  c.restore()
  glow(c,x,y-37,78,'#1bfdd8',.5)

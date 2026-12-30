@@ -293,3 +293,26 @@ nav a{height:100%}
 .exportTools{gap:22px}
 @media(max-width:720px){.historyTabs{flex-wrap:wrap}.exportTools{gap:13px}.exportTools .textBtn{font-size:13px}}
 @media(max-width:570px){.exportTools{width:100%;justify-content:space-between}}
+
+/* These two games share their in-game palette. Other games keep the
+   platform defaults, including the dimensions of every viewing surface. */
+.game:is(.glane,.garc) .hero::after{background:none}
+.game:is(.glane,.garc) .tag{
+  background:#1a0a32;color:#fffcf2;border-color:#1a0a32;border-radius:10px;
+  font-weight:750;box-shadow:0 3px #1a0a3233
+}
+.game:is(.glane,.garc) .tag svg{color:#ffde36}
+#viewport:is(.lane,.arc) .scoreHud{background:none}
+#viewport:is(.lane,.arc) :is(.fighter,.mid){
+  border-color:#1a0a32;color:#fffcf2;border-radius:14px;
+  background:#1a0a32f7;box-shadow:0 4px #260f4638;backdrop-filter:none
+}
+#viewport:is(.lane,.arc) .fighter.on{border-color:#ffde32;box-shadow:0 0 0 2px #1a0a32,0 5px #260f4638}
+#viewport:is(.lane,.arc) .identity b{color:#74e5ff;font-weight:800}
+#viewport:is(.lane,.arc) .red .identity b{color:#ff9a9e}
+#viewport:is(.lane,.arc) :is(.track,.meter){background:#4a3369}
+#viewport:is(.lane,.arc) .track i{background:#29ed30;box-shadow:inset 0 3px #ffffff45}
+#viewport:is(.lane,.arc) .red .track i{background:#ff4054}
+#viewport:is(.lane,.arc) .meter span{background:#ffde32}
+#viewport:is(.lane,.arc) .mid strong{font-weight:900;font-variant-numeric:tabular-nums}
+#viewport:is(.lane,.arc) .mid span{font-weight:700;color:#ffdf3b}

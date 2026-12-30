@@ -15,7 +15,7 @@ export function app(){
    const {pathname:p}=new URL(req.url,'http://'+host)
    const name=p==='/'?'index.html':p.slice(1)
    if(!/^[\w./-]+$/.test(name)||name.split('/').some(q=>q.startsWith('.')))return fail(404)
-   const base=/^(vendor\/three\.(core|module)\.min\.js|src\/sculpt\.js)$/.test(name)?shared:root
+   const base=/^(vendor\/three\.(core|module)\.min\.js|src\/sculpt\.js|arena\.css)$/.test(name)?shared:root
    const type=types[extname(name)],file=join(base,name)
    if(!type||!statSync(file,{throwIfNoEntry:false})?.isFile()||!realpathSync(file).startsWith(base+sep))return fail(404)
    res.writeHead(200,{'X-Content-Type-Options':'nosniff','Content-Type':type,'Cache-Control':name.startsWith('art/')?'public,max-age=3600':'no-cache',

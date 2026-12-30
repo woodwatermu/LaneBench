@@ -22,7 +22,7 @@ async function home(){
  </section>
  <section id="library" aria-label="游戏列表">
  ${Object.entries(games).map(([id,g])=>`<a class="game ${'g'+id}" id="game-${id}" href="?game=${id}" aria-label="进入${g.name}">
-  <div class="hero"><img src="./${id}.webp" alt="${id==='arc'?'飞行炮车在浮岛之间交火':'战士与法师在防御塔前交战'}"><span class="tag">${icon(id==='lane'?'bolt':'clock',14)}${g.mode}</span></div>
+  <div class="hero"><img src="./${id}.webp" alt="${id==='arc'?'两辆炮车在浮岛之间交火':'战士和法师带着发条兵在中路交锋'}"><span class="tag">${icon(id==='lane'?'bolt':'clock',14)}${g.mode}</span></div>
   <div class="description"><div><h2>${g.name}<small>${g.code}</small></h2><p>${id==='lane'?'3D 中路 · 镜像对线 · 赛前战术':'3D 侧视 · 可破坏地形 · 逐回合决策'}</p></div>
     <span class="launch">进入游戏${icon('arrow',17)}</span></div>
  </a>`).join('')}</section>
