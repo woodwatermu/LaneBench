@@ -1,4 +1,5 @@
 // An endpoint receives only its own request. Keys and addresses never enter a tape.
+import {cloudOrigin,provider,socketLookup} from './cloud.mjs'
 import {readFileSync} from 'node:fs'
 import {request as httpRequest} from 'node:http'
 import {request as httpsRequest} from 'node:https'
@@ -40,6 +41,7 @@ export function profile(input,side){
  try{url=new URL(p.endpoint)}catch{throw Error('请填写完整的 HTTP 或 HTTPS Endpoint')}
  if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hash||url.href.length>2048)
    throw Error('Endpoint 只能使用 HTTP 或 HTTPS，请在密钥栏填写凭证')
+ if(cloudOrigin&&provider(url)>=0&&(protocol!=='agent'||p.key))throw Error('演示接口只接受免密钥 Agent JSON')
  const path=url.pathname.replace(/\/+$/,'')
  const suffix={chat:'/chat/completions',messages:'/messages',responses:'/responses'}[protocol]
  if(suffix&&(!path||/\/v\d+(?:beta)?$/i.test(path)))url.pathname=(path||'/v1')+suffix
@@ -86,10 +88,14 @@ export function readAnswer(v,protocol){
 }
 const hint={401:'认证失败，请检查 API Key',403:'访问被拒绝',404:'接口地址或模型不存在',408:'接口响应超时',413:'接口不接受此长度的请求',429:'请求受限或额度不足',502:'网关不可用',503:'服务暂不可用'}
 export async function contact(p,job,signal){
+ if(signal.aborted)throw Error('对局已停止')
+ if(cloudOrigin){
+   const demo=provider(new URL(p.endpoint))
+   if(demo>=0)return readAnswer(example(demo,job),p.protocol)
+ }
  const {headers,body}=payload(p,job)
  const abort=new AbortController()
  const cancel=()=>abort.abort()
- if(signal.aborted)throw Error('对局已停止')
  signal.addEventListener('abort',cancel,{once:true})
  const timer=setTimeout(cancel,p.timeout*1000)
  try{
@@ -98,7 +104,8 @@ export async function contact(p,job,signal){
    const data=JSON.stringify(body)
    headers['Content-Length']=Buffer.byteLength(data)
    const res=await new Promise((resolve,reject)=>{
-     const req=send(p.endpoint,{method:'POST',headers,signal:abort.signal},resolve)
+     const network=cloudOrigin?{lookup:socketLookup(),family:4,agent:false}:{}
+     const req=send(p.endpoint,{...network,method:'POST',headers,signal:abort.signal},resolve)
      req.once('error',reject)
      req.end(data)
    })

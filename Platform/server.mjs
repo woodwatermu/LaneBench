@@ -1,3 +1,4 @@
+import {cloudOrigin,requestBudget} from './cloud.mjs'
 import {statSync,realpathSync,createReadStream} from 'node:fs'
 import {extname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -23,10 +24,15 @@ async function read(req){
  try{return JSON.parse(Buffer.concat(parts).toString('utf8')||'{}')}catch{failure(400,'JSON 格式错误')}
 }
 export function platform(){
- const matches=arena()
+ const matches=arena(),allowStart=requestBudget(12),allowRequest=requestBudget(90)
  async function api(req,res,name){
    try{
      if(req.headers['sec-fetch-site']==='cross-site')failure(403,'请从本机评测平台访问')
+     if(cloudOrigin&&req.method==='POST'){
+       const ip=req.headers['x-real-ip']||req.socket.remoteAddress
+       if(!allowRequest(ip)||(name==='api/matches'&&!allowStart(ip)))
+         failure(429,'发起对局过于频繁，请稍后再试')
+     }
      if(name==='agents/alpha'||name==='agents/beta'){
        const input=await read(req)
        try{return reply(res,200,example(+(name==='agents/beta'),input))}

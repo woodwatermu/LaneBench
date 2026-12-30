@@ -41,7 +41,7 @@ function historySummary(tape){
   const {id,created,config,ticks,players,result,score}=tape
   return {id,created,config,ticks,players,result,score}
 }
-export function createApp({fast=false,dashboard=null,archive=path.join(project,'.matches')}={}){
+export function createApp({fast=false,dashboard=null,beforeRequest=null,archive=path.join(project,'.matches')}={}){
   const rooms=new Map(), history=new Map()
   if(archive&&fs.existsSync(archive)){
     for(const name of fs.readdirSync(archive).filter(f=>/^[a-f0-9]{12}\.json$/.test(f)).slice(-500)){
@@ -58,6 +58,7 @@ export function createApp({fast=false,dashboard=null,archive=path.join(project,'
       if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)||req.headers.origin&&req.headers.origin!=='http://'+host)
         throw fault('仅允许本机同源访问',403)
       const url=new URL(req.url,'http://'+host), p=url.pathname
+      if(beforeRequest?.(req,res,p))return
       const get=req.method==='GET',key=req.headers.authorization?.replace(/^Bearer /,'')
       if(!p.startsWith('/api/')){
         if(dashboard&&(p==='/bench'||p.startsWith('/bench/')))return dashboard(req,res,p)

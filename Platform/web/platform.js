@@ -9,16 +9,21 @@ import {historyPage,getFeatured,getLocal,keep} from './records.js'
 const params=new URLSearchParams(location.search)
 const ROOT=$('root')
 all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.closest('#base')?14:19))
+const hosted=location.protocol==='https:'
+if(hosted){
+ const badge=document.querySelector('#mast .online')
+ if(badge)badge.innerHTML='<i></i>云端服务在线'
+}
 const demoUrls=['alpha','beta'].map(k=>new URL('./agents/'+k,location.href).href)
 function isDemo(value){
  try{
    const u=new URL(value)
-   return u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)&&u.port===location.port&&
+   return (hosted?u.origin===location.origin:u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)&&u.port===location.port)&&
      demoUrls.some(v=>new URL(v).pathname===decodeURIComponent(u.pathname))
  }catch{return false}
 }
 export const demo=()=>sides.map((side,i)=>({endpoint:demoUrls[i],name:i?'岩甲':'疾风',key:'',model:'',protocol:'agent'}))
-const examples={agent:'http://127.0.0.1:8000/act',chat:'https://provider.example/v1',messages:'https://provider.example/v1/messages',responses:'https://provider.example/v1/responses'}
+const examples={agent:hosted?'https://agent.example/act':'http://127.0.0.1:8000/act',chat:'https://provider.example/v1',messages:'https://provider.example/v1/messages',responses:'https://provider.example/v1/responses'}
 function active(k){
  for(const a of all('#mast nav a')){
   a.classList.toggle('active',a.id===k)
@@ -128,7 +133,7 @@ function setup(game,form=memory,prior=null){
   <div><img src="./${game}.webp" alt=""><div><h1>${g.name}<small>${g.mode}</small></h1><p>${field?g.desc:arc?'轮到一方时才调用它的接口。每回合有 100 行动点，飞行消耗 40 点。':'双方在开局前各提交一份行为书。先补刀 100 个小兵或击杀对方 2 次获胜。'}</p></div></div>
   <div class="actions">${field?'<button type="button" class="helpLink" id="rules">'+icon('book')+'参赛规则</button>':''}<a id="practice" class="helpLink" href="#" target="_blank" rel="noopener">${icon('game')}自由练习${icon('diagonal',15)}</a></div>
  </div>
- ${field?'<div class="briefLine">'+icon('bot',16)+'<span>每位 Agent 开局前收到规则并提交一次行为树。本机裁判执行全部操作。</span><button class="textBtn" type="button" id="localPair">使用本地行为树 '+icon('right',14)+'</button></div>':''}
+ ${field?'<div class="briefLine">'+icon('bot',16)+'<span>每位 Agent 开局前收到规则并提交一次行为树。裁判执行全部操作。</span><button class="textBtn" type="button" id="localPair">使用本地行为树 '+icon('right',14)+'</button></div>':''}
  <form id="configForm" autocomplete="off">
   <section class="options">
     <label class="scene">${icon(arc||field?'map':'user',16)}${arc||field?'战场':'镜像职业'} <select id="map">${Object.entries(g.map).map(([id,name])=>`<option value="${id}" ${id===selection?'selected':''}>${name}</option>`).join('')}</select></label>
@@ -155,7 +160,8 @@ function setup(game,form=memory,prior=null){
      u.search=new URLSearchParams({game,map:$('map').value,seed:$('seed').value,practice:1})
      if(multi)u.searchParams.set('count',String(count))
    }else if(arc){
-     u.port=location.port==='4180'?'4181':String(Number(location.port)+1)
+     if(hosted)u.hostname='arc.'+location.hostname
+     else u.port=location.port==='4180'?'4181':String(Number(location.port)+1)
      u.search=new URLSearchParams({map:$('map').value,seed:$('seed').value,flight:1})
    }else u.search=new URLSearchParams({practice:'1',hero:$('map').value,seed:$('seed').value})
    $('practice').href=u.href
@@ -167,7 +173,7 @@ function setup(game,form=memory,prior=null){
  const training=()=>sides.some(k=>$(k+'Type').value!=='book'&&isDemo($(k+'Endpoint').value.trim()))
  const privacy=()=>{
    roster?.update()
-   $('privacy').textContent=sides.every(k=>$(k+'Type').value==='book')?'所选行为树均在本机运行，无外部请求。':training()?'包含本机演示接口，结果会单独标记。':'密钥仅用于本局，不会写入评测记录。'
+   $('privacy').textContent=sides.every(k=>$(k+'Type').value==='book')?'所选行为树由裁判直接执行，不调用模型。':training()?'包含内置演示接口，结果会单独标记。':hosted?'云端仅支持公网 HTTPS 接口。密钥经本平台转发，不写入战报。':'密钥仅用于本局，不会写入评测记录。'
  }
  if(multi){
    const resize=n=>{
@@ -246,7 +252,7 @@ async function watch(link,item){
      if(swap)[memory.blue,memory.red]=[memory.red,memory.blue]
      window.history.pushState(null,'','?game='+rec.game)
      setup(rec.game,memory,pair);window.scrollTo(0,0)
-     if(!pair&&memory.blue.protocol==='book'&&sides.every(k=>memory[k].book))notice('已带入本局行为树，可直接在本机再赛或重新填写接口。')
+     if(!pair&&memory.blue.protocol==='book'&&sides.every(k=>memory[k].book))notice('已带入本局行为树，可直接再赛或重新填写接口。')
      else if(sides.some(k=>!memory[k].endpoint&&memory[k].protocol!=='book'))notice('已带入场景和选手名。历史记录不保存接口，请重新填写。')
    },editFailed})
 }

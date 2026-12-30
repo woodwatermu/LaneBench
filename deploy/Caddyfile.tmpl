@@ -1,0 +1,37 @@
+# Render BENCH_HOST as a literal hostname during setup. No provider keys in logs.
+(gamebench_gateway) {
+ encode zstd gzip
+ header {
+  X-Content-Type-Options nosniff
+  Referrer-Policy no-referrer
+  X-Frame-Options DENY
+  -Server
+ }
+ @outside {
+  header Origin *
+  not header Origin https://{args.0}
+ }
+ respond @outside 403
+ @large {
+  method POST
+ }
+ request_body @large {
+  max_size 524288
+ }
+ reverse_proxy 127.0.0.1:{args.1} {
+  header_up Host {upstream_hostport}
+  header_up -Origin
+  header_up -Cookie
+  header_up X-Real-IP {remote_host}
+ }
+}
+
+BENCH_HOST {
+ @entry expression `{http.request.uri} == "/"`
+ redir @entry /bench/ 302
+ import gamebench_gateway BENCH_HOST 4180
+}
+
+arc.BENCH_HOST {
+ import gamebench_gateway arc.BENCH_HOST 4181
+}
