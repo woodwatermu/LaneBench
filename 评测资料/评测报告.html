@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<title>行为书对决 · 810 局评测报告</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:78px;color:#e8effa;background:#0b1019;font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body,h1,p{margin:0}body{line-height:1.87}header{position:sticky;top:0;z-index:1;border-bottom:1px solid #2b394e;background:#111a27f5;backdrop-filter:blur(10px)}
+main,nav,footer{width:min(924px,91%);margin:auto}nav,footer{display:flex;align-items:center;gap:26px;font-size:14px}
+nav{height:63px;overflow-x:auto;white-space:nowrap}a{color:#8ed1ff;text-decoration:none;text-underline-offset:4px}a:hover{color:#ffd17b;text-decoration:underline}nav a{color:#c2d0e2}nav a:first-child,footer a:first-child{color:#ffd17b;font-weight:700;margin-right:auto}
+main{padding:43px 0 20px}
+small{font-size:13px;color:#ffd17b;letter-spacing:.09em;font-weight:600}
+h1,h2,h3{line-height:1.42;letter-spacing:.01em}h1{font-size:clamp(26px,4vw,39px);margin:9px 0 17px}
+h2{font-size:25px;padding-top:28px;margin:44px 0 15px;border-top:1px solid #253349}
+h3{font-size:18px;margin:28px 0 9px;color:#d6e7fc}
+p,li{color:#bac9dd;font-size:16px;overflow-wrap:anywhere}
+p{margin:13px 0}main>p:first-of-type{font-size:17px}main>p:first-of-type strong{color:#ffe0a4}
+ul,ol{padding-left:1.3em}
+li{margin:10px 0;padding-left:4px}li::marker{color:#f6c974}
+strong{color:#f3f6fa}
+code{display:inline-block;border:1px solid #2b3c52;border-radius:6px;color:#e9eff9;background:#132032;font:14px/1.6 ui-monospace,Menlo,monospace;padding:1px 7px;max-width:100%}
+.sheet{border:1px solid #293850;border-radius:12px;overflow-x:auto;margin:20px 0 15px;background:#131e2c}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6}
+th,td{text-align:left;vertical-align:top;padding:12px 17px}
+table:not(.quality) th{white-space:nowrap}td:first-child{white-space:nowrap;font-weight:550}
+th{font-weight:550;color:#adbed6;background:#19283a;font-size:14px}
+td{border-top:1px solid #28384c}tbody tr:hover{background:#1b2a3c}
+.sheet:first-of-type td:nth-child(4){color:#79c8ff;font-weight:750}
+.sheet:first-of-type td:nth-child(5){color:#ff98b2;font-weight:750}
+.sheet:first-of-type td:nth-child(6){color:#ffe0a4}
+.sheet:last-of-type td:first-child{white-space:normal;width:39%}
+footer{margin-top:25px;padding:18px 0 40px;border-top:1px solid #283447}
+@media(max-width:670px){nav{height:53px;gap:16px;font-size:13px}main{padding-top:26px}h2{font-size:22px;margin-top:27px;padding-top:22px}p,li,main>p:first-of-type{font-size:15px}td,th{padding:10px;font-size:13px;white-space:nowrap}.sheet:last-of-type td{white-space:normal}.sheet{border-radius:8px}footer{font-size:13px;gap:12px}}
+@media(max-width:550px){.sheet:first-of-type :is(td,th):nth-child(2){display:none}.sheet:first-of-type :is(td,th){font-size:12px;padding:10px 6px}.sheet:first-of-type :is(td,th):first-child{padding-left:9px}}
+@media(max-width:350px){.sheet:first-of-type :is(td,th):nth-child(3){display:none}}
+@media print{html,body,header{background:white;color:black}header,footer{display:none}main{width:auto;padding:0}.sheet{background:white;break-inside:avoid}p,li,th,td,code,strong,small,h3,main>p:first-of-type strong,.sheet td{color:#15171e!important;background:none!important}table,td,th{font-size:10pt}p,li{font-size:11pt}h2,h3{break-after:avoid}a{color:#1b5685}}
+</style></head>
+<body><header><nav><a href="../对战台.html">← 返回对战台</a><a href="#authors">参赛方式</a><a href="#lane">中路</a><a href="#arc">炮战</a><a href="#check">性能与复验</a></nav></header>
+<main><small>评测报告　/　810 局　·　405 组换边</small>
+<h1 id="codex-与-gemini-neon-的行为书对决">Codex 与 Gemini Neon 的行为书对决</h1>
+<p><strong>同一对作者，在不同战场的成绩不同。</strong> Codex 的行为书在中路正式赛拿下 30 局，在三图炮战正式赛赢了 45 / 60 局。新增的双闸要塞单独比较，Neon 赢了 12 / 20 局。以下结果只适用于这两份提交、这些规则和种子。</p>
+<div class="sheet"><table>
+<thead>
+<tr>
+<th>比赛</th>
+<th style="text-align: right;">组数</th>
+<th style="text-align: right;">局数</th>
+<th style="text-align: right;">Codex 胜</th>
+<th style="text-align: right;">Neon 胜</th>
+<th style="text-align: right;">Codex 胜率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中路正式赛</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100.0%</td>
+</tr>
+<tr>
+<td>中路扩测</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">91.7%</td>
+</tr>
+<tr>
+<td>炮战正式赛</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">75.0%</td>
+</tr>
+<tr>
+<td>炮战扩测</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">449</td>
+<td style="text-align: right;">151</td>
+<td style="text-align: right;">74.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>主赛程共 810 局、405 组换边，无平局。要塞挑战的 20 局另计。不同游戏与赛组保持分开统计。每组由相同的职业或地图、相同的种子和互换的两方组成。A 局 Codex 执蓝，B 局 Neon 执蓝。</p>
+<p><a href="../对战台.html">对战台</a> · <a rel="noopener" target="_blank" href="http://127.0.0.1:4181/?map=bastion&amp;flight=1">试玩飞行</a> · <a rel="noopener" target="_blank" href="http://127.0.0.1:4181/?match=bastion-2007-A.json&amp;set=challenge">要塞回放</a> · <a href="中路逐局成绩.csv">中路逐局成绩</a> · <a href="炮战逐局成绩.csv">炮战逐局成绩</a></p>
+<h2 id="authors">两个 AI 怎么参赛</h2>
+<p>Codex 子智能体和 Antigravity 中的 Gemini Neon High 分别收到同一游戏的相同参赛题，独立给出中文策略和可执行 JSON。每场比赛由本机解释器按书中规则行动。两方只获得比赛允许的观测，决策期间没有在线大模型临场推理。评测覆盖了作者写出的策略与共同执行器的配合，未衡量模型实时响应速度。</p>
+<div class="sheet"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>Codex 子智能体</th>
+<th>Gemini Neon High</th>
+<th>共同题面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中路</td>
+<td><a href="../LaneBench/public/strategies/codex.json">潮汐三策</a> · 89 条</td>
+<td><a href="../LaneBench/public/strategies/neon.json">铁壁断脉流</a> · 90 条</td>
+<td><a href="../LaneBench/docs/参赛题.txt">中路参赛题</a></td>
+</tr>
+<tr>
+<td>炮战</td>
+<td><a href="../ArcBench/public/strategies/codex.json">云桥换位</a> · 16 条</td>
+<td><a href="../ArcBench/public/strategies/neon.json">铁壁空袭精算流</a> · 18 条</td>
+<td><a href="../ArcBench/docs/参赛题.txt">炮战参赛题</a></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>正式赛</strong>使用双端控制器，裁判与席位进程分离。中路按同一时点提交双方动作，炮战按回合提交。双方都能在相同场景下各执一次蓝方。</li>
+<li><strong>扩测</strong>固定相同行为书与裁判，更换种子。中路正式赛用 11、37、73、131、223，扩测用 1001 至 1020。炮战正式赛另加 307、421、547、631、787，扩测用 1001 至 1100。每个种子都覆盖三个职业或三张地图。</li>
+<li><strong>复核</strong>从初始状态重新运行行为书，中路 583,532 次、炮战 5,070 次动作与归档一致。通过网页的「新建评测」又重算了全部 90 局正式赛，解压导出的两份 ZIP 后逐局比对了动作与结算。</li>
+<li><strong>看懂一条决策</strong>。在对战台选择「看精彩局」，打开法师 223 A，点第二次击杀，再点 03:48.42 的「星坠」和 Codex 的第 3 条分支。可以看到出招前的观测值、判断条件和实际动作。中路图表记录整秒、补刀、施法与击杀时点，分支对应最近一次决策。炮战图表记录每发结算后的生命，判断使用这一发之前的状态。</li>
+</ul>
+<h2 id="lane">中路镜像对决</h2>
+<p>中路只有一条兵线。两边使用同一英雄，同等级、同资源开局。先完成 <strong>100 次小兵最后一击</strong> 或 <strong>2 次英雄击杀</strong> 即胜，同一模拟帧达标判平。推塔能扩大压制范围，胜负仍由补刀或击杀决定。每 0.2 秒做一次决策，每 0.02 秒结算一次。移动、预判、打兵、技能和购买顺序都受行为书控制。</p>
+<div class="sheet"><table>
+<thead>
+<tr>
+<th>职业</th>
+<th style="text-align: right;">正式赛胜场</th>
+<th style="text-align: right;">扩测胜场</th>
+<th style="text-align: right;">扩测第 60 秒平均补刀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>战士 · 凌锋</td>
+<td style="text-align: right;">10 比 0</td>
+<td style="text-align: right;">40 比 0</td>
+<td style="text-align: right;">12.45 比 8.45</td>
+</tr>
+<tr>
+<td>法师 · 星漪</td>
+<td style="text-align: right;">10 比 0</td>
+<td style="text-align: right;">40 比 0</td>
+<td style="text-align: right;">12.30 比 10.95</td>
+</tr>
+<tr>
+<td>射手 · 翎羽</td>
+<td style="text-align: right;">10 比 0</td>
+<td style="text-align: right;">30 比 10</td>
+<td style="text-align: right;">13.55 比 12.90</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中 Codex 在前。正式赛 26 局靠补刀、4 局靠击杀结束，平均用时 394.75 秒。扩测 104 局靠补刀、16 局靠击杀结束，平均用时 387.48 秒。前期补刀差距在战士局最大。射手局差距最小，Neon 的 10 场中路胜利都出现在这里。</p>
+<p><strong>战术差异</strong>。战士出装里，Codex 先做裂空刃，Neon 先补山岳重甲。全部 50 局战士比赛中，Codex 的「贴近补刀对象持续清线」触发 46,944 次，Neon 的「近身交锋持续对打不吃白亏」触发 34,518 次。一次触发是一拍选择，可能连续多拍维持同一动作。这些记录可以说明两方侧重点，单凭触发次数无法断定是哪件装备或哪条规则造成差距。<a href="../LaneBench/docs/行为书实录.md">中路行为书与全部触发次数</a></p>
+<p><strong>换边检查</strong>。把地图旋转 180 度并交换目标阵营后，75 组的 291,766 次动作对照、比分和结束时刻全部一致。换边能验证席位对称性，同组的第二局不会多提供一个独立样本。正式赛的 30 场胜利对应 15 组，扩测的 110 比 10 对应 55 组对 5 组。同一个种子跨职业复用，进一步限制了泛化范围。</p>
+<h3 id="两场值得逐帧看的比赛">两场值得逐帧看的比赛</h3>
+<ol type="1">
+<li><a rel="noopener" target="_blank" href="http://127.0.0.1:4180/?match=mage-223-A.json&amp;from=224">法师 223 A，最后五秒</a>。Codex 第一次击杀在 47.42 秒。最后一轮双方于 228.02 秒同时施放「月蚀」。到 228.40 秒，敌人定身还剩 1.11 秒，双方相距约 4.95 米。Codex 的大招分支要求定身至少 0.72 秒，距离小于 7.4 米。228.42 秒施放「星坠」，228.82 秒接「星流」。229.16 秒以 2 次击杀取胜，此时补刀仍落后 49 比 50。</li>
+<li><a rel="noopener" target="_blank" href="http://127.0.0.1:4180/?match=ranger-1011-B.json&amp;set=holdout&amp;from=372">射手 1011 B，最后一波</a>。Neon 在 380.00 秒执行「极限射程优先普攻尾刀」，随后转向避让。已发出的攻击在 380.32 秒收下第 100 刀。Neon 以 100 比 99 取胜，此时对英雄累计伤害为 24,559，低于 Codex 的 28,189。</li>
+</ol>
+<h3 id="规则版本与设计依据">规则版本与设计依据</h3>
+<p>中路成绩只统计 LaneBench 2.2.0。2.1 修正防御塔发射间隔，2.2 修正来弹位于正中时双方闪避方向不对称的问题。所有计分中路局都按 2.2 重跑。早期程序策略的 30 局单独收录，不参与上述数字。</p>
+<p>防御塔有 4,400 生命，射程 5.6 米，每秒一发。连续锁定英雄时，前五发伤害依次为 235、353、470、588、705，后续维持 705。每 12 秒出现两名盾卫和一名咒术兵，每三波增加一辆弩车。三类兵的附近基础金币为 36、30、64，英雄尾刀总收益为 54、45、96。商店有 16 件装备、6 个栏位，并支持组件抵价。</p>
+<p>设计参考了公开单挑实战和历史机制资料。地图、英雄和数值采用原创方案，未接入商业游戏客户端，也不代表现行商业版本的精确数据。<a href="../LaneBench/docs/实战参考.md">实战视频、历史出处与参数说明</a> · <a href="../LaneBench/docs/智能体接入.md">双端接入</a></p>
+<h2 id="arc">浮空炮手</h2>
+<p>ArcBench 2.0 的炮车各有 1,000 生命、48 初始能量。双方按回合短跳或瞬移、开盾并射击，每回合最多试算 4,800 个候选。飞行耗能 24，冷却自己接下来的一个回合。补给恢复至多 90 生命，开火后额外回复 18 能量。炮弹受风偏移，也会被多层浮岛的顶面、底面和侧壁挡住。脚下被击穿时先落到仍存在的下层，无托底就坠入深渊。生命归零或坠入深渊即出局，24 发仍未结束就比较生命。</p>
+<div class="sheet"><table>
+<thead>
+<tr>
+<th>地图</th>
+<th style="text-align: right;">正式赛 Codex 比 Neon</th>
+<th style="text-align: right;">扩测 Codex 比 Neon</th>
+<th style="text-align: right;">正式赛平均回合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>流云港</td>
+<td style="text-align: right;">17 比 3</td>
+<td style="text-align: right;">151 比 49</td>
+<td style="text-align: right;">7.25</td>
+</tr>
+<tr>
+<td>风车岭</td>
+<td style="text-align: right;">10 比 10</td>
+<td style="text-align: right;">122 比 78</td>
+<td style="text-align: right;">8.00</td>
+</tr>
+<tr>
+<td>断桥湾</td>
+<td style="text-align: right;">18 比 2</td>
+<td style="text-align: right;">176 比 24</td>
+<td style="text-align: right;">7.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>60 局正式赛全部出现过飞行。445 个回合共 173 次飞行、59 次绕后、143 次拾取补给、115 次掉到下层。最后有 44 局以坠入深渊结束，16 局以击破炮车结束。扩测 600 局中有 594 局出现飞行，合计 1,780 次。两批都没有并入初版炮战的 660 局。</p>
+<p><strong>两本行为书如何换位</strong>。扩测中，Codex 飞行 862 次，其中 417 次绕后，另有 555 次短跳。Neon 飞行 918 次，其中 239 次绕后，另有 130 次短跳。Neon 拿到 868 次补给，高于 Codex 的 544 次。Codex 靠坠落赢下 367 局，Neon 赢下 52 局。直接击破为 82 比 99。地形致胜是两者得分差距的主要来源，但这些计数本身无法证明某个分支的因果作用。</p>
+<h3 id="先手影响有多大">先手影响有多大</h3>
+<div class="sheet"><table>
+<thead>
+<tr>
+<th>赛组</th>
+<th style="text-align: right;">先手获胜</th>
+<th style="text-align: right;">Codex 先手 / 后手胜</th>
+<th style="text-align: right;">Neon 先手 / 后手胜</th>
+<th style="text-align: right;">两胜 / 各胜 / 两负</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正式赛</td>
+<td style="text-align: right;">41 / 60（68.3%）</td>
+<td style="text-align: right;">28 / 17</td>
+<td style="text-align: right;">13 / 2</td>
+<td style="text-align: right;">16 / 13 / 1</td>
+</tr>
+<tr>
+<td>扩测</td>
+<td style="text-align: right;">353 / 600（58.8%）</td>
+<td style="text-align: right;">251 / 198</td>
+<td style="text-align: right;">102 / 49</td>
+<td style="text-align: right;">163 / 123 / 14</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一列以 Codex 为视角，每组只计一次。按同一种子的六局合并，正式赛有 9 个种子 Codex 胜场更多、1 个持平。扩测中分别有 87 个 Codex 领先、10 个持平、3 个 Neon 领先。</p>
+<h3 id="站桩能否获胜">站桩能否获胜</h3>
+<p>在正式赛三图上，把每本行为书分别和只能原地射击的副本对战。完整版本合计赢了 63 / 120 局，站桩仍能取得接近一半的胜局。</p>
+<p><strong>双闸要塞</strong>是交卷后增设的挑战地图，闸墙和岩顶封住了开局直射路线。先用原有种子调试，再固定地形生成规则，使用 2001 至 2030 这 30 个新种子换边验证。完整策略对原地副本赢了 94 / 120 局，对仍能短跳的副本赢了 85 / 120 局。副本通过过滤动作候选构造，评分不变，限制动作也会改变试射分配。详细设置见<a href="../ArcBench/docs/移动对照.md">移动对照</a>。</p>
+<p>两位作者用原始行为书在要塞另外打了 20 局，种子 2001 至 2010，<strong>Codex 8 胜，Neon 12 胜</strong>。先后手各赢 10 局。10 组中 Codex 双胜 1 组，双方各得一胜 6 组，Neon 双胜 3 组。全部 156 次行动按归档复算一致。</p>
+<ul>
+<li><a rel="noopener" target="_blank" href="http://127.0.0.1:4181/?match=bastion-2007-A.json&amp;set=challenge&amp;turn=5">要塞 2007 A，第五发</a>。Codex 飞到侧翼，发射地裂弹，击落对方。</li>
+<li><a rel="noopener" target="_blank" href="http://127.0.0.1:4181/?match=harbor-421-B.json&amp;turn=7">流云港 421 B，第七发</a>。Neon 换到对手背面，抢下补给并用超载炮造成 444 点伤害。</li>
+<li><a rel="noopener" target="_blank" href="http://127.0.0.1:4181/?match=rift-547-A.json&amp;turn=9">断桥湾 547 A，第九发</a>。Codex 绕后击穿桥面，在第 11 发让对手坠入深渊。结算时仅剩 102 生命。</li>
+</ul>
+<h2 id="check">手感、录像和复验</h2>
+<p>中路将战斗模拟与画面刷新分开。手动操作采用更短的画面缓冲。普攻和技能区分起手、出手、受击和收势。重击有短暂的视觉停顿、镜头震动、受击闪光和专属音效，这些反馈不改变裁判时钟或行为书决策。炮战把候选试射放在浏览器后台线程，前台继续绘制飞行、爆炸、碎石和坠落。</p>
+<div class="sheet"><table>
+<thead>
+<tr>
+<th>测试</th>
+<th>测量结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中路 3D 原速观战，连续 75 秒</td>
+<td>4,501 次帧间隔，平均约 60 帧/秒，95% 不超过 18.7 毫秒，最大 25.8 毫秒</td>
+</tr>
+<tr>
+<td>手动按键到首个移动画面</td>
+<td>优化前 58.51 毫秒，最终复测 32.71 毫秒，前后各 32 次</td>
+</tr>
+<tr>
+<td>法师按键到首次显示施法</td>
+<td>优化前 87.85 毫秒，最终复测 55.28 毫秒，前后各 6 次</td>
+</tr>
+<tr>
+<td>炮战 2.0 双闸要塞实时对局，约 21.5 秒</td>
+<td>1,291 次帧间隔，平均 60.1 帧/秒，95% 不超过 17.5 毫秒，最大 18.6 毫秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>测量使用本机 Chrome，无头模式。中路视口 1728 × 1040、设备像素比 2，炮战视口 1440 × 860、设备像素比 1。输入统计从网页收到键盘事件开始，到第一次渲染出相应变化结束，未计入真实键盘硬件和显示器扫描。测试样本有限，其他机器上的帧率与延迟会有差异。</p>
+<p>录像由实际对局记录在 Chrome 中按固定时间步回放录制，1440 × 900、50 帧/秒。音轨按同一事件时间线配入游戏音效。中路录像含战士片段、法师完整一局和射手收尾，炮战录像含四张地图各一局完整对战。全流程录像另含真实网页操作和两款游戏各一局完整回放，播放速度见章节说明。录像帧率独立于上面的实时性能测试。</p>
+<p>在套件顶层使用 <code>node 验证评测.mjs</code> 可重新运行测试、核查换边与逐动作复算。<code>node 验证评测.mjs --quick</code> 只核对存档和统计索引。自行开始的新批次不修改本报告。归档成绩可直接下载，或阅读<a href="分组统计.json">分组统计</a>。</p>
+<p><a href="../使用说明.md">使用说明</a> · <a href="../LaneBench/docs/美术素材.md">中路美术与提示词</a> · <a href="../ArcBench/docs/美术素材.md">炮战美术与提示词</a></p>
+
+</main>
+<footer><a href="../对战台.html">← 返回对战台</a><a href="评测报告.md" download>下载 Markdown</a><a href="#">回到顶部 ↑</a></footer></body></html>

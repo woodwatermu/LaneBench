@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>对战台 · Codex × Gemini Neon</title>
+<link rel="stylesheet" href="评测资料/对战台.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="swords" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M2 2l7 2 14 15 2-2 2 2-2 3 5 5-3 3-5-5-3 2-2-2 2-2L4 9zm28 0-2 7-9 8-4-4 8-9zM11 15l5 5-3 3 2 2-2 2-3-2-5 5-3-3 5-5-2-3 2-2 2 2z"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5l11 7L8 19z" fill="currentColor" stroke-width="1"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 20V5Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 0"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="graph" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></symbol>
+</svg>
+<header><div class="wrap row top">
+ <a href="#" class="brand"><svg><use href="#swords"/></svg>对战台</a>
+ <nav><a href="#games">游戏</a><a href="#scores">成绩</a><a href="#records">逐局复盘</a><a href="#library">行为书</a></nav>
+ <button id="help" class="ghost">启动说明<svg><use href="#next"/></svg></button>
+</div></header>
+<main class="wrap">
+ <section id="games">
+  <div class="lead row">
+   <div><h1>Codex <i>VS</i> Gemini Neon</h1>
+   <p>两个 AI 各自写下战术。选一场观战，也可以自己上场。</p></div>
+   <div class="row leadTools"><div class="summary"><strong>810</strong> 局　<span>405</span> 组换边</div><a href="http://127.0.0.1:4181/?match=bastion-2007-A.json&amp;set=challenge" data-media="全流程" target="_blank" rel="noopener" class="link"><svg><use href="#play"/></svg>要塞挑战</a><button class="watch" id="newTrial"><svg><use href="#graph"/></svg><span id="trialTitle">新建评测</span></button></div>
+  </div>
+  <div class="games">
+   <article class="game">
+    <a class="art laneArt" href="http://127.0.0.1:4180/" target="_blank" rel="noopener">
+     <img src="评测资料/插图/中路.jpg" alt="俯视中路上的双方法师与兵线">
+     <div><small>LANEBENCH　/　3D 俯视</small><h2>中路镜像对决</h2></div>
+    </a>
+    <div class="intro"><p>战士、法师、射手同职业对线。先补 100 刀或击杀 2 次获胜。</p>
+     <div class="row buttons"><a class="primary" href="http://127.0.0.1:4180/" target="_blank" rel="noopener">进入中路<svg><use href="#go"/></svg></a><a href="http://127.0.0.1:4180/?match=mage-223-A.json" data-media="中路" target="_blank" rel="noopener" class="watch"><svg><use href="#play"/></svg>看回放</a><button class="sub" data-gamebook="LaneBench"><svg><use href="#book"/></svg>行为书</button></div>
+    </div>
+   </article>
+   <article class="game">
+    <a class="art arcArt" href="http://127.0.0.1:4181/" target="_blank" rel="noopener">
+     <img src="评测资料/插图/炮战.webp" alt="双闸要塞的岩顶、侧翼高地和悬空补给">
+     <div><small>ARCBENCH　/　飞行炮战</small><h2>浮空炮手</h2></div>
+    </a>
+    <div class="intro"><p>在四张地图飞行绕后、争夺补给。击破炮车，或打穿脚下岩层。</p>
+     <div class="row buttons"><a class="primary" href="http://127.0.0.1:4181/" target="_blank" rel="noopener">进入炮战<svg><use href="#go"/></svg></a><a class="watch" href="http://127.0.0.1:4181/?match=rift-547-A.json" data-media="炮战" target="_blank" rel="noopener"><svg><use href="#play"/></svg>看回放</a><button class="sub" data-gamebook="ArcBench"><svg><use href="#book"/></svg>行为书</button></div>
+    </div>
+   </article>
+  </div>
+ </section>
+ <section id="scores">
+  <div class="row section"><h2>对战成绩</h2>
+   <div class="switch"><button data-set="matches" aria-pressed="true">正式赛</button><button data-set="holdout" aria-pressed="false">扩测</button></div>
+   <a href="评测资料/评测报告.html" class="link right" target="_blank" rel="noopener">评测报告<svg><use href="#go"/></svg></a>
+  </div>
+  <div class="scoreCards" id="cards" aria-live="polite"></div>
+  <p class="footnote" id="caution"></p>
+ </section>
+ <section id="records">
+  <div class="row section">
+   <h2>逐局复盘</h2>
+   <button id="showcase" class="ghost">看精彩局<svg><use href="#next"/></svg></button>
+   <a class="link right" href="评测资料/中路逐局成绩.csv" id="csv" download><svg><use href="#down"/></svg>下载成绩</a>
+  </div>
+  <div class="panel">
+   <div class="row filters">
+    <div class="switch"><button data-game="LaneBench" aria-pressed="true">中路</button><button data-game="ArcBench" aria-pressed="false">炮战</button></div>
+    <select id="phase" aria-label="赛组"><option value="matches">正式赛</option><option value="holdout">扩测</option></select>
+    <select id="shape" aria-label="职业或地图"></select>
+    <select id="victor" aria-label="胜者"><option value="">全部胜者</option><option>Codex</option><option>Gemini Neon</option></select>
+    <input id="seed" type="search" inputmode="numeric" placeholder="搜索种子" aria-label="种子编号" maxlength="5">
+    <span id="n" class="right muted"></span>
+   </div>
+   <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+   <div class="row pages"><small>每组 A 局由 Codex 执蓝，B 局由 Neon 执蓝。</small><button id="prev" aria-label="上一页" class="ghost right"><svg><use href="#next"/></svg></button><span id="counter"></span><button id="nextPage" aria-label="下一页" class="ghost"><svg><use href="#next"/></svg></button></div>
+  </div>
+ </section>
+ <section id="library">
+  <div class="row section"><h2>四份行为书</h2><span class="muted">按优先级执行，点击分支看条件、动作和触发次数。</span></div>
+  <div id="manuals" class="manuals"></div>
+ </section>
+ <footer class="row">
+  <span>本机执行 · 中路 v2.2 · 炮战 v2.0</span>
+  <a href="LaneBench/docs/实战参考.md" target="_blank" rel="noopener">中路数值</a>
+  <a href="LaneBench/docs/智能体接入.md" target="_blank" rel="noopener">双端接入</a>
+  <a href="http://127.0.0.1:4181/?flight=1&amp;map=bastion&amp;seed=2007" target="_blank" rel="noopener">试玩飞行</a>
+  <a href="http://127.0.0.1:4181/?match=bastion-2007-A.json&amp;set=challenge" target="_blank" rel="noopener">要塞挑战</a>
+  <a data-media="short" hidden target="_blank" rel="noopener">42 秒实录</a>
+  <a data-media="route" hidden target="_blank" rel="noopener">Neon 连接</a>
+  <a href="#games" class="right">返回顶部 ↑</a>
+ </footer>
+</main>
+<dialog id="pop"><div class="row dialogHead"><h2 id="popTitle"></h2><button class="ghost right" id="close" aria-label="关闭"><svg><use href="#exit"/></svg></button></div><div id="body"></div></dialog>
+<noscript>逐局复盘需要浏览器启用 JavaScript。对局可通过上方链接打开。</noscript>
+<script src="评测资料/对局数据.js"></script><script src="评测资料/战局曲线.js"></script><script src="评测资料/本机引擎.js"></script><script src="评测资料/导出整批.js"></script><script src="评测资料/新建评测.js"></script><script src="评测资料/对战台.js"></script>
+</body></html>
