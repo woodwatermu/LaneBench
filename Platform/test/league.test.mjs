@@ -303,3 +303,25 @@ test('炮战进度分开显示已结算、已成组和仍在决策的对局，�
  assert.match(livePanel(batch,{...data,waiting:[],done:2}),/正在核验回放/)
  assert.deepEqual(batch.rows,[])
 })
+
+test('首季全部场次、模型记录、策略和炮战账单均可离线核验',async()=>{
+ const {inspect}=await import('../league/audit.mjs')
+ const batch=season()
+ const data=JSON.parse(readFileSync(new URL('../league/data/requests.json',import.meta.url)))
+ const {size,total,books,turns,attempts,recomputed}=inspect(batch,data,{quick:true})
+ assert.deepEqual(size,{lane:900,arc:30,tide:540,deck:900,drop:216})
+ assert.equal(batch.catalog.rows.length,2586)
+ assert.equal(books.size,36)
+ assert.equal(turns,data.turns.length)
+ assert.ok(attempts>=turns)
+ assert.equal(recomputed,42)
+ const active=total.filter(m=>m.rank)
+ assert.equal(active.length,6)
+ assert.ok(active.every(m=>m.played===1006&&m.count===5))
+ assert.deepEqual(total.filter(m=>m.rank==null).map(m=>[m.name,m.rate,m.played]),[['MiniMax M4',null,0]])
+ assert.deepEqual(standings(batch.catalog.rows,batch.catalog.models,'all'),total)
+ const damaged=structuredClone(data)
+ // The verifier rejects an otherwise plausible record for a different player.
+ damaged.turns[0].model='unregistered'
+ assert.throws(()=>inspect(batch,damaged,{quick:true}))
+})
