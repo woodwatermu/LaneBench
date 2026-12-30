@@ -65,7 +65,7 @@ export function report(rec,items,play,rematch,custom=''){
  const {game,map,seed,tape,players,result}=rec
  const victor=players[result.winner],spec=games[game],isDraw=result.winner==='draw'
  const tag=rec.imported?'导入战报':rec.human?'手动练习':rec.builtIn?'示范存档':rec.training?'本机演示':'行为树评测'
- $('root').innerHTML=`<article class="report">
+ $('root').innerHTML=`<article class="report fieldReport" data-arena="${game}">
   <div class="crumb"><a href="./">${icon('back',17)}游戏大厅</a><span>/</span>${spec.name}<span>/</span>评测结果</div>
   <section class="resultHero ${isDraw?'tie':result.winner}"><div class="trophy">${icon('medal',48)}</div>
    <div class="outcome"><small>${spec.map[map]} · #${seed} · ${tag}</small><h1>${isDraw?'本局平局':esc(victor)+' 获胜'}</h1>

@@ -1,10 +1,10 @@
-import {T,renderKit,fill,text,circ,line,trail} from './gfx.js'
+import {T,renderKit,fill,text,circ,line,trail,meter,spark,flare,butter,plum,lime} from './gfx.js'
 import {W,H,archipelago,berths,location,coastTheme} from './coast.js'
 import {model} from './fleet.js'
 import {isleArt} from './isles.js'
 import {table,buildings} from './arsenal.js'
 import {rng,clamp,mix,delta,dist,TAU} from './core.js'
-const tone={blue:'#50c3ff',red:'#ff745f'}
+const tone={blue:'#55d8ff',red:'#ff6b79'}
 const groundColor=c=>'#'+c.toString(16).padStart(6,'0')
 const h=a=>a.kind==='hq'?5:a.kind==='dock'?4.4:{base:3.43,s:2.34,v:2.1,g:1.78,a:5.48}[table[a.kind].domain]
 export function tileMap(canvas,w){
@@ -140,24 +140,24 @@ export function tideView(el,config){
        g.beginPath();g.ellipse(v.x,v.y,(respawn?3:17)*unitScale,(respawn?2.4:13)*unitScale,0,0,TAU)
        g.fillStyle=color+'29';g.fill();g.strokeStyle=color+'90';g.stroke()
        const msg=(respawn?'后备登陆 ':'舰队掩护 ')+Math.ceil((respawn?team.backup:team.cover)-t)+'s'
-       fill(g,v.x-45,v.y+20,90,20,5,'#182638e2')
+       fill(g,v.x-45,v.y+20,90,20,5,'#200c3bef')
        text(g,msg,v.x,v.y+34,color,11)
      }
    }
    for(let i=0;i<w.hubs.length;i++){
      const target=w.hubs[i],o=a.hubs[i],p=project(target.x,4.5,target.z)
      if(!p.inside)continue
-     const col=tone[o.owner]||'#f7dc99',value=Math.abs(o.progress)
+     const col=tone[o.owner]||'#ffe378',value=Math.abs(o.progress)
      const big=unitScale>15&&kit.w>=690
      const width=big?84:24
-     fill(g,p.x-width*.5,p.y-12,width,21,6,'#10243ed9',col)
+     fill(g,p.x-width*.5,p.y-12,width,21,6,'#1a0a32f2',col)
      text(g,'ABC'[i]+(big?'  '+target.name:''),p.x,p.y+3,col,big?11:12)
-     fill(g,p.x-width*.42,p.y+11,width*.84,3,1.5,'#182532')
+     fill(g,p.x-width*.42,p.y+11,width*.84,3,1.5,'#27103b')
      if(value)fill(g,p.x-width*.42,p.y+11,width*.84*value,3,1.5,o.progress>0?tone.blue:tone.red)
    }
    if(view.placement&&berths[view.placement]){
      const p=location('blue',view.placement),q=project(p.x,.86,p.z)
-     circ(g,q.x,q.y,2.8*unitScale,'#53ffc545','#86ffee')
+     circ(g,q.x,q.y,2.8*unitScale,'#ffea404f','#fff172')
      text(g,buildings[view.placement].name,q.x,q.y-8,'#fff',13)
    }
    for(const [id,{p,u,r,node,x,y,z}]of shown){
@@ -166,23 +166,29 @@ export function tideView(el,config){
      const a=project(x,.76,z)
      if(chosen||over){
        g.beginPath();g.ellipse(a.x,a.y,Math.max(r*1.27,9),Math.max(r*.9,7),0,0,TAU)
-       g.strokeStyle=over?'#fff':friendly?'#a4ffe2':col;g.lineWidth=2.2;g.stroke()
+       g.strokeStyle=plum;g.lineWidth=4;g.stroke();g.strokeStyle=over?'#fff':friendly?butter:col;g.lineWidth=2.3;g.stroke()
        if(d.range&&over){g.beginPath();g.ellipse(a.x,a.y,d.range*unitScale,d.range*unitScale*.77,0,0,TAU);g.strokeStyle='#ffffff99';g.lineWidth=1;g.setLineDash([5,5]);g.stroke();g.setLineDash([])}
      }
      if(u.moved&&d.domain==='s'){
        const rot=node.rotation.y
-       for(const delta of [-.45,.45]){
-         const fx=x-Math.sin(rot+delta)*2.89,fz=z-Math.cos(rot+delta)*2.89
-         const q=project(fx,.08,fz),p=project(x-Math.sin(rot+delta)*1.77,.04,z-Math.cos(rot+delta)*1.77)
-         line(g,p.x,p.y,q.x,q.y,'#ebfffd90',2)
+       const len=u.kind==='cruiser'?2.63:u.kind==='cutter'?1.81:2.07
+       for(const q of [-1,1]){
+         for(let j=0;j<4;j++){
+           const f=(j+(t*3+id)%1)/4,d=len-.57+f*2.18,v=q*(.804+.664*f)
+           const p=project(x-Math.sin(rot)*d+Math.cos(rot)*v,.051,z-Math.cos(rot)*d-Math.sin(rot)*v)
+           circ(g,p.x,p.y,Math.max(1,unitScale*(.17-.1*f)),j<2?'#fffefd':'#affffdbe')
+         }
        }
      }
      const head=project(x,h(u),z)
-     if(u.kind==='hq'||chosen||over||t-u.hit<3.85||u.hp<d.hp*.5||(!buildings[u.kind]&&unitScale>14)){
-       const width=u.kind==='hq'?64:clamp(r*1.74,13,48),height=u.kind==='hq'?6:4
+     if(u.kind==='hq'||chosen||over||t-u.hit<3.85||u.hp<d.hp*.5){
+       const width=u.kind==='hq'?64:clamp(r*1.74,14,46),height=u.kind==='hq'?7:unitScale>15?4.5:3
        const x=head.x-width/2,y=head.y-5
-       fill(g,x-1,y-1,width+2,height+2,2,'#061726e8')
-       fill(g,x,y,width*u.hp/d.hp,height,1,u.hp/d.hp<.25?'#ffb340':col)
+       meter(g,x,y,width,height,u.hp/d.hp,chosen?lime:u.hp/d.hp<.25?'#ffbf25':col,height<4?1:1.65)
+       if(u.kind==='hq'){
+         if(u.side==='blue')fill(g,x-9,y,6,6,1,col,plum)
+         else circ(g,x+width+6,y+3,3.6,col,plum)
+       }
        if(u.rank)text(g,'★'.repeat(u.rank),head.x,y-3,'#ffe18c',8)
      }
      if(u.repair&&shown.has(u.repair)){
@@ -251,9 +257,16 @@ export function tideView(el,config){
        }
        g.globalAlpha=1
      }
-     line(g,old.x,old.y,p.x,p.y,tiny?'#fffac8':'#ffd367',tiny?1.45:3.12)
-     if(!tiny){trail(g,p.x,p.y,6,'#ff8e2e');circ(g,p.x,p.y,1.98,'#fff2aa')}
-     if(age<.115){const o=at(.086);trail(g,o.x,o.y,unitScale*.84,'#ffe173')}
+     const tint=flare(e.side),scale=clamp(unitScale/16,.73,1.57)
+     g.lineCap='round'
+     line(g,old.x,old.y,p.x,p.y,tint,(tiny?2.6:5.2)*scale)
+     line(g,old.x,old.y,p.x,p.y,'#fffff3',(tiny?1:2.6)*scale)
+     if(!tiny){
+       g.lineWidth=1.5*scale
+       circ(g,p.x,p.y,2.74*scale,'#fffcf2',tint)
+     }
+     if(age<.095){const o=at(.061);spark(g,o.x,o.y,(1-age/.095)*10*scale,t*.24,butter)}
+     g.lineCap='butt'
    }else if(e.type==='wreck'||e.type==='impact'){
      const dead=e.type==='wreck',duration=dead?1.1:e.kind==='pulse'?.21:.44
      if(age>duration)return
@@ -262,12 +275,12 @@ export function tideView(el,config){
      const k=age/duration,sz=unitScale*(dead?(e.big?3.42:1.43):.37+e.radius*.41),r=rng((e.time*19+e.x*84)|0)
      g.globalAlpha=1-k;g.lineWidth=1.5
      g.beginPath();g.ellipse(p.x,p.y+2,sz*(k+.45),sz*(k+.45)*.62,0,0,TAU);g.strokeStyle='#fff09a';g.stroke()
-     trail(g,p.x,p.y-k*sz*.5,sz*(1.35+k),'#ff731b')
+     if(k<.61)spark(g,p.x,p.y-k*sz*.5,sz*(1.81-k*2),e.time,'#ffbc0b',8)
      for(let j=0;j<(dead?10:5);j++){
        const phi=j*2.4,off=k*(.37+r())*sz
        const x=p.x+Math.sin(phi)*off,y=p.y+Math.cos(phi)*off*.76-sz*k*.9
        const rr=(.22+(.58-k*.53)*r())*sz*.66
-       circ(g,x,y,rr,k<.37?j%2?'#ff9128':'#fff6a9':j%2?'#96543a':'#435061')
+       circ(g,x,y,rr,k<.37?j%2?'#ff9128':'#fff6a9':j%2?'#884b64':'#ffdad8')
        if(j%2&&dead)line(g,x,y,x+(x-p.x)*.76,y+(y-p.y)*.76,'#ffe6a1',1.8)
      }
      g.globalAlpha=1
@@ -292,7 +305,9 @@ export function tideView(el,config){
    if(frame.convoy)circ(g,frame.convoy.x*u,frame.convoy.z*v,6,'#fef369')
    for(const {u:a} of shown.values()){
      const p=buildings[a.kind]?7:4
-     g.fillStyle=tone[a.side];g.fillRect(a.x*u-p/2,a.z*v-p/2,p,p)
+     g.lineWidth=1.3
+     if(a.side==='blue')fill(g,a.x*u-p/2,a.z*v-p/2,p,p,1,'#2975ff',plum)
+     else circ(g,a.x*u,a.z*v,p*.564,'#ff475b',plum)
    }
    g.beginPath()
    for(const [x,y] of [[0,0],[kit.w,0],[kit.w,kit.h],[0,kit.h]]){

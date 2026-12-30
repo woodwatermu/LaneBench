@@ -1,4 +1,4 @@
-import {T,circ,text,line,fill} from './gfx.js'
+import {T,circ,text,line,fill,meter,lime,plum,butter} from './gfx.js'
 import {palette,clamp} from './core.js'
 import {guns} from './weapons.js'
 const pi=Math.PI
@@ -67,13 +67,13 @@ export function cameras(kit,config,dolls,hand){
          if(p.flashed>t){g.fillStyle='#fffff9be';g.fillRect(0,0,box.w,box.h)}
        }
      }else{
-       g.fillStyle='#132135';g.fillRect(0,0,box.w,box.h)
+       g.fillStyle='#261544';g.fillRect(0,0,box.w,box.h)
        text(g,'#'+p.place,x,y+5*s,tone,26*s)
-       text(g,'已淘汰',x,y+24*s,'#8da1b8',11*s)
+       text(g,'已淘汰',x,y+24*s,'#c8b7e0',11*s)
      }
      const gradient=g.createLinearGradient(0,0,0,box.h)
-     gradient.addColorStop(0,'#0a1121ed');gradient.addColorStop(.32,'#0a112100')
-     gradient.addColorStop(.66,'#0a112100');gradient.addColorStop(1,'#0a1121f1')
+     gradient.addColorStop(0,'#16052ced');gradient.addColorStop(.32,'#16052c00')
+     gradient.addColorStop(.66,'#16052c00');gradient.addColorStop(1,'#16052cf1')
      g.fillStyle=gradient;g.fillRect(0,0,box.w,box.h)
      const name=config.players[p.side].slice(0,Math.min(13,Math.floor(box.w/(13*s))-5))
      text(g,String(p.slot+1).padStart(2,'0'),12*s,22*s,tone,13*s,'left',800)
@@ -83,11 +83,10 @@ export function cameras(kit,config,dolls,hand){
        const known=p.grounded?(p.loading?'换弹':p.heal?'治疗':guns[p.gun].name+'  '+p.ammo):'空降'
        text(g,known,box.w-11*s,box.h-14*s,'#fffcf1',12*s,'right')
        text(g,p.hp+' HP',12*s,box.h-21*s,'#c7ffe3',11*s,'left')
-       fill(g,12*s,box.h-16*s,Math.min(box.w*.33,85*s),4*s,1,'#768093')
-       fill(g,12*s,box.h-16*s,Math.min(box.w*.33,85*s)*p.hp/100,4*s,1,tone)
-     }else text(g,p.damage+' 伤害',x,box.h-13*s,'#97a9bd',12*s)
+       meter(g,12*s,box.h-15*s,Math.min(box.w*.33,85*s),5*s,p.hp/100,p.slot===active?lime:tone,1.9*s)
+     }else text(g,p.damage+' 伤害',x,box.h-13*s,'#c4b8ef',12*s)
      g.lineWidth=active===p.slot?4:3
-     g.strokeStyle=active===p.slot?tone:'#0a1423'
+     g.strokeStyle=active===p.slot?butter:plum
      g.strokeRect(1,1,box.w-2,box.h-2)
      g.restore()
    }

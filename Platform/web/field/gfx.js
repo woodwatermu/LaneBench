@@ -2,9 +2,9 @@ import * as T from '/vendor/three.module.min.js'
 import {Sculpt,group} from './mesh.js'
 import {clamp,rng,TAU} from './core.js'
 export {T,Sculpt,group}
-export const dark=0x233248,steel=0x586b7b,shade=0x394c5d,light=0xe7e8de,gold=0xfab646,amber=0xff702f,
- glass=0x17394f,cyan=0x78efff,tire=0x182431
-export const tint=side=>side==='blue'?[0x2888f4,0x1c428f,0x8eeaff]:[0xf05240,0xaf2c39,0xffbe7a]
+export const dark=0x31204b,steel=0x7973a4,shade=0x534579,light=0xfff8df,gold=0xffd407,amber=0xff941b,
+ glass=0x292855,cyan=0x66f7ff,tire=0x22153f
+export const tint=side=>side==='blue'?[0x2375fb,0x2546bf,0x87edff]:[0xfc4855,0xbe253e,0xffc37a]
 export function poly(s,x,y,z,w,h,d,c,trim=.18,top=.88,offset=0){
  const layer=(a,b,v,o)=>{
    const m=Math.min(a,b)*trim
@@ -17,8 +17,8 @@ export function poly(s,x,y,z,w,h,d,c,trim=.18,top=.88,offset=0){
    if(i>0&&i<7)s.tri(c,q[0],q[j],q[i]).tri(c,p[0],p[i],p[j])
  }
 }
-export function crate(s,x,y,z,n=1,color=0xb68551){
- s.box(color,x,y+.47*n,z,n,.94*n,n)
+export function crate(s,x,y,z,n=1,color=0xf48e32){
+ s.round(color,x,y+.47*n,z,n,.94*n,n,n*.11)
  for(const k of [-.36,.36])s.box(shade,x+k*n,y+.47*n,z,.073*n,n,1.028*n)
  s.box(0xead7aa,x,y+.65*n,z+.51*n,.37*n,.19*n,.01*n)
 }
@@ -32,10 +32,12 @@ export function pine(s,x,y,z,h,colors,rand){
 }
 export function clouds(s,seed,center,radius,high){
  const r=rng(seed)
- for(let i=0;i<22;i++){
-   const a=r()*TAU,d=radius*(.75+r()*.4),x=center.x+Math.cos(a)*d,z=center.z+Math.sin(a)*d
-   const y=high*(.52+r()*.72)
-   for(let j=0;j<5;j++)s.orb(j%2?0xe1f3fa:0xfff9e8,x+(j-2)*4,y+r()*2,z+r()*5,3+r()*4,1.5+r()*2,3+r()*3,[0,a,0],0)
+ for(let i=0;i<16;i++){
+   const a=r()*TAU,d=radius*(.83+r()*.22),x=center.x+Math.cos(a)*d,z=center.z+Math.sin(a)*d
+   const y=high*(.36+r()*.86),n=.76+r()*.49
+   for(const [dx,dy,w,h] of [[0,0,11,1.6],[-5,.9,4.8,2.2],[.4,1.6,5.5,3.9],[6,.66,4.3,2.2]]){
+     s.orb(0xfff8e9,x-Math.sin(a)*dx*n,y+dy*n,z+Math.cos(a)*dx*n,w*n,h*n,h*n,[0,-a+Math.PI/2,0])
+   }
  }
 }
 export function fill(g,x,y,w,h,r,color,stroke){
@@ -44,7 +46,7 @@ export function fill(g,x,y,w,h,r,color,stroke){
  if(stroke){g.strokeStyle=stroke;g.stroke()}
 }
 export function text(g,value,x,y,color,size=12,align='center',weight=650){
- g.textAlign=align;g.font=weight+' '+size+'px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif'
+ g.textAlign=align;g.font=Math.max(700,weight)+' '+size+'px "Avenir Next",-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif'
  g.fillStyle=color;g.fillText(value,x,y)
 }
 export function stamp(scene,value,opts={}){
@@ -148,4 +150,31 @@ export function trail(ctx,x,y,r,c){
  const a=ctx.createRadialGradient(x,y,0,x,y,r)
  a.addColorStop(0,c+'ff');a.addColorStop(.35,c+'9a');a.addColorStop(1,c+'00')
  circ(ctx,x,y,r,a)
+}
+
+// These effects are reconstructed at the event time. They never keep a
+// particle system alive across a seek, pause or change of viewpoint.
+export const plum='#1a0a32',butter='#ffdc27',paper='#fffcf2',lime='#36f52b'
+export const flare=side=>side==='blue'?'#0decff':'#ff278c'
+export function spark(g,x,y,r,ang,color,arms=6){
+ g.save()
+ g.translate(x,y);g.rotate(ang)
+ for(const [fill,scale] of [[color,1],[paper,.57]]){
+   g.beginPath()
+   for(let i=0;i<arms*2;i++){
+     const a=Math.PI*i/arms,l=(i%2?.35:1-i%3*.12)*scale*r
+     g.lineTo(Math.cos(a)*l,Math.sin(a)*l)
+   }
+   g.closePath();g.fillStyle=fill;g.fill()
+ }
+ g.restore()
+}
+export function meter(g,x,y,w,h,value,tone,edge=2){
+ fill(g,x-edge,y-edge,w+2*edge,h+2*edge,(h+edge)/2,plum)
+ fill(g,x,y,w,h,h/2,'#4c3066')
+ const length=clamp(value,0,1)*w
+ if(length>0){
+   fill(g,x,y,length,h,h/2,tone)
+   if(length>3&&h>=5)fill(g,x+1,y+.5,length-2,h*.34,h*.17,'#ffffff57')
+ }
 }

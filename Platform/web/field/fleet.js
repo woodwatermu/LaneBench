@@ -1,12 +1,12 @@
 import {Sculpt,T,group,poly,crate,dark,shade,steel,light,gold,amber,cyan,glass,tire,tint} from './gfx.js'
 import {table,buildings} from './arsenal.js'
-const H=Math.PI/2,white=0xf4efdc,wood=0xa3784b
+const H=Math.PI/2,white=0xfffcf0,wood=0xb65940
 const vertical=(s,x,y,z,r,h,c=shade)=>s.cyl(c,x,y+h/2,z,r,r*1.12,h,8)
 function block(s,c,x,y,z,w,h,d,roof){
- poly(s,x,y+h*.5,z,w,h,d,c,.2,.95)
- poly(s,x,y+h,z,w+.13,.18,d+.13,roof,.25,.96)
- s.box(shade,x,y+h*.43,z+d*.493,.67*w,.66*h,.075)
- for(let i=-1;i<=1;i++)s.box(0x88cedb,x+i*.2*w,y+h*.72,z+d*.5,w*.15,.12,.08)
+ s.round(c,x,y+h*.5,z,w,h,d,.251)
+ s.round(roof,x,y+h,z,w+.145,.38,d+.181,.169)
+ s.round(shade,x,y+h*.366,z+d*.495,.58*w,.756*h,.161,.073)
+ for(const i of [-1,1])s.round(0xffe597,x+i*.132*w,y+h*.717,z+d*.5,w*.18,h*.297,.217,.071)
 }
 function mast(s,x,y,z,accent,h=1.6){
  s.cyl(steel,x,y+h*.47,z,.036,.13,h,6)
@@ -23,19 +23,20 @@ function helipad(s,x,h,z,c,r){
  s.box(light,x,h+.075,z,r*.6,.025,.15)
 }
 function radar(s,h,metal){
- s.cyl(metal,0,h+.32,0,.14,.2,.7,6)
- s.beam(light,[-.68,h+.53,0],[.6,h+1.46,0],.32,.32)
- s.cyl(white,0,h+1.1,0,1.06,.45,.4,12,[0,0,-.64])
- s.cyl(steel,.15,h+1.28,0,.95,.97,.06,12,[0,0,-.64])
- s.beam(dark,[0,h+1.08,0],[.6,h+1.91,0],.055)
- s.orb(amber,.6,h+1.91,0,.16,.16,.16,[],0)
+ const tilt=[0,0,-.81]
+ s.pod(metal,0,h+.31,0,.355,.86)
+ s.pod(0x8c83c2,-.21,h+1.02,0,1.34,.632,tilt,1,14)
+ s.cyl(white,.009,h+1.246,0,1.35,1.36,.156,18,tilt)
+ s.cyl(0xafa6eb,.087,h+1.328,0,1.106,1.113,.116,18,tilt)
+ s.beam(shade,[-.09,h+1.21,0],[.89,h+2.067,0],.125,.103,9)
+ s.orb(0xe3dbff,.935,h+2.113,0,.252,.248,.253)
 }
 function fort(s,head,kind,color,deep,h){
  s.cyl(steel,0,.48,0,1.13,1.36,.94,8)
  s.cyl(dark,0,1.03,0,.95,.98,.25,8)
  s.cyl(color,0,1.2,0,.9,.95,.13,8)
- poly(head,0,1.52,0,1.72,.62,1.3,deep)
- head.box(color,0,1.82,0,1.35,.18,.96)
+ head.round(color,0,1.578,0,1.888,.834,1.483,.331)
+ head.round(deep,0,1.997,0,.748,.134,.615,.062)
  for(let q of [-1,1]){
   head.box(dark,.53*q,1.57,.85,.42,.44,1.09,[-.16,0,0])
   const rise=kind==='flak'?.98:.31
@@ -48,44 +49,41 @@ function facility(s,head,k,c,b,a){
  const tall=k==='hq',mini=['flak','coil','shore','battery'].includes(k),size=tall?5:mini?2.72:3.94
  if(k==='dock'){
    for(const q of [-1,1]){
-     s.box(shade,q*2,.32,.3,.72,.66,5.9)
-     for(let j=0;j<11;j++)s.box(steel,q*2,.7,-2.4+j*.54,.79,.13,.48)
+     s.round(wood,q*2,.34,.3,.923,.67,5.934,.19)
+     for(let j=0;j<7;j++)s.box(0xffb46e,q*2,.704,-2.216+j*.845,.935,.151,.804)
      for(const z of [-2.2,1.2,3.1]){
-       vertical(s,q*2,0,z,.23,1.1,dark)
-       s.cyl(gold,q*2,1.08,z,.24,.24,.14,7)
+       vertical(s,q*2,0,z,.308,1.08,wood)
+       s.pod(gold,q*2,1.097,z,.305,.2,[],1,8)
      }
    }
-   block(s,light,0,.35,-2,4.6,1.22,1.85,c)
-   for(const q of [-1,1]){
-    const x=q*1.88
-    s.box(b,x,2.21,0,.39,3.1,.51)
-    s.beam(c,[x,1.05,-1.3],[x,3.48,0],.1,.14)
-    s.beam(gold,[x,1.05,1.58],[x,3.48,0],.1,.13)
-   }
-   s.box(gold,0,3.7,0,4.82,.48,.54)
-   for(let j=0;j<6;j++)s.box(dark,-1.84+j*.5,3.7,.285,.18,.46,.028,[0,0,.33])
-   s.box(c,1.31,3.56,0,.75,.8,.88)
-   s.box(glass,1.31,3.63,.45,.58,.43,.08)
-   s.cyl(tire,1.12,2.57,0,.046,.042,1.49,6)
-   s.box(amber,1.12,1.84,0,.23,.23,.23)
+   block(s,light,0,.353,-2,4.622,1.22,1.867,c)
+   s.round(c,-1.83,1.223,.143,1.262,1.399,1.66,.261)
+   s.round(glass,-1.83,1.792,.143,1.188,.678,1.38,.193)
+   s.round(gold,-1.83,2.641,.087,.776,1.463,.937,.212)
+   s.beam(amber,[-1.83,1.38,-1.23],[-1.83,3.287,.064],.174,.181,9)
+   s.round(gold,.011,3.423,.118,4.832,.693,.699,.217,[0,0,.18])
+   s.pod(amber,-1.814,3.105,.21,.57,1.061,[H,0,0])
+   s.cyl(gold,-1.814,3.105,.748,.411,.425,.121,12,[H,0,0])
+   for(const q of [-1,1])s.cyl(shade,1.649+q*.137,2.777,.112,.057,.057,1.847,8)
+   s.round(gold,1.649,1.872,.112,.68,.74,.625,.117)
+   s.ring(dark,1.649,1.362,.112,.263,.093,0,0,0,12)
    return
  }
- poly(s,0,.2,0,size+.3,.28,size+.24,shade,.25,1)
- poly(s,0,.381,0,size+.18,.14,size+.12,0x9ba39e,.24,1)
- for(const i of [-1,1])s.box(c,i*(size*.5-.11),.47,.1,.13,.03,size*.74)
+ s.round(0x824a6c,0,.201,0,size+.278,.338,size+.218,.168)
+ s.round(0xffd09a,0,.378,0,size+.196,.191,size+.131,.094)
  if(mini){fort(s,head,k,c,b,1);return}
  if(tall){
-   poly(s,0,.95,0,4.64,1.2,4.32,light,.32,.87)
-   poly(s,0,1.62,0,4.34,.22,4.21,b,.24,.95)
+   s.round(light,0,.95,0,4.64,1.2,4.32,.385)
+   s.round(b,0,1.62,0,4.56,.413,4.325,.19)
    block(s,c,0,1.67,-.21,3.17,1.16,2.8,light)
    poly(s,0,2.92,-.2,2.86,.45,2.59,glass,.43,.95)
-   poly(s,0,3.24,-.18,3.04,.23,2.82,c)
-   s.box(white,0,3.383,-.18,1.16,.055,.96,[0,.785,0])
-   s.box(c,0,3.417,-.18,.67,.055,.6,[0,.785,0])
+   s.round(c,0,3.19,-.18,3.28,.39,2.989,.19)
+   s.box(white,0,3.416,-.18,1.16,.055,.96,[0,.785,0])
+   s.box(c,0,3.459,-.18,.67,.055,.6,[0,.785,0])
    s.box(b,0,.86,2.09,1.54,1,.19)
    s.box(cyan,0,1.23,2.195,1.28,.072,.02)
    for(const x of [-1.87,1.87]){
-     s.box(c,x,1.3,.02,.7,1.75,3.07)
+     s.round(c,x,1.3,.02,.78,1.75,3.07,.352)
      s.box(b,x,1.98,.2,.59,.47,1.35);mast(s,x,2.06,-.75,a,1.55)
    }
    s.cyl(dark,1.05,4.06,-.9,.04,.06,2.66,6)
@@ -131,14 +129,25 @@ function facility(s,head,k,c,b,a){
    for(const x of [-1.4,1.4])s.box(c,x,1.16,1.12,.69,1.48,.67)
    stair(s,0,.38,1.52,2.4)
  }else if(k==='hangar'){
-   helipad(s,0,.6,.51,light,1.63)
-   block(s,c,0,.44,-1.37,3.59,1.54,1.18,b)
-   mast(s,-1.33,1.97,-1.06,gold)
-   s.box(glass,1,2.21,-1.35,1.19,.59,1.06)
-   s.box(light,1,2.54,-1.35,1.36,.17,1.23)
+   // A barrel-vaulted hangar and a short runway share the original lot.
+   s.round(b,0,1.127,-.352,3.762,1.433,2.411,.318)
+   s.pod(c,0,1.622,-.362,1.878,2.614,[H,0,0],.79,18)
+   for(const z of [-.764,.186])s.cyl(b,0,1.622,z,1.905,1.905,.098,18,[H,0,0],.79)
+   s.round(white,0,1.454,.948,3.319,2.144,.311,.152)
+   s.round(0x37264b,0,1.251,1.084,2.631,1.674,.195,.087)
+   s.round(steel,0,.452,1.645,2.741,.183,1.11,.083)
+   for(const q of [-1,1])s.box(gold,q*1.021,.552,1.638,.096,.024,.958)
  }else if(k==='radar'){
-   poly(s,0,1.1,0,3.44,1.58,3.32,b,.49,.69)
-   vertical(s,0,1.72,0,1.32,.32,c);radar(head,2,shade)
+   s.pod(c,0,1.179,0,1.814,1.672,[],1,14)
+   s.pod(b,0,1.852,0,1.824,.347,[],1,14)
+   s.pod(steel,0,2.102,0,1.169,.373,[],1,14)
+   for(const q of [-1,1]){
+     s.round(0xffdc96,1.79*q,1.19,0,.112,.501,.505,.043)
+     s.round(0xffdc96,1.21*q,1.19,1.323,.496,.501,.125,.05,[0,q*.72,0])
+   }
+   s.round(white,0,.995,1.781,.948,1.216,.293,.14)
+   s.box(shade,0,.85,1.916,.61,.928,.11)
+   radar(head,2.227,shade)
  }else if(k==='silo'){
    for(const q of [-1,1]){
     vertical(s,q*1.39,.46,0,.36,2.86,b)
@@ -159,16 +168,16 @@ function facility(s,head,k,c,b,a){
 }
 function barrels(head,count,length,color,base=1.18){
  for(let i=0;i<count;i++){
-   const x=(i-(count-1)*.5)*.46
-   const h=base,z=length
-   head.beam(color,[x,h,.34],[x,h+.07,z],.137,.084,7)
-   head.box(dark,x,h+.07,z,.23,.22,.4)
+   const x=(i-(count-1)*.5)*.474,z=length,w=count>1?.174:.213
+   head.cyl(steel,x,base,z*.526,w,w*1.127,z*.99,10,[H,0,0])
+   head.pod(0xafa4d6,x,base,z,w*1.264,.518,[H,0,0],1,10)
+   head.cyl(tire,x,base,z+.262,w*.81,w*.89,.036,10,[H,0,0])
  }
 }
 function tracks(s,x,side){
- s.box(tire,x,.47,0,.49,.82,2.76)
- s.box(side,x,.92,0,.56,.16,2.84)
- for(let i=0;i<5;i++)s.cyl(steel,x+Math.sign(x)*.22,.45,i*.547-1.085,.22,.22,.17,6,[0,0,H])
+ s.round(tire,x,.442,0,.546,.836,2.828,.268)
+ s.round(side,x,.915,0,.617,.204,2.788,.094)
+ for(let i=-1;i<=1;i++)s.cyl(steel,x+Math.sign(x)*.237,.435,.866*i,.307,.307,.156,10,[0,0,H])
 }
 function vehicle(s,head,k,c,b,lit){
  const big=k==='titan',haul=k==='miner'
@@ -178,31 +187,31 @@ function vehicle(s,head,k,c,b,lit){
    s.cyl(tire,j*.851,.43,z,.41,.41,.42,8,[0,0,H])
    s.cyl(steel,j*1.075,.43,z,.21,.21,.075,8,[0,0,H])
  }
- poly(s,0,.81,0,1.94,.76,2.8,c,.32,.92)
+ s.round(c,0,.85,0,2.015,.831,2.814,.347)
  for(const x of [-.65,.65])s.box(0xffed94,x,.81,1.37,.33,.23,.14)
  if(haul){
-   s.box(b,0,1.45,.82,1.69,.86,1.02)
-   s.box(glass,0,1.67,.89,1.74,.36,1)
-   s.box(c,0,1.96,.83,1.81,.21,1.13)
+   s.round(b,0,1.45,.82,1.77,.89,1.076,.239)
+   s.round(glass,0,1.67,.89,1.758,.36,1.05,.141)
+   s.round(c,0,1.96,.83,1.836,.283,1.227,.133)
    for(const x of [-.91,.91])s.box(gold,x,1.48,-.61,.15,.76,1.91,[-.15,0,0])
    s.box(shade,0,1.26,-.68,1.85,.26,1.85)
    for(let i=-1;i<=1;i++)head.orb(i?gold:0xfde677,i*.5,1.61,-.67,.4,.53,.64,[.12,.16,0],0)
    return
  }
  const color=k==='cannon'?light:c
- poly(head,0,1.38,-.15,1.54,.75,1.66,b,.47,.8)
- poly(head,0,1.74,-.19,1.18,.22,1.37,color,.35,.91)
+ head.pod(b,0,1.253,-.068,.839,.314)
+ head.round(color,0,1.548,-.116,1.676,.924,1.702,.387,[],2)
  head.box(lit,0,1.65,.58,.57,.13,.1)
  if(k==='aa'){
    for(const x of [-.61,.61]){
-     head.box(shade,x,1.9,.25,.5,.48,1.8,[-.52,0,0])
+     head.round(shade,x,1.9,.25,.5,.48,1.8,.155,[-.52,0,0])
      head.box(amber,x,2.34,1.05,.38,.37,.18,[-.52,0,0])
    }
  }else if(k==='cannon'){
-    head.beam(dark,[0,1.57,.08],[0,2.3,2.42],.22,.17)
+    head.beam(dark,[0,1.59,.08],[0,2.34,2.513],.296,.228)
     head.box(gold,0,2.28,2.39,.45,.41,.54,[-.28,0,0])
  }else barrels(head,big?2:1,k==='scout'?1.58:2.33,steel,1.48)
- if(k!=='aa')head.cyl(steel,-.18,1.91,-.28,.33,.37,.15,8)
+ if(k!=='aa')head.pod(b,-.17,2.016,-.287,.344,.243)
 }
 function boat(s,head,k,c,b,a){
  const long=k==='cruiser',sub=k==='sub',l=long?5.6:k==='cutter'?3.63:4.42
@@ -212,18 +221,20 @@ function boat(s,head,k,c,b,a){
    s.cyl(tire,0,1.4,-.62,.07,.07,.67,5);s.box(gold,0,1.75,-.56,.21,.15,.33)
    s.box(b,0,.34,-1.22,2.1,.16,.69);return
  }
- poly(s,0,.37,0,1.68,.76,l,shade,.62,1.18,.11)
- poly(s,0,.69,.06,1.83,.22,l*1.03,b,.72,1.04)
- poly(s,0,.85,.09,1.76,.14,l,light,.66,1)
- poly(s,0,1.18,-.24,1.31,.71,1.64,c,.29,.85)
- poly(s,0,1.67,-.2,1.37,.35,1.18,glass,.28)
- poly(s,0,1.91,-.27,1.31,.15,1.24,c,.26)
- mast(s,.2,1.95,-.48,a,1.18)
- for(const x of [-.5,.5])s.cyl(steel,x,1.31,-1.05,.19,.23,.95,6)
+ // The low hull leaves room for the moving turret and its wake.
+ poly(s,0,.443,0,1.894,.896,l,b,.739,1.204,.158)
+ poly(s,0,.788,.089,2.132,.266,l*1.054,c,.794,1)
+ poly(s,0,.894,.105,1.921,.171,l*.97,light,.786,1)
+ s.round(c,0,1.276,-.187,1.563,.755,1.718,.264)
+ s.round(glass,0,1.722,-.217,1.404,.458,1.336,.194)
+ s.round(c,0,2.018,-.216,1.571,.243,1.499,.11)
+ s.pod(steel,0,2.433,-.267,.155,.87)
+ s.round(steel,0,2.74,-.267,.742,.227,.284,.105)
+ for(const x of [-.449,.449])s.pod(b,x,1.364,-1.083,.274,.994,[],1,9)
  if(k==='barge'){
    for(const q of [-1,1])crate(s,q*.33,.95,1.21,.63,gold)
  }else{
-   head.cyl(b,0,1.03,0,.47,.55,.38,8)
+   head.pod(shade,0,1.107,0,.584,.534)
    barrels(head,long?2:1,long?1.54:1,shade,1.18)
    if(long)helipad(s,0,.98,-1.93,c,.68)
  }
@@ -245,15 +256,15 @@ function aircraft(s,rotor,k,c,b,a){
    for(let i=0;i<2;i++)rotor.box(tire,0,1.42,0,4.7,.07,.13,[0,i*H,.005])
    rotor.cyl(gold,0,1.48,0,.19,.21,.18,8)
  }else{
-   s.orb(c,0,.34,0,.48,.45,1.99,[],1)
-   s.cyl(light,0,.29,1.58,.015,.38,1.31,7,[H,0,0])
-   s.orb(glass,0,.67,.29,.34,.32,.79,[],1)
+   s.orb(c,0,.34,0,.643,.594,2.104,[],1)
+   s.orb(gold,0,.34,1.696,.404,.389,.539)
+   s.orb(0x91caff,0,.756,.296,.42,.363,.786,[],1)
    for(const q of [-1,1]){
-     s.box(c,q*1.04,.32,-.53,big?3.16:2.63,.19,big?1.55:.94,[0,.54*q,0])
-     s.box(b,q*.54,.88,-1.31,.13,.96,.79,[.46,0,-q*.37])
+     s.round(c,q*1.136,.325,-.264,big?3.25:2.754,.324,big?1.69:1.184,.159,[0,.398*q,0])
+     s.round(b,q*.54,.88,-1.31,.249,.989,.832,.117,[.46,0,-q*.37])
      s.cyl(steel,q*.58,.23,-.9,.25,.27,1.68,8,[H,0,0])
      s.cyl(amber,q*.58,.23,-1.8,.19,.19,.15,7,[H,0,0])
-     s.cyl(white,q*1.56,.19,-.48,.14,.11,1.21,6,[H,0,0])
+     s.pod(white,q*1.631,.212,-.388,.18,1.316,[H,0,0],1,9)
    }
  }
 }
@@ -264,9 +275,10 @@ function infantry(s,head,k,c,b,a){
  }
  s.box(b,0,.8,0,.74,.66,.5)
  s.box(c,0,.93,.13,.63,.51,.48)
- s.box(glass,0,1.36,.05,.64,.53,.62)
- s.box(a,0,1.4,.375,.5,.14,.05)
- s.cyl(c,0,1.62,0,.32,.51,.32,7)
+ s.round(glass,0,1.368,.05,.786,.59,.711,.201)
+ s.box(a,0,1.4,.409,.578,.156,.055)
+ s.orb(c,0,1.667,0,.562,.404,.556)
+ s.round(c,0,1.565,.308,.787,.168,.528,.076)
  if(k==='medic'){
    s.box(white,0,1.04,-.41,.85,.73,.41)
    for(const p of [0,H])s.box(0xd6423d,0,1.05,-.62,.57,.15,.12,[0,0,p])
@@ -284,8 +296,9 @@ export function model(k,side){
  else if(d.domain==='s')boat(s,t,k,...team)
  else aircraft(s,t,k,...team)
  if(d.domain==='s')joint.position.z=k==='cruiser'?1.54:1.19
- if(t.p.length)t.bake(joint,'matte')
- s.bake(root,'matte')
+ const rim=buildings[k]?.032:d.domain==='g'?.049:.057
+ if(t.p.length)t.bake(joint,'lit',true,rim)
+ s.bake(root,'lit',true,rim)
  root.scale.setScalar(d.domain==='g'?.74:d.domain==='v'?.81:d.domain==='a'?.86:1)
  return root
 }

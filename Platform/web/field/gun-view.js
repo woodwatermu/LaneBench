@@ -1,13 +1,12 @@
-import {T,Sculpt,renderKit,group,fill,text,circ,line,trail,steel,gold,shade} from './gfx.js'
+import {T,Sculpt,renderKit,group,fill,text,circ,line,trail,steel,gold,shade,meter,spark,plum,lime,butter,flare} from './gfx.js'
 import {clamp,mix,delta,TAU,dist,palette,rng} from './core.js'
 import {guns,tools,scatter} from './weapons.js'
 import {eyes} from './range.js'
 import {cameras} from './mosaic.js'
 import {operator,viewmodel} from './operator.js'
 const pi=Math.PI
-const color=k=>'#'+guns[k].color.toString(16).padStart(6,'0')
-const ink='#091220c7'
-const page='#fbfcff'
+const ink='#1a0a32ee'
+const page='#fffcf2'
 const lerpAgent=(p,q,r)=>({...p,x:mix(p.x,q.x,r),z:mix(p.z,q.z,r),y:mix(p.y,q.y,r),camY:mix(eyes(p),eyes(q),r),
  yaw:p.yaw+delta(p.yaw,q.yaw)*r,pitch:mix(p.pitch,q.pitch,r),stride:mix(p.stride,q.stride,r),
  recoil:mix(p.recoil,q.recoil,r),kick:mix(p.kick,q.kick,r)})
@@ -117,11 +116,16 @@ export function gunView(el,w,config,makeScene,opts={}){
        if(!r.inside)continue
        const c=palette[q.slot],name=config.players[q.side]
        const font=clamp(kit.w/84,10,15)
-       const width=font*(Math.min(name.length,8)+1.5)
-       fill(g,x-width/2,y-font-3,width,font+8,4,ink)
-       text(g,name.slice(0,8),x,y,c,font)
-       fill(g,x-width/2,y+4,width*q.hp/100,2,0,c)
-       circ(g,x,y+10,3,c)
+       const focus=p.slot===q.slot,label=String(q.slot+1).padStart(2,'0')+' '+[...name].slice(0,7).join('')
+       const width=Math.min(label.length*font+18,kit.w*.45)
+       g.lineWidth=focus?2:1
+       fill(g,x-width/2,y-font-5,width,font+12,6,ink,focus?butter:plum)
+       text(g,label,x,y,c,font,'center',850)
+       meter(g,x-width/2+3,y+3,width-6,4,q.hp/100,focus?lime:c)
+       if(focus){
+         g.beginPath();g.moveTo(x-6,y+10);g.lineTo(x+6,y+10);g.lineTo(x,y+17);g.closePath()
+         g.fillStyle=butter;g.fill();g.strokeStyle=plum;g.stroke()
+       }else circ(g,x,y+11,3,c,plum)
      }
    }
    if(art.overlay)art.overlay(info)
@@ -134,8 +138,8 @@ function effects({kit,p,a,overview,scope,muzzle,project,t,g,events}){
  const s=Math.max(.63,w/1010)
  g.save()
  if(!overview){
-   const shade=g.createLinearGradient(0,0,0,h)
-   shade.addColorStop(0,'#0b13274a');shade.addColorStop(.24,'#111b2800');shade.addColorStop(.73,'#071a2b00');shade.addColorStop(1,'#091527a1')
+   const shade=g.createLinearGradient(0,h*.81,0,h)
+   shade.addColorStop(0,'#1a0a3200');shade.addColorStop(1,'#1a0a323d')
    g.fillStyle=shade;g.fillRect(0,0,w,h)
  }
  for(const e of events){
@@ -150,10 +154,12 @@ function effects({kit,p,a,overview,scope,muzzle,project,t,g,events}){
        if(start.inside&&age<.09){
          const k=clamp(age/.09,0,1)
          g.globalAlpha=(1-k)*.9
-         line(g,mix(start.x,end.x,k),mix(start.y,end.y,k),end.x,end.y,own?'#fff69e':'#ffd685',1.72*s)
+         const x0=mix(start.x,end.x,k),y0=mix(start.y,end.y,k)
+         line(g,x0,y0,end.x,end.y,own?'#21f2ff':flare(e.side),e.ends.length>1?2*s:4*s)
+         line(g,x0,y0,end.x,end.y,page,1.46*s)
        }
        g.globalAlpha=1-age/.18
-       trail(g,end.x,end.y,(dest.wall?14:22)*s,dest.wall?'#ffd185':'#ff6c37')
+       spark(g,end.x,end.y,(dest.wall?11:17)*s*(1-age/.18),e.time,dest.wall?butter:own?'#ffb113':'#fc368d')
        for(let i=0;i<6;i++){
          const r=(6+age*150)*s,A=2.4*i+e.time
          line(g,end.x+Math.sin(A)*r,end.y+Math.cos(A)*r,end.x+Math.sin(A)*r*.69,end.y+Math.cos(A)*r*.69,'#fff3b9',1.75*s)
@@ -178,11 +184,11 @@ function effects({kit,p,a,overview,scope,muzzle,project,t,g,events}){
  if(!overview&&p.hit<=t&&t-p.hit<.6){
    g.globalAlpha=1-(t-p.hit)/.6
    const v=g.createRadialGradient(x,y,h*.19,x,y,w*.56)
-   v.addColorStop(0,'#a2040e00');v.addColorStop(1,'#ff3017b4')
+   v.addColorStop(.32,'#ff186300');v.addColorStop(.77,'#ff164331');v.addColorStop(1,'#ff1647b3')
    g.fillStyle=v;g.fillRect(0,0,w,h)
    if(Number.isFinite(p.hitFrom)){
      const a=-pi/2-delta(p.yaw,p.hitFrom)
-     g.beginPath();g.arc(x,y,85*s,a-.38,a+.38);g.lineWidth=5*s;g.strokeStyle='#ff5240';g.stroke()
+     g.beginPath();g.arc(x,y,85*s,a-.38,a+.38);g.lineWidth=8*s;g.strokeStyle='#6220489f';g.stroke();g.lineWidth=5*s;g.strokeStyle='#ff415f';g.stroke()
    }
    g.globalAlpha=1
  }
@@ -209,16 +215,16 @@ function reticle({kit,p,scope,weapon,g,t,events,zoom}){
  const gap=clamp((scatter(weapon,0,p.zoom,p.moving,p.crouch,p.kick)*h*.47+3)*(1-zoom*.7),3,44)
  if(!p.loading&&!scope&&zoom<.5){
    for(let j=0;j<4;j++){
-     line(g,gap,0,gap+s*7,0,'#0b2425a4',3.4*s)
-     line(g,gap,0,gap+s*6.5,0,'#dffff6',1.81*s)
+     line(g,gap,0,gap+s*7,0,plum,4.9*s)
+     line(g,gap,0,gap+s*6.5,0,page,2.44*s)
      g.rotate(pi/2)
    }
  }
- circ(g,0,0,s*2.55,zoom>.5?'#ff5827':'#9ffff4','#102836')
+ g.lineWidth=1.45*s;circ(g,0,0,s*2.57,zoom>.5?'#ff3748':page,plum)
  const mark=events.findLast(e=>e.type==='hurt'&&e.by===p.side&&e.side!==p.side&&t>=e.time&&t-e.time<.54)
  if(mark){
    const age=t-mark.time,c=mark.head?'#ffd85a':mark.hp?'#ffffff':'#ff603d'
-   g.globalAlpha=clamp(1.6-age*3,0,1);g.shadowBlur=2;g.shadowColor='#001523'
+   g.globalAlpha=clamp(1.6-age*3,0,1);g.shadowBlur=3;g.shadowColor=plum
    if(age<.235)for(let j=0;j<4;j++){
      line(g,s*6,s*6,s*14,s*14,c,3*s);g.rotate(pi/2)
    }
@@ -229,22 +235,22 @@ function reticle({kit,p,scope,weapon,g,t,events,zoom}){
 function meters({kit,p,a,weapon,g,t}){
  const {w,h}=kit,s=Math.max(.554,w/1030),ww=w/s,hh=h/s
  g.save();g.scale(s,s);g.translate(0,hh)
- const hp=p.hp<28?'#ff765a':'#90f5ce',shield='#72cdff'
- fill(g,24,-79,215,58,10,ink)
- fill(g,38,-54,17,6,1,hp);fill(g,43.5,-59.5,6,17,1,hp)
- text(g,p.hp,65,-41,hp,28,'left',840)
- text(g,'护甲  '+p.armor,220,-46,shield,15,'right',720)
- fill(g,38,-35,185,5,2,'#dfffff42')
- fill(g,38,-35,185*p.hp/100,5,2,hp)
- fill(g,142,-39,80*p.armor/100,2,.5,shield)
- fill(g,ww-257,-79,233,58,10,ink)
- text(g,weapon.name,ww-240,-52,color(p.gun),18,'left',760)
- text(g,weapon.type,ww-240,-33,'#e0e9ef',12,'left')
- text(g,p.ammo,ww-98,-40,p.ammo>3?page:'#ff7e5a',33,'right',850)
- text(g,' / '+p.reserve,ww-87,-42,'#c1cbd7',17,'left')
+ const hp=p.hp<28?'#ff637c':lime,shield='#56ddff'
+ g.lineWidth=2.5
+ fill(g,23,-81,203,59,14,ink,plum)
+ fill(g,33,-60,18,6,1.5,hp);fill(g,39,-66,6,18,1.5,hp)
+ text(g,p.hp,58,-44,page,28,'left',900)
+ text(g,'护甲  '+p.armor,211,-49,shield,15,'right',800)
+ meter(g,35,-37,103,7,p.hp/100,hp)
+ meter(g,146,-37,65,7,p.armor/100,shield)
+ fill(g,ww-250,-81,226,59,14,ink,plum)
+ text(g,weapon.name,ww-235,-54,butter,18,'left',840)
+ text(g,weapon.type,ww-235,-34,'#d5cefa',12,'left')
+ text(g,p.ammo,ww-99,-40,p.ammo>3?page:'#ff7e73',34,'right',900)
+ text(g,'/ '+p.reserve,ww-87,-42,'#e2dcff',17,'left')
  if(p.utility){
-   fill(g,ww-127,-114,103,28,6,ink)
-   text(g,'G  '+tools[p.utility].name,ww-76,-95,'#ffe6b6',14)
+   fill(g,ww-127,-117,103,29,9,ink,plum)
+   text(g,'G  '+tools[p.utility].name,ww-76,-97,'#ffe697',14)
  }
  if(p.loading&&p.hp){
    const n=1-p.loading/weapon.reload

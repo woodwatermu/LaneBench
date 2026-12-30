@@ -1,3 +1,4 @@
+import {portrait,loadout} from './badges.js'
 import {$,all,esc,fmt,icon,games} from '../ui.js'
 import {clamp,palette} from './core.js'
 import {guns,merch,armory,tools} from './weapons.js'
@@ -41,8 +42,8 @@ function shop(el,on,dispatch){
  const item=([k,g])=>{
    const line=g.damage?g.type+' · '+g.damage+(g.pellets>1?'×'+g.pellets:'')+' 伤害 · '+g.clip+' 发':g.armor?g.armor+' 护甲':({smoke:'阻断视线',flash:'短暂致盲',frag:'范围伤害'})[k]
    const desc=g.damage?line+' · 有效距离 '+g.optimal+' · 换弹 '+g.reload+'s':line
-   const tone=g.color?cssColor(g):g.armor?'#9cbff6':'#eab66b'
-   return '<button type="button" data-buy="'+k+'" title="'+desc+'" style="--tone:'+tone+'"><strong>'+g.name+'</strong><b>'+(g.price?cash(g.price):'免费')+'</b><small>'+line+'</small></button>'
+   const tone=g.color?cssColor(g):g.armor?'#94bbff':'#eab66b'
+   return '<button type="button" data-buy="'+k+'" title="'+desc+'" style="--tone:'+tone+'">'+loadout(k)+'<strong>'+g.name+'</strong><b>'+(g.price?cash(g.price):'免费')+'</b><small>'+line+'</small></button>'
  }
  el.className='gunShop'
  el.innerHTML='<div class="shopHead row"><h3>回合整备 <small id="shopCount"></small></h3><b id="myCash"></b></div>'+
@@ -78,7 +79,7 @@ function shop(el,on,dispatch){
 function head(rec){
  return '<div class="duelBand">'+['blue','red'].map((k,i)=>{
    const band=i?'<div class="dClock"><small id="dRound"></small><b id="dTime"></b></div>':''
-   return band+'<div class="dSeat '+k+'"><div class="dId"><b>'+esc(rec.players[k])+'</b><small id="dFunds'+i+'"></small></div><div class="life"><div id="dHp'+i+'"></div><div id="dArmor'+i+'"></div></div><b class="dWins" id="dWins'+i+'"></b></div>'
+   return band+'<div class="dSeat '+k+'">'+portrait(i)+'<div class="dId"><b>'+esc(rec.players[k])+'</b><small id="dFunds'+i+'"></small></div><div class="life"><div id="dHp'+i+'"></div><div id="dArmor'+i+'"></div></div><b class="dWins" id="dWins'+i+'"></b></div>'
  }).join('')+'</div>'
 }
 function rail(rec,practice){
@@ -98,33 +99,33 @@ function banner(info,rec,manual,locked){
  if(a.stage==='buy'){
    if(!manual){
      const k=a.round
-     fill(g,x-197,26,394,71,12,'#0e1e30ed','#ffffff33')
+     fill(g,x-197,26,394,71,12,'#211042f2','#fff8ba73')
      text(g,'回合 '+k+'　·　装备采购　'+Math.ceil(a.clock)+'s',x,55,'#fff1be',21)
-     text(g,a.actors.map(q=>label(q.gun)+'  '+cash(q.opening-q.cash)).join('    /    '),x,81,'#e5f2ff',16)
+     text(g,a.actors.map(q=>label(q.gun)+'  '+cash(q.opening-q.cash)).join('    /    '),x,81,'#fff9e9',16)
    }
  }else if(a.stage==='result'){
    const color=palette[side(a.last.winner)]||'#a6f4ee'
-   fill(g,x-217,height*.25,434,89,10,'#0b182bea',color+'88')
+   fill(g,x-217,height*.25,434,89,10,'#1a0a32ee',color+'88')
    const msg=roundText(a,rec.players)
-   text(g,'第 '+a.round+' 回合结束',x,height*.25+32,'#cbdaeb',16)
+   text(g,'第 '+a.round+' 回合结束',x,height*.25+32,'#decaf8',16)
    text(g,msg,x,height*.25+66,color,Math.min(24,390/msg.length))
    const reward=a.last.rewards[p.side]
-   fill(g,x-132,height*.25+96,264,34,8,'#132133de')
-   text(g,'+'+cash(reward.earned)+'　'+(reward.carry?'保留装备':'阵亡 · 重置装备'),x,height*.25+119,'#fcdd92',15)
+   fill(g,x-132,height*.25+96,264,34,8,'#321659ed')
+   text(g,'+'+cash(reward.earned)+'　'+(reward.carry?'保留装备':'阵亡 · 重置装备'),x,height*.25+119,'#ffe47e',15)
  }else{
    const open=a.liveTime>=14,max=a.actors.reduce((m,v)=>m.progress>v.progress?m:v),progress=max.progress
    const status=open?(progress?'占领进度  '+Math.floor(progress*100)+'%':'中央信标已开启'):'信标开启  '+Math.ceil(14-a.liveTime)+'s'
-   fill(g,x-96,18,192,33,8,'#0f1d30c9')
-   text(g,status,x,40,open?'#ffde84':'#e5f2ff',15)
+   fill(g,x-96,18,192,33,8,'#1a0a32dc')
+   text(g,status,x,40,open?'#ffdf28':'#fff9e9',15)
    if(progress)fill(g,x-88,47,176*progress,3,1,palette[max.slot])
    if(!overview){
      const name=rec.players[p.side].slice(0,15)
-     fill(g,24,18,Math.max(120,name.length*16+74),34,8,'#0f1d30c9')
+     fill(g,24,18,Math.max(120,name.length*16+74),34,8,'#1a0a32dc')
      fill(g,36,29,7,12,2,palette[p.slot])
      text(g,'POV   '+name,53,41,'#e9f8ff',15,'left')
    }
    if(manual&&!locked&&!matchMedia('(pointer:coarse)').matches){
-     fill(g,x-173,height-124,346,34,8,'#0d243bdf')
+     fill(g,x-173,height-124,346,34,8,'#200d46e5')
      text(g,'点击画面锁定鼠标，Esc 暂停并释放',x,height-101,'#d1fcf5',15)
    }
  }
@@ -182,7 +183,7 @@ export function mount(ctx){
    const key=[p.side,p.gun,p.utility,p.armor,p.saved,p.opening,p.cash,p.order.join()].join('/')
    if(key!==lastBill){
      lastBill=key
-     $('dWeapon').innerHTML='<b style="color:'+cssColor(weapon)+'">'+weapon.name+'</b><small>'+weapon.type+' · '+(p.order.includes(p.gun)?'新购':p.saved?'上局保留':'初始装备')+'</small>'
+     $('dWeapon').innerHTML=loadout(p.gun)+'<b style="color:'+cssColor(weapon)+'">'+weapon.name+'</b><small>'+weapon.type+' · '+(p.order.includes(p.gun)?'新购':p.saved?'上局保留':'初始装备')+'</small>'
      $('dSpecs').innerHTML=stat('单发伤害',weapon.damage+(weapon.pellets>1?' × '+weapon.pellets:''))+stat('弹匣 / 换弹',weapon.clip+' / '+weapon.reload+'s')+stat('护甲 / 道具',p.armor+' / '+label(p.utility))+stat('回合开支',cash(p.order.reduce((v,k)=>v+merch[k].price,0)))
    }
    const note=events.findLast(e=>e.type==='hurt'&&(e.side===p.side||e.by===p.side)||e.type==='fight'||e.type==='round'||e.type==='shop')

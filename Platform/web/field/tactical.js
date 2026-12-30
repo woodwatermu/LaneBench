@@ -35,25 +35,25 @@ export function tactical(ctx,automatic){
  const color=k=>palette[keys.indexOf(k)]||'#f2e4ac'
  const mark=(p,label,tone)=>{
    const x=p.x*u,z=p.z*v
-   fill(g,x-23,z-16,46,32,9,'#101927de',tone)
+   fill(g,x-23,z-16,46,32,9,'#1b0b3aed',tone)
    text(g,label,x,z+7,tone,21)
  }
  function fleet(a,b,f){
    g.drawImage(bg,0,0)
    for(const [i,h]of w.hubs.entries())mark(h,'ABC'[i],color(a.hubs[i].owner))
-   if(a.convoy)mark(a.convoy,'运','#ffea88')
+   if(a.convoy)mark(a.convoy,'运','#ffdc29')
    const next=new Map(b.units.map(p=>[p.id,p]))
    for(const p of a.units){
      const q=next.get(p.id)||p,tone=color(p.side),spec=table[p.kind]
      const x=mix(p.x,q.x,f)*u,z=mix(p.z,q.z,f)*v,r=Math.max(5,spec.radius*10.5)
      if(spec.domain==='base'){
-       fill(g,x-r,z-r,r*2,r*2,5,tone,'#0d2639')
-       text(g,spec.name.slice(0,1),x,z+6,'#172038',Math.min(r*1.45,19))
+       fill(g,x-r,z-r,r*2,r*2,5,tone,'#1a0a32')
+       text(g,spec.name.slice(0,1),x,z+6,'#251247',Math.min(r*1.45,19))
      }else{
-       circ(g,x,z,r,tone,'#081623')
-       line(g,x,z,x+Math.sin(p.yaw)*r*1.5,z+Math.cos(p.yaw)*r*1.5,'#fcfffd',2)
+       circ(g,x,z,r,tone,'#1a0a32')
+       line(g,x,z,x+Math.sin(p.yaw)*r*1.5,z+Math.cos(p.yaw)*r*1.5,'#fff9ed',2)
      }
-     if(p.hp<spec.hp)fill(g,x-r,z-r-7,2*r*Math.max(0,p.hp/spec.hp),4,1,'#fff8bf')
+     if(p.hp<spec.hp)fill(g,x-r,z-r-7,2*r*Math.max(0,p.hp/spec.hp),4,1,'#d0ff74')
    }
  }
  function draw(a,b,f,t,events){
