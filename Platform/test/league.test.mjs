@@ -164,11 +164,13 @@ test('榜单页面只读取索引和已登记回放，支持压缩、缓存和�
  const app=createApp({archive:null,dashboard})
  const url=await app.listen()+'/bench/'
  t.after(()=>app.close())
- for(const asset of ['league.js','league-stats.js','league-data.js','league.css','field/convoy.js']){
+ for(const asset of ['league.js','league-live.js','league-stats.js','league-data.js','league.css','field/convoy.js']){
    const response=await fetch(url+asset)
    assert.equal(response.status,200)
    await response.arrayBuffer()
  }
+ const pulse=await fetch(url+'showcase/league-live.json')
+ assert.equal((await pulse.json()).id,batch.catalog.id)
  const index=url+'league/index.json'
  const response=await fetch(index,{headers:{'accept-encoding':'gzip'}})
  assert.equal(response.headers.get('content-encoding'),'gzip')
@@ -280,4 +282,24 @@ test('个人综合榜只统计已完成接口对局，缺项待完赛，猎场�
    assert.ok(csv.includes('显示名称'))
    assert.doesNotMatch(csv,/思考档位|seat-|模型 ID/)
  }
+})
+
+test('炮战进度分开显示已结算、已成组和仍在决策的对局，不计入待换边的胜局',async()=>{
+ const {livePanel}=await import('../web/league-live.js')
+ const batch={id:'t1',models:[{name:'A'},{name:'B <玩家>'},{name:'缺席',unavailable:true}],rows:[]}
+ const waiting=[{map:'harbor',turn:4,blue:'B <玩家>',red:'A',side:'red',since:2000,hp:[519,602],other:'B <玩家>'}]
+ const data={id:'t1',done:1,total:2,posted:0,waiting}
+ const html=livePanel(batch,data,68000)
+ assert.match(html,/已结束 1 \/ 2 局/)
+ assert.match(html,/0 局已计分 · 1 局待换边核验/)
+ assert.match(html,/1 分 06 秒/)
+ assert.match(html,/A 正在决策/)
+ assert.match(html,/B &lt;玩家&gt; 获胜/)
+ assert.doesNotMatch(html,/<玩家>/)
+ for(const patch of [{posted:1},{id:'old'},{total:4},{done:3},{done:2},{waiting:[]}]){
+   assert.equal(livePanel(batch,{...data,...patch}),'')
+ }
+ assert.doesNotMatch(livePanel(batch,{...data,waiting:[{...waiting[0],since:'<b>'}]}),/data-began/)
+ assert.match(livePanel(batch,{...data,waiting:[],done:2}),/正在核验回放/)
+ assert.deepEqual(batch.rows,[])
 })

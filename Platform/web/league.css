@@ -197,3 +197,40 @@
  .leaguePage .entryLink .watch{grid-area:watch}
  .leaguePage .entryLink .meta{display:none}
 }
+
+.liveLeague,.liveNotice{border:2px solid #150c30;border-radius:17px;background:#34205f;color:#e0d8ff;padding:15px 22px;margin-bottom:18px;box-shadow:0 3px #160c31,inset 0 2px #ffffff1a;font-size:14px}
+.liveHeadline,.liveLeague li,.liveTeams{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.liveHeadline strong{font:850 17px/1.4 var(--display);color:white}
+.liveHeadline small{margin-left:auto;font-size:13px;color:#95f6d7}
+.liveHeadline small:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#61ffc0;box-shadow:0 0 10px #61ffc09b}
+.liveMeter{margin:11px 0 1px;border-radius:8px;background:#1d103c;padding:2px}
+.liveMeter i{height:5px;border-radius:5px;background:linear-gradient(90deg,#ffa12a,#ffea67);display:block}
+.liveLeague ul{margin:0;padding:0;list-style:none}
+.liveLeague li{font-size:13px;padding-top:11px;font-variant-numeric:tabular-nums}
+.liveLeague li+li{margin-top:10px;border-top:1px solid #ffffff1a}
+.liveLeague li>div:first-child{min-width:196px}
+.liveLeague li>div:first-child b{color:#fff4b9}
+.liveLeague li>div:first-child small{display:block;color:#c5b6e3;font-size:12px;line-height:1.65}
+.liveTeams{gap:8px;font-size:14px;font-weight:720;color:white;flex:1}
+.liveTeams span{flex:1}
+.liveTeams span:first-child{text-align:right}
+.liveTeams span b{color:#9de6ff}
+.liveTeams span:last-child b{color:#ffaabd}
+.liveTeams i{font-size:11px;font-style:normal;color:#c7bde3}
+.liveLeague li>span{text-align:right;min-width:300px}
+@media(max-width:1000px){
+ .liveLeague li>span{width:100%;text-align:left;min-width:0}
+ .liveTeams{flex:initial}
+}
+@media(max-width:670px){
+ .liveLeague,.liveNotice{padding:12px 14px;font-size:12px}
+ .liveHeadline,.liveLeague li{gap:5px}
+ .liveHeadline strong{font-size:15px;width:100%}
+ .liveHeadline small{font-size:11px}
+ .liveTeams{order:-1;width:100%;font-size:13px;gap:5px}
+ .liveTeams span:first-child{text-align:left}
+ .liveTeams span:last-child{text-align:right}
+ .liveLeague li>div:first-child{min-width:0;width:100%}
+ .liveLeague li>div:first-child small{display:inline;margin-left:9px}
+ .liveLeague li>span{font-size:12px}
+}

@@ -120,6 +120,13 @@ export function platform(){
    else if(/^art\/[\w-]+\.webp$/.test(name))rel='LaneBench/public/'+name
    else return false
    const f=join(root,rel),type=mime[extname(f)]
+   // Even a publisher without per-turn telemetry can announce a new
+   // index to a tab that still shows an incomplete round robin.
+   if(name==='showcase/league-live.json'&&!statSync(f,{throwIfNoEntry:false})){
+     try{reply(res,200,{id:league()?.catalog.id??null})}
+     catch{reply(res,503,{error:'赛况暂时无法读取'})}
+     return true
+   }
    const fail=()=>{res.writeHead(404);res.end();return true}
    if(!type||!statSync(f,{throwIfNoEntry:false})?.isFile()||realpathSync(f)!==f)return fail()
    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'})

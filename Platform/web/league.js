@@ -139,7 +139,7 @@ function replayFilters(rows,models,game,map,params,local){
  show(parseInt(params.get('p'),10)||1)
  if(location.hash==='#replays')$('replays').scrollIntoView({block:'start'})
 }
-export async function leaguePage(params){
+export async function leaguePage(params,snapshot){
  const local=params.get('source')==='local'
  const id=params.get('game'),game=disciplines.includes(id)?id:'all',g=games[game]
  const map=g&&Object.hasOwn(g.map,params.get('map'))?params.get('map'):'all'
@@ -147,7 +147,7 @@ export async function leaguePage(params){
  $('root').innerHTML=`<section class="rankPage leaguePage">${header(game,map,local)}
    <div id="standings"><p class="pending">正在核对赛季成绩…</p></div></section>`
  let batch
- try{batch=local?localSeason(await recent()):await readLeague()}catch{
+ try{batch=snapshot||(local?localSeason(await recent()):await readLeague())}catch{
    $('standings').innerHTML=`<section class="empty"><img src="./cup.webp" alt=""><h2>联赛存档暂时无法读取</h2>
      <p>请检查赛季数据文件，或查看本机对局。</p><a class="btn accent" href="?page=rank&source=local">查看本机榜单</a></section>`
    return
@@ -167,7 +167,9 @@ export async function leaguePage(params){
    if(g)$('boardMap').onchange=e=>location.assign(rankUrl(game,{map:e.target.value},true))
    return
  }
- $('standings').innerHTML=`<section class="ranking">
+ const pool=models.filter(m=>!m.unavailable).length
+ const live=!local&&(game==='all'||game==='arc')&&batch.rows.filter(r=>r.game==='arc').length<pool*(pool-1)
+ $('standings').innerHTML=`${live?'<div id="roundProgress"></div>':''}<section class="ranking">
    ${titleBar(game,map,rows,active,local)}
    ${ranking(rows,models,game,local)}
    <div class="leagueFoot"><p>${icon('info',16)}${rules(game,local)}${local&&batch.excluded?' 已排除 '+number(batch.excluded)+' 局演示、练习、导入、同名或不符合条件的场次。':''}</p><a href="${play}">新建评测 ${icon('plus',16)}</a></div>
@@ -187,6 +189,20 @@ export async function leaguePage(params){
    map:e.target.value,model:$('modelFilter').value,vs:$('opponentFilter').value
  },local))
  replayFilters(rows,models,game,map,params,local)
+ if(live){
+   const {followRound}=await import('./league-live.js')
+   followRound(batch,async expected=>{
+     const next=await readLeague()
+     if(next.id!==expected)return false
+     const anchor=document.getElementById('replays')
+     const above=anchor.getBoundingClientRect().top
+     const y=scrollY,focus=document.activeElement.id
+     await leaguePage(new URLSearchParams(location.search),next)
+     if(focus)document.getElementById(focus)?.focus({preventScroll:true})
+     scrollTo({top:above<innerHeight/2?scrollY+document.getElementById('replays').getBoundingClientRect().top-above:y,behavior:'instant'})
+     return true
+   })
+ }
 }
 
 function matchupSummary(rows,players,game,a,b){
