@@ -37,7 +37,8 @@ export function profile(input,side){
  if(key.length>4096||/[^\x21-\x7e]/.test(key))throw Error('密钥含空格或无效字符')
  if(model.length>160||/[\x00-\x1f]/.test(model))throw Error('模型名称过长或含无效字符')
  if(protocol!=='agent'&&!model)throw Error('请填写模型名称')
- const name=String(p.name||model||(side==='blue'?'蓝方':side==='red'?'红方':'选手 '+side.slice(1))).replace(/[\x00-\x1f]/g,'').trim().slice(0,28)
+ const label=String(p.name||'').replace(/[\x00-\x1f]/g,'').trim()
+ const name=(label||model||(side==='blue'?'蓝方':side==='red'?'红方':'选手 '+side.slice(1))).slice(0,28)
  const timeout=Number(p.timeout??180)
  if(!Number.isInteger(timeout)||timeout<5||timeout>900)throw Error('响应期限为 5 到 900 秒')
  return {name:name||side,endpoint:url.href,model,key,protocol,timeout}
