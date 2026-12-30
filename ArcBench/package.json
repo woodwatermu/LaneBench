@@ -1,9 +1,9 @@
 {
   "name": "arc-bench",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Original side-view artillery game and behavior-book benchmark",
+  "description": "3D fixed-view artillery game with per-turn agent decisions and AP",
   "engines": {
     "node": ">=20"
   },

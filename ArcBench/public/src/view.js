@@ -50,13 +50,14 @@ function cannon(c,side,angle,recoil,power,lit){
  dot(c,0,0,11,ink);dot(c,0,0,9,barrel);dot(c,0,0,4,ink)
  c.restore()
 }
-function pilot(c,art,side,props,t){
+function pilot(c,art,side,props,t,world){
+ if(world)world.riders[side].update(props,t)
  const {x,y,angle,selected,hover,recoil,jump,hurt,burn,guard,power,lit,drop,shake,alpha=1}=props
  if(y>690)return
  const d=sign(side),a=side==='blue'?art.foxpilot:art.pandapilot
  const bob=1.65*Math.sin(t*3+2*d)
  c.save();c.globalAlpha*=alpha
- if(!drop){
+ if(!drop&&!world){
    dot(c,x,y+2,43-jump*13,'#382b3680',7)
    dot(c,x,y,33-jump*6,'#382b3652',5)
  }
@@ -79,8 +80,10 @@ function pilot(c,art,side,props,t){
    }
  }
  const h=92+bob-recoil*6-hurt*4
- c.drawImage(a,-46,1-h,92,h)
- cannon(c,side,angle,recoil,power,lit)
+ if(!world){
+   c.drawImage(a,-46,1-h,92,h)
+   cannon(c,side,angle,recoil,power,lit)
+ }
  if(hurt>0){c.save();c.globalCompositeOperation='lighter';glow(c,0,-46,52,'#ffac50',hurt*.76);c.restore()}
  if(selected&&hover&&!drop){
    c.save();c.translate(0,-112+Math.sin(t*4.2)*4)
@@ -223,13 +226,20 @@ function guide(c,s,a,t,full){
 }
 export class Field{
  constructor(canvas){
-  this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false})
+  this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:true})
   this.maps=new WeakMap();this.feedback=true;this.preview=false
   this.resize()
   // Setting canvas.width clears its backing store. Defer until we are
   // drawing so a resize between animation frames never exposes a black frame.
-  new ResizeObserver(()=>{this.needsResize=true}).observe(canvas)
-  this.ready=artReady().then(art=>{this.art=art})
+  this.observer=new ResizeObserver(()=>{this.needsResize=true})
+  this.observer.observe(canvas)
+  this.ready=artReady().then(async art=>{
+    this.art=art
+    try{
+      const {Tableau}=await import('./tableau.js')
+      if(!this.disposed)this.world=new Tableau(canvas,art)
+    }catch(e){canvas.dataset.renderer='2d';console.warn('3D 场景不可用，切换至二维模式',e)}
+  })
  }
  resize(){
    const {width,height}=this.canvas.getBoundingClientRect()
@@ -241,13 +251,21 @@ export class Field{
    if(this.canvas.height!==h)this.canvas.height=h
    this.c.setTransform(d,0,0,d,0,0);this.c.imageSmoothingQuality="high"
  }
+ dispose(){this.disposed=true;this.observer.disconnect();this.world?.dispose()}
  reset(s){
+   this.legacy=s.version===1
+   if(this.world){
+     this.world.sky.style.display=this.world.canvas.style.display=this.legacy?'none':'block'
+     this.canvas.dataset.renderer=this.legacy?'2d':'webgl2'
+     if(!this.legacy)this.world.reset(s)
+   }
    this.original=s;this.maps=new Map();this.cancelPick()
  }
  cancelPick(){
    this.selecting=false;this.hover=null;this.warpStart=null;this.canvas.classList.remove('selecting')
  }
  mount(s){
+   if(this.world&&!this.legacy&&!this.world.lost)return this.world.mount(s)
    if(!this.maps.has(s.ground)){
      if(this.maps.size>=4)this.maps.delete(this.maps.keys().next().value)
      this.maps.set(s.ground,terrain(s,this.art,this.original))
@@ -267,7 +285,8 @@ export class Field{
    const passed=!!entry&&age>=entry.last,impact=entry?age-entry.last:-100
    const local=r?.before||s,land=passed?r.after:local
    const active=local.side,a=r?.a||plan
-   const zoomOut=entry?clamp((92-entry.apex)/780,0,.45)*Math.min(smooth((age-entry.warm+.15)/.79),1-smooth((impact+.28)/.81)):0
+   const world=this.world&&!this.legacy&&!this.world.lost?this.world:null
+   const zoomOut=!world&&entry?clamp((92-entry.apex)/780,0,.45)*Math.min(smooth((age-entry.warm+.15)/.79),1-smooth((impact+.28)/.81)):0
    const zoom=1-zoomOut
    const each=entry?entry.impacts.map(k=>age-k):[]
    const delta=this.feedback?each.reduce((k,q)=>k+(q>=0?Math.cos(q*119)*Math.exp(-q*13):0),0):0
@@ -276,13 +295,16 @@ export class Field{
    const small=w/h<1.1,thin=h<343
    const scale=Math.min(w/1266,h/(thin?565:587))*zoom
    this.scale=scale
-   this.offX=(w-1280*scale)*.5+shake-jolt
-   this.offY=h*(small?.54:.535)-295*scale+zoomOut*(h*.16)+shake*.61
-   sky(c,this.art,w,h,t,local)
+   this.offX=(w-1280*scale)*.5+(world?0:shake-jolt)
+   this.offY=h*(small?.54:.535)-295*scale+zoomOut*(h*.16)+(world?0:shake*.61)
+   if(world)c.clearRect(0,0,w,h)
+   else sky(c,this.art,w,h,t,local)
    c.save();c.translate(this.offX,this.offY);c.scale(scale,scale)
    c.lineJoin='round';c.lineCap='round'
-   scenery(c,this.art,land,t)
-   c.drawImage(this.mount(land),0,0,1280,708)
+   if(!world){
+     scenery(c,this.art,land,t)
+     c.drawImage(this.mount(land),0,0,1280,708)
+   }
    const canPlace=a&&(r||!costReason(local,a)||a.fly)
    const pos=r?.launch||(canPlace?origin(local,a):local[active])
    const fly=!!a?.fly,warpAge=fly?(r?age:this.warpStart==null?2:ambient-this.warpStart):0
@@ -290,13 +312,15 @@ export class Field{
    const dest=fly?pos:local[active]
    const pickup=cacheAt(local,pos.deck,pos.x)
    if(this.selecting)selectLand(c,local,this.hover,t)
-   supplies(c,land,t,(moved||(!fly&&r&&age>entry.warm))?pickup?.id:null)
+   const ignored=(moved||(!fly&&r&&age>entry.warm))?pickup?.id:null
+   if(world)world.begin(this,land,t,ignored)
+   else supplies(c,land,t,ignored)
    if(fly)warp(c,local[active],dest,warpAge,active==='blue')
    const arrived=fly?warpAge-.77:r&&a.move?age-entry.warm:-2
    if(pickup&&arrived>=0&&arrived<1.21){
      c.save();c.globalAlpha=clamp((1.21-arrived)*3,0,1)
      const heal=Math.min(90,1000-local[active].hp)
-     outlined(c,(heal?'生命 +'+heal+'   ':'')+'能量 +18',pos.x,pos.y-98-32*easeOut(arrived),20,'#9bffb3','#063346',5)
+     outlined(c,(heal?'生命 +'+heal+'   ':'')+(local.version===3?'行动点 +'+(r?.bill?.refund??15):'能量 +18'),pos.x,pos.y-98-32*easeOut(arrived),20,'#9bffb3','#063346',5)
      c.restore()
    }
    const facing=moved?pos.d:face(local)
@@ -328,8 +352,9 @@ export class Field{
      const light=r&&selected&&age<entry.fire?clamp((age-entry.warm)/.67,0,1):0
      const body=selected&&fly?(moved?smooth((warpAge-.54)/.23):1-smooth((warpAge-.12)/.22)):1
      pilot(c,this.art,side,{x,y,angle,selected,facing:selected?facing:-facing,hover:!r||age<entry.fire,guard:shield,burn:land[side].hp<320&&!falling,
-       recoil,jump:Math.sin(jump*Math.PI),hurt,power:a.power,lit:light,drop,shake:Math.sin(impact*53)*hurt*9,alpha:body*(1-drop**3)},t)
+       recoil,jump:Math.sin(jump*Math.PI),hurt,power:a.power,lit:light,drop,shake:Math.sin(impact*53)*hurt*9,alpha:body*(1-drop**3)},t,world)
    }
+   if(world)world.present()
    if(!r&&guideEnabled&&!this.selecting&&(!fly||warpAge>.77))guide(c,local,a,t,this.preview)
    if(r){
      const m=r.shots[Math.floor(r.shots.length/2)]
@@ -337,6 +362,14 @@ export class Field{
      for(let i=0;i<r.shots.length;i++){
        const p=r.shots[i]
        missile(c,p,flight,a.gun,i)
+       if(world&&flight>=0&&flight<=p.time){
+         const [x,y]=point(p.path,flight),edge=(38-this.offY)/scale
+         if(y<edge){
+           const cx=clamp(x,60,1220)
+           shape(c,[cx-9,edge+10,cx,edge-4,cx+9,edge+10],GUNS[a.gun].color,'#fff',1.5)
+           outlined(c,'↑ '+Math.ceil(edge-y),cx,edge+32,15,'#fff','#203456',4)
+         }
+       }
        explosion(c,p,each[i],a.gun,local.seed+local.turn*71+i*211)
      }
      if(r.metrics.breach>0&&!r.enemy.lost&&impact>=0&&impact<1.2){

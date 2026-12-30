@@ -1,0 +1,146 @@
+[
+  {
+    "id": "bastion-2007-A",
+    "builtIn": true,
+    "game": "arc",
+    "map": "bastion",
+    "seed": 2007,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "fall",
+      "turn": 7
+    }
+  },
+  {
+    "id": "mage-223-A",
+    "builtIn": true,
+    "game": "lane",
+    "map": "mage",
+    "seed": 223,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "kills",
+      "time": 229.16
+    }
+  },
+  {
+    "id": "bastion-2007-B",
+    "builtIn": true,
+    "game": "arc",
+    "map": "bastion",
+    "seed": 2007,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "ko",
+      "turn": 7
+    }
+  },
+  {
+    "id": "rift-547-A",
+    "builtIn": true,
+    "game": "arc",
+    "map": "rift",
+    "seed": 547,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "ko",
+      "turn": 7
+    }
+  },
+  {
+    "id": "rift-547-B",
+    "builtIn": true,
+    "game": "arc",
+    "map": "rift",
+    "seed": 547,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "ko",
+      "turn": 5
+    }
+  },
+  {
+    "id": "harbor-421-A",
+    "builtIn": true,
+    "game": "arc",
+    "map": "harbor",
+    "seed": 421,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "ko",
+      "turn": 5
+    }
+  },
+  {
+    "id": "harbor-421-B",
+    "builtIn": true,
+    "game": "arc",
+    "map": "harbor",
+    "seed": 421,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "ko",
+      "turn": 5
+    }
+  },
+  {
+    "id": "ridge-437-A",
+    "builtIn": true,
+    "game": "arc",
+    "map": "ridge",
+    "seed": 437,
+    "players": {
+      "blue": "Codex",
+      "red": "Gemini Neon"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "ko",
+      "turn": 5
+    }
+  },
+  {
+    "id": "ridge-437-B",
+    "builtIn": true,
+    "game": "arc",
+    "map": "ridge",
+    "seed": 437,
+    "players": {
+      "blue": "Gemini Neon",
+      "red": "Codex"
+    },
+    "result": {
+      "winner": "blue",
+      "reason": "ko",
+      "turn": 5
+    }
+  }
+]

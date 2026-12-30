@@ -1,0 +1,86 @@
+import {statSync,realpathSync,createReadStream} from 'node:fs'
+import {extname,join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {arena} from './matches.mjs'
+import {example,profile} from './agents.mjs'
+const root=fileURLToPath(new URL('../',import.meta.url))
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.wav':'audio/wav','.png':'image/png'}
+function reply(res,status,body){
+ if(res.destroyed||res.writableEnded)return
+ res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'})
+ res.end(JSON.stringify(body))
+}
+function failure(code,message){throw Object.assign(Error(message),{code})}
+async function read(req){
+ if(req.method!=='POST')failure(405,'请使用 POST')
+ if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))failure(415,'仅支持 JSON')
+ const parts=[]
+ let length=0
+ for await(const chunk of req){
+   if((length+=chunk.length)>192*1024)failure(413,'请求过大')
+   parts.push(chunk)
+ }
+ try{return JSON.parse(Buffer.concat(parts).toString('utf8')||'{}')}catch{failure(400,'JSON 格式错误')}
+}
+export function platform(){
+ const matches=arena()
+ async function api(req,res,name){
+   try{
+     if(req.headers['sec-fetch-site']==='cross-site')failure(403,'请从本机评测平台访问')
+     if(name==='agents/alpha'||name==='agents/beta'){
+       const input=await read(req)
+       try{return reply(res,200,example(+(name==='agents/beta'),input))}
+       catch{failure(422,'示例接口需要指定游戏和当前战场')}
+     }
+     if(name==='api/matches'){
+       const body=await read(req)
+       try{return reply(res,201,matches.create(body))}catch(e){failure(400,e.message)}
+     }
+     const path=/^api\/matches\/([0-9a-f]{24})(?:\/(tape|stop|retry|pause|resume))?$/.exec(name)
+     if(!path)failure(404,'接口不存在')
+     const m=matches.access(path[1],req.headers.authorization)
+     if(!m)failure(404,'对局已过期或访问凭证不正确')
+     if(req.method==='GET'&&!path[2])return reply(res,200,m.snapshot())
+     if(req.method==='GET'&&path[2]==='tape'){
+       if(!m.tape)failure(409,'本局尚未结算')
+       return reply(res,200,m.tape)
+     }
+     const b=await read(req)
+     if(path[2]==='stop')m.close('stopped')
+     else if(path[2]==='retry'&&m.phase==='retry'&&!m.busy){
+       // Reconnect only failed seats. No half-applied turn or call to a successful opponent.
+       const replacements={}
+       for(const k of ['blue','red'])if(m.stats[k].error&&b?.[k]){
+         try{replacements[k]=profile({...b[k],name:m.players[k]},k)}catch(e){failure(400,e.message)}
+       }
+       Object.assign(m.seats,replacements)
+       void m.run()
+     }else if(path[2]==='pause'&&m.phase==='thinking'&&m.game==='arc')m.pause=true
+     else if(path[2]==='resume'&&m.phase==='paused')void m.run()
+     else failure(409,'此时不能执行该操作')
+     reply(res,200,m.snapshot())
+   }catch(e){reply(res,Number.isInteger(e.code)?e.code:400,{error:Number.isInteger(e.code)?e.message:'无法处理请求'})}
+ }
+ function handle(req,res,name){
+   if(name.startsWith('api/')||name.startsWith('agents/')){void api(req,res,name);return true}
+   if(!['GET','HEAD'].includes(req.method))return false
+   if(!name)name='index.html'
+   let rel
+   if(/^(index\.html|[a-zA-Z0-9_-]+\.(css|webp|js|svg)|showcase\/[\w-]+\.json)$/.test(name))rel='Platform/web/'+name
+   else if(/^arc\/(src|art|sfx)\/[\w.-]+\.(js|webp|wav)$/.test(name))rel='ArcBench/public/'+name.slice(4)
+   else if(/^arc\/src\/v1\/[a-z]+\.js$/.test(name))rel='ArcBench/public/'+name.slice(4)
+   else if(name==='arc/shared/sculpt.js')rel='LaneBench/public/src/sculpt.js'
+   else if(/^arc\/vendor\/three\.(module|core)\.min\.js$/.test(name))rel='LaneBench/public/'+name.slice(4)
+   else if(/^art\/[\w-]+\.webp$/.test(name))rel='LaneBench/public/'+name
+   else return false
+   const f=join(root,rel),type=mime[extname(f)]
+   const fail=()=>{res.writeHead(404);res.end();return true}
+   if(!type||!statSync(f,{throwIfNoEntry:false})?.isFile()||realpathSync(f)!==f)return fail()
+   res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'})
+   if(req.method==='HEAD')res.end()
+   else createReadStream(f).on('error',()=>res.destroy()).pipe(res)
+   return true
+ }
+ handle.close=()=>matches.close()
+ return handle
+}

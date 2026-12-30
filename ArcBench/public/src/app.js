@@ -1,7 +1,7 @@
-import {GUNS,ARENAS as MAPS,DEFAULTS,create,resolve,record,replay,summary,price,costReason,facts,origin,face,clamp,other} from './engine.js'
+import {GUNS,ARENAS as MAPS,DEFAULTS,createLive,AP,budget,resolve,record,replay,costReason,origin,face,clamp,other} from './engine.js'
 import {linkedReplay,attachedBooks,saveBook} from './linked.js'
 import {compile,describe} from './strategy.js'
-import {nearestLanding,TACTICS,levelNames,FLIGHT_COST} from './islands.js'
+import {nearestLanding,TACTICS,levelNames} from './islands.js'
 import {landingInfo} from './flight.js'
 import {Field} from './view.js'
 import {timeline,sequence,current} from './timeline.js'
@@ -14,7 +14,8 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const tag=(k,x)=>'<b class="'+k+'Text">'+esc(x)+'</b>'
 const get=async path=>{const r=await fetch(path);if(!r.ok)throw Error('无法载入 '+path);return r.json()}
 const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
-const roles={codex:'Codex',neon:'Gemini Neon',human:'手动控制'}
+const roles={alpha:'疾风 · 练习',beta:'岩甲 · 练习',human:'手动控制'}
+const oldNames={codex:'Codex',neon:'Gemini Neon'}
 const keys=['blue','red']
 const sideTitle=k=>k==='blue'?'蓝方':'红方'
 const modeIcon=k=>k==='human'?'target':'bot'
@@ -23,12 +24,12 @@ const chips=(id,name,primary=false,ic='')=>'<button class="'+(primary?'primary':
 const dice='<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 8h.1M8 16h.1M16 16h.1M12 12h.1" stroke-width="3"/></svg>'
 const modal=$('modal'),menu=$('menu'),field=new Field($('field')),audio=new Effects()
 const ai=new Worker('/src/agent.js',{type:'module'})
-const books={},oldBooks={},catalog={},bookLoaded=new Set()
+const books={},oldBooks={},catalog={}
 const params=new URLSearchParams(location.search)
-let cfg={...DEFAULTS,map:'bastion',seed:2007},players={},initial,s,phase='setup',entry=null,list=[],tape=null,elapsed=0,duration=0
+let cfg={...DEFAULTS,map:'bastion',seed:2007,blue:'alpha',red:'beta'},players={},initial,s,phase='setup',entry=null,list=[],tape=null,elapsed=0,duration=0
 let playing=false,speed=1,ambient=0,last=0,request=0,job=null,cursor=0,customAction,manual={}
 let sound=true,labels=true,menuFrom,noticeTimer,drag=false,hold=0,holdStart=0
-let historyType='matches',historyMap='all',historyPage=0
+let historyType='local',historyMap='all',historyPage=0
 const seedValue=n=>clamp(Math.round(Number(n)||1),1,2147483647)
 const defaults=()=>({angle:36,power:85,gun:'shell',guard:false,move:0})
 const isReplay=()=>!!tape
@@ -36,7 +37,7 @@ const isHuman=()=>phase==='aim'&&!tape
 const isRunning=()=>phase!=='setup'&&phase!=='done'
 const makeRoster=()=>Object.fromEntries(keys.map(k=>[k,displayName(cfg,k)]))
 const library=()=>tape?.tactics||(tape?.version===1?oldBooks:books)
-const actor=side=>tape?.tactics?side:Object.keys(books).find(k=>roles[k]===players[side])
+const actor=side=>tape?.version===3?null:tape?.tactics?side:Object.keys(books).find(k=>oldNames[k]===players[side])
 const getRule=(side,a)=>library()[actor(side)]?.rules[a?.node]
 const getEvents=()=>list.filter(p=>elapsed>=p.at+p.last)
 const story={ko:'击破对方炮车',fall:'击穿岩层，对方坠落',hp:'回合结束，剩余生命领先',draw:'双方生命相同'}
@@ -77,7 +78,7 @@ function wipe(){
 }
 function setup(patch={}){
  wipe();cfg={...cfg,...patch};players=makeRoster()
- initial=s=create(cfg);phase='setup';field.reset(s)
+ initial=s=createLive(cfg);phase='setup';field.reset(s)
  manual={blue:defaults(),red:defaults()}
  customAction=defaults()
  $('seed').value=cfg.seed
@@ -92,11 +93,20 @@ function hud(state){
    $(player).innerHTML='<i class="avatar"></i><div class="hudData"><div class="identity"><b>'+esc(who)+'</b><small id="'+side+'Life"></small></div><div class="hp"><i id="'+side+'HP"></i></div><div class="energyline"><b>'+icon('bolt',12)+'<span id="'+side+'Power"></span></b><div class="energy"><i id="'+side+'Energy"></i></div><small id="'+side+'Shield"></small></div></div>'
   }
   $(player).classList.toggle('active',side===s.side&&!s.result)
-  $(player).title=heroName(side)+' · '+(actor(side)?'查看行为书':'查看操作')
+  $(player).title=heroName(side)+' · '+(actor(side)?'查看旧版行为书':'查看操作')
   $(side+'Life').textContent=innerWidth<=515?p.hp:p.hp+' / 1000'
   $(side+'HP').style.width=p.hp/10+'%'
-  $(side+'Power').textContent=p.energy
-  $(side+'Energy').style.width=p.energy+'%'
+  let shownAP=p.ap
+  if(s.version===3&&side===s.side&&state===s&&!s.result){
+    const a=entry?.r.a||customAction
+    const bill=budget(s,a)
+    const tm=entry?elapsed-entry.at:0
+    if(isHuman()||entry&&tm>=entry.warm)shownAP=bill.start-bill.movement+bill.refund-bill.guard
+    if(entry&&tm>=entry.fire)shownAP=bill.left
+  }
+  $(side+'Power').textContent=s.version===3?Math.max(0,shownAP)+' AP':p.energy
+  $(side+'Energy').style.width=(s.version===3?Math.max(0,shownAP):p.energy)+'%'
+  $(side+'Energy').parentElement.title=s.version===3?'本回合可用行动点，每次轮到自己恢复至 100 AP':'旧版能量'
   const shownShield=entry&&elapsed-entry.at>=entry.warm&&side===entry.side&&entry.r.a.guard?125:p.shield
   html(side+'Shield',shownShield?icon('hero',13)+shownShield:'')
   $(side+'Shield').hidden=!shownShield
@@ -119,22 +129,24 @@ function cockpit(a){
   const btn=$('gun-'+k)
   btn.classList.toggle('active',k===a.gun)
   btn.setAttribute('aria-pressed',String(k===a.gun))
-  btn.disabled=!manual
+  const blocked=budget(s,{...a,gun:k}).left<0
+  btn.disabled=!manual||blocked&&k!==a.gun
+  btn.classList.toggle('dear',blocked)
  }
  $('guard').classList.toggle('on',a.guard);$('guard').setAttribute('aria-pressed',String(a.guard))
- $('guard').disabled=!manual
+ $('guard').disabled=!manual||(!a.guard&&budget(s,{...a,guard:true}).left<0)
  const me=s[s.side],flying=!!a.fly||field.selecting
- const hint=me.lock?'飞行冷却中，下次行动恢复':me.energy<FLIGHT_COST?'能量不足，飞行需要 24 点':'瞬移到另一座平台 · T'
+ const hint='消耗 '+AP.fly+' AP，瞬移到另一座平台 · T'
  const btn=$('flight')
  btn.classList.toggle('on',flying)
  btn.setAttribute('aria-pressed',String(flying))
- btn.disabled=!manual||!!me.lock||me.energy<FLIGHT_COST
+ btn.disabled=!manual||me.ap<AP.fly
  btn.title=field.selecting?'取消飞行 · Esc':a.fly&&manual?'重选落点 · T，取消 · Esc':hint
- $('flightTitle').textContent=field.selecting?'取消':a.fly&&manual?'重选':me.lock?'冷却':'飞行'
- $('flightPrice').textContent=me.lock?'1 回合':FLIGHT_COST
+ $('flightTitle').textContent=field.selecting?'取消':a.fly&&manual?'重选':'飞行'
+ $('flightPrice').textContent=AP.fly
  if(manual){
    $('play').disabled=!!bad||field.selecting
-   $('play').title=bad||'发射 · 剩余能量 '+(s[s.side].energy-price(a))
+   $('play').title=bad||'发射后剩余 '+budget(s,a).left+' AP'
    $('move').title='正数向敌方移动，负数后撤'
  }
 }
@@ -169,22 +181,26 @@ function renderUI(){
    html('pauseReplay',icon(done?'reset':playing?'pause':'play',18))
    html('replaySpeed',speed+'×'+icon('down',14))
  }
+ html('books',isReplay()&&s.version!==3?icon('book',17)+'旧版行为书':icon('bot',17)+'接入 Agent')
  const rule=getRule(s.side,a)
  const who=tag(s.side,players[s.side])
  const node=$('liveLabel')
  node.hidden=done||ready||landOpen||!labels&&!isHuman()
  let text=''
- if(isHuman())text=costReason(s,a)||('耗能 '+price(a)+' / '+s[s.side].energy+(s[s.side].lock?' · 下一次行动可飞行':' · T 飞行，拖动瞄准，空格发射'))
- else if(entry)text=(rule?rule.label+' · ':'')+describe(a)+(entry.r.metrics.pickup?' · 补给':'')
+ if(isHuman())text=costReason(s,a)||(apText(budget(s,a))+' · T 飞行，空格发射')
+ else if(entry)text=(rule?rule.label+' · ':'')+describe(a)+(s.version===3?' · '+apText(entry.r.bill):entry.r.metrics.pickup?' · 补给':'')
  else if(phase==='plan')text='正在选择弹道'
  if(!node.hidden)html('liveLabel',who+'<span>'+esc(text)+'</span>')
  node.title=rule?'查看当前行为分支':'查看操作说明'
  if(!$('feed').hidden)refreshLog()
  if($('liveRule'))highlight()
 }
+function apText(b){
+ return '本回合 '+b.total+' / '+b.start+' AP · 余 '+b.left
+}
 function refreshLog(){
  const done=getEvents().reverse()
- html('feed',done.length?done.map(({r})=>'<div><em class="gold">'+r.before.turn+'</em><div><b>'+tag(r.before.side,players[r.before.side])+' · '+esc(GUNS[r.a.gun].name)+'　'+r.enemy.lost+' 伤害</b><small>'+esc(describe(r.a))+'</small><p>'+esc(getRule(r.before.side,r.a)?.label||'手动操作')+'</p></div></div>').join(''):'本局还没有炮击记录')
+ html('feed',done.length?done.map(({r})=>'<div><em class="gold">'+r.before.turn+'</em><div><b>'+tag(r.before.side,players[r.before.side])+' · '+esc(GUNS[r.a.gun].name)+'　'+r.enemy.lost+' 伤害</b><small>'+esc(describe(r.a))+'</small><p>'+esc(r.bill?apText(r.bill):getRule(r.before.side,r.a)?.label||'手动操作')+'</p></div></div>').join(''):'本局还没有炮击记录')
 }
 function choose(){
  field.cancelPick()
@@ -194,14 +210,13 @@ function choose(){
  if(mode==='human'){
    phase='aim';playing=false
    customAction={...manual[s.side],move:0,guard:false}
-   if(price(customAction)>s[s.side].energy)customAction.gun='shell'
+   if(costReason(s,customAction))customAction.gun='shell'
    renderUI()
    return
  }
  phase='plan';customAction=defaults();job=null
  const id=++request
- ai.postMessage({id,state:s,name:mode,book:bookLoaded.has(mode)?undefined:books[mode]})
- bookLoaded.add(mode)
+ ai.postMessage({id,state:s,name:mode})
  renderUI()
 }
 ai.onmessage=({data})=>{
@@ -265,7 +280,7 @@ function endCard(){
  '<h2>'+(r.winner==='draw'?'平局':tag(r.winner,players[r.winner])+' 获胜')+'</h2><p>'+eventsFor(r)+' · '+r.turn+' 回合 · '+MAPS[s.map]+'</p>'+
  '<div class="scoreRow"><small>参赛方</small><span>剩余生命</span><span>命中轮次</span><span>总伤害</span></div>'+
  keys.map(k=>'<div class="scoreRow">'+tag(k,players[k])+'<span>'+s[k].hp+'</span><span>'+s[k].hits+' / '+s[k].fired+'</span><span>'+s[k].dealt+'</span></div>').join('')+
- (s.version===2?'<p>飞行 '+(s.blue.flights+s.red.flights)+' 次　补给 '+(s.blue.pickups+s.red.pickups)+' 次　击落 '+(s.blue.descents+s.red.descents)+' 次</p>':'')+
+ (s.version>=2?'<p>飞行 '+(s.blue.flights+s.red.flights)+' 次　补给 '+(s.blue.pickups+s.red.pickups)+' 次　击落 '+(s.blue.descents+s.red.descents)+' 次</p>':'')+
  '<div class="tabs">'+chips('exportEnd','导出',false,'save')+chips('again','看回放')+chips('new',isReplay()?'回炮战台':'再来一局',true)+'</div></div>'
  $('dismiss').onclick=()=>end.hidden=true
  $('new').onclick=()=>setup()
@@ -278,7 +293,11 @@ function download(t){
  a.href=url;a.download='ArcBench-'+t.map+'-'+t.seed+'-'+t.actions.length+'.json';a.click()
  setTimeout(()=>URL.revokeObjectURL(url),2200)
 }
-function load(data,auto=true){
+async function load(data,auto=true){
+ if(data.version!==3&&!data.tactics){
+   const lib=data.version===1?oldBooks:books
+   await Promise.all(['codex','neon'].map(async k=>lib[k]??=await get((data.version===1?'/classic':'')+'/strategies/'+k+'.json')))
+ }
  attachedBooks(data,compile)
  const {rounds}=replay(data)
  if(!rounds.length)throw Error('回放中没有动作')
@@ -318,7 +337,7 @@ function advance(dt){
      }
    }else if(s.result)finish()
    else choose()
- }else if(isReplay()||[entry.warm,entry.last].some(t=>previous-entry.at<t&&time>=t))renderUI()
+ }else if(isReplay()||[entry.warm,entry.fire,entry.last].some(t=>previous-entry.at<t&&time>=t))renderUI()
 }
 function frame(ms){
  const dt=clamp((ms-last)/1000,0,.085)
@@ -374,9 +393,12 @@ $('sound').onclick=async()=>{
  await audio.enable(sound)
  if(sound)audio.cue('latch')
 }
-$('weapons').innerHTML=Object.entries(GUNS).map(([k,v])=>'<button class="weapon" id="gun-'+k+'" title="'+v.name+' · '+v.damage+(v.count===3?' × 3':'')+' 最大伤害 · 挖坑 '+v.dig+'"><i class="ammo '+k+'"></i><span>'+v.name+'</span><small>'+v.cost+'</small></button>').join('')
+$('weapons').innerHTML=Object.entries(GUNS).map(([k,v])=>'<button class="weapon" id="gun-'+k+'" title="'+v.name+' · '+v.damage+(v.count===3?' × 3':'')+' 最大伤害 · 挖坑 '+v.dig+'"><i class="ammo '+k+'"></i><span>'+v.name+'</span><small>'+AP[k]+'</small></button>').join('')
 function aim(key,val){
  if(!isHuman()||key==='move'&&(customAction.fly||field.selecting))return
+ if(['gun','guard'].includes(key)&&budget(s,{...customAction,[key]:val}).left<0&&!(key==='guard'&&!val)){
+   say('本回合行动点不足，请先调整位移或弹种');return
+ }
  customAction[key]=val
  if(['gun','guard'].includes(key)&&sound)audio.cue('latch',.8,1.16)
  renderUI()
@@ -386,8 +408,9 @@ for(const key of ['angle','power','move'])$(key).oninput=()=>aim(key,+$(key).val
 $('guard').onclick=()=>aim('guard',!customAction.guard)
 function landingHud(){
  const a=customAction
- $('landTitle').textContent=field.selecting?'选择落点 · 飞行耗能 24':costReason(s,a)||'已选'+levelNames[a.fly.deck]+' · 耗能 '+price(a)+' / '+s[s.side].energy+' · 瞄准后发射'
- $('landInfo').textContent=landingInfo(s,field.selecting?field.hover:a.fly)
+ const b=budget(s,a)
+ $('landTitle').textContent=field.selecting?'点击亮起的平台 · 飞行 −40 AP':costReason(s,a)||'飞行 −40'+(b.refund?' · 补给 +'+b.refund:'')+(b.guard?' · 开盾 −25':'')+' · 发射前 '+(100-b.movement+b.refund-b.guard)+' AP'
+ $('landInfo').textContent=field.selecting?landingInfo(s,field.hover):levelNames[a.fly.deck]+' · '+GUNS[a.gun].name+' −'+b.weapon+' · 发射后余 '+b.left+' AP'
 }
 function cancelFlight(){
  if(!isHuman())return
@@ -398,7 +421,7 @@ function selectFlight(){
  if(!isHuman())return
  if(field.selecting)return cancelFlight()
  const me=s[s.side]
- if(me.lock||me.energy<FLIGHT_COST){say($('flight').title);return}
+ if(me.ap<AP.fly){say($('flight').title);return}
  drag=false;hold=0
  field.cancelPick();field.selecting=true
  field.canvas.classList.add('selecting')
@@ -419,11 +442,11 @@ function teleport(e){
  if(!p||p.error){say(p?.error||'请点选亮起的岩层');return}
  field.cancelPick()
  customAction.fly={x:p.x,deck:p.deck}
- if(price(customAction)>s[s.side].energy){
+ if(budget(s,customAction).left<0){
    const changes=[]
    if(customAction.guard){customAction.guard=false;changes.push('关闭护盾')}
-   if(price(customAction)>s[s.side].energy){customAction.gun='shell';changes.push('改用榴弹')}
-   say('飞行预留 24 能量，已'+changes.join('并'))
+   if(budget(s,customAction).left<0){customAction.gun='shell';changes.push('改用榴弹')}
+   say('飞行预留 40 AP，已'+changes.join('并'))
  }
  field.warpStart=ambient
  if(sound){
@@ -434,7 +457,7 @@ function teleport(e){
  renderUI()
 }
 function trialFlight(){
- setup({blue:'human',red:cfg.red==='human'?'neon':cfg.red,seed:stoSeed()})
+ setup({blue:'human',red:cfg.red==='human'?'beta':cfg.red,seed:stoSeed()})
  choose();selectFlight()
 }
 $('trialFlight').onclick=trialFlight
@@ -498,21 +521,17 @@ document.addEventListener('keyup',e=>{
 })
 window.addEventListener('blur',()=>{hold=0;drag=false})
 async function init(){
- const waiting=Promise.all(['codex','neon'].flatMap(k=>[
-   get('/strategies/'+k+'.json').then(b=>books[k]=b),
-   get('/classic/strategies/'+k+'.json').then(b=>oldBooks[k]=b)
- ]))
- await Promise.all([waiting,field.ready])
+ await field.ready
  setup({map:Object.hasOwn(MAPS,params.get('map'))?params.get('map'):cfg.map,seed:seedValue(params.get('seed')||cfg.seed)})
  const q=params.get('match')
  if(location.hash.startsWith('#duel=')){
-   load(await linkedReplay(512*1024),params.get('paused')!=='1')
+   await load(await linkedReplay(512*1024),params.get('paused')!=='1')
  }else if(q){
    if(!/^(harbor|ridge|rift|bastion)-[0-9]+-[AB]\.json$/.test(q))throw Error('回放编号无效')
    if([.5,1,1.5,2,4].includes(+params.get('speed')))speed=+params.get('speed')
    const set=params.get('set')
    const dir=set==='challenge'?'challenge':set==='classic'?'classic/matches':set==='classic-extended'?'classic/holdout':set==='holdout'?'holdout':'matches'
-   load(await get('/'+dir+'/'+q),params.get('paused')!=='1')
+   await load(await get('/'+dir+'/'+q),params.get('paused')!=='1')
    const turn=Number(params.get('turn'))
    if(Number.isInteger(turn)&&turn>=1&&turn<=list.length)seek(list[turn-1].at)
  }else if(params.get('flight')==='1')trialFlight()
@@ -530,16 +549,16 @@ function how(){
  dialog('浮空炮手 · 玩法',
   '<h3>击破炮车，或让对方坠出浮岛</h3><p>双方各有 1000 生命，蓝方先手。上方箭头是风吹向的方向。可以直接命中车身，也可以击穿对方脚下的岩层。24 回合未分胜负时，剩余生命多的一方获胜。生命相同则平局。</p>'+
   '<h3>四张战场</h3><p>流云港的高台控制中央通道。风车岭能从山峰上攻击谷底。断桥湾的外侧桥下方可能是深渊。双闸要塞的出生点被岩顶和城墙包住，先飞到外翼或轰开缺口再攻击。</p>'+
-  '<h3>飞行与补给</h3><p>点「试玩飞行」，或在自己的回合按 T。点发光的岩层就能瞬移，开炮前可以重新选点或按 Esc 撤回。消耗 24 能量，冷却自己的下一次行动。可跨越深渊或绕到背后，炮口会自动转向。落点须离敌人至少 110 像素，飞行当回合不能短跳。</p>'+
-  '<p>绿色补给箱恢复至多 90 生命，回合结束再补 18 能量。顶棚可以挡炮，也会拦住自己的炮弹。击穿悬桥会把炮车打落到下一层，落下时会受伤。下方是深渊时直接出局。</p>'+
+  '<h3>飞行与补给</h3><p>点「试玩飞行」，或在自己的回合按 T。点发光的岩层就能瞬移，开炮前可以重新选点或按 Esc 撤回。每次消耗 40 点行动点（AP），连续两个回合都可以飞行。可跨越深渊或绕到背后，炮口会自动转向。落点须离敌人至少 110 像素，飞行当回合不能短跳。</p>'+
+  '<p>绿色补给箱恢复至多 90 生命，落地先返还最多 15 AP，总量不超过 100。顶棚可以挡炮，也会拦住自己的炮弹。击穿悬桥会把炮车打落到下一层，落下时会受伤。下方是深渊时直接出局。</p>'+
   '<h3>手动开火</h3><p>开局前将一方或双方切换为「手动控制」。在战场上拖动调整仰角和力度，虚线提示前半段轨迹。轻点空格按当前力度开火，长按后松开可蓄力发射。也可以直接点击发射。</p>'+
   '<div class="card"><p>← / → 移动，↑ / ↓ 调整仰角，Q / E 减小或加大力度，1 到 4 切换弹种，F 开盾。位移滑块正值向对方跳，负值远离。</p>'+
-  '<p>位移每 4 像素耗能 1，最多 88 像素。开盾耗能 22，抵挡下一轮最多 125 点爆炸伤害。落差超过 38 会受伤，护盾无法防止坠落。</p></div>'+
-  '<h3>能量与武器</h3><p>初始 48 点，开火后恢复 30 点。受到对方伤害后额外恢复 14 点。能量上限为 100。</p>'+
-  Object.entries(GUNS).map(([k,g])=>'<div class="statsGrid"><i class="ammo '+k+'"></i><div><b class="gold">'+g.name+'</b>　耗能 '+g.cost+'<br>最大伤害 '+g.damage+(g.count===3?' × 3':'')+'　爆炸半径 '+g.r+'　挖坑半径 '+g.dig+'</div></div>').join('')+
-  '<h3>双方 AI 怎么出招</h3><p>Codex 子智能体与 Gemini Neon High 分别提交行为书。每回合运行第一个可用分支，在分支给出的弹种、移动和角度范围内最多试射 4800 次，按作者自己的评分权重开火。点击头像或场上决策条可以查看当前分支。</p>',
-  chips('openBooks','查看行为书',false,'book')+chips('howOK','返回',true))
- $('openBooks').onclick=()=>showBook()
+  '<p>短跳每 4 像素用 1 AP，最多 88 像素。开盾消耗 25 AP，抵挡下一轮最多 125 点爆炸伤害。落差超过 38 会受伤，护盾无法防止坠落。</p></div>'+
+  '<h3>本回合的行动点</h3><p>每次轮到自己时恢复到 100 AP，剩余点数不结转。移动、开盾、发射合计不能超支。飞行加开盾再发射榴弹共用 95 AP。超载炮需要 85 AP，飞行后无法使用。</p>'+
+  Object.entries(GUNS).map(([k,g])=>'<div class="statsGrid"><i class="ammo '+k+'"></i><div><b class="gold">'+g.name+'</b>　'+AP[k]+' AP<br>最大伤害 '+g.damage+(g.count===3?' × 3':'')+'　爆炸半径 '+g.r+'　挖坑半径 '+g.dig+'</div></div>').join('')+
+  '<h3>逐回合决策</h3><p>炮战台用于手动或本地练习。点「接入 Agent」在平台上配置双方 Endpoint。每次轮到一方，裁判发送当前状态，只接受该回合的一次行动。超时或动作无效时可以重试，不会自动代打。历史行为书仅用于旧版回放。</p>',
+  chips('openBooks','接入 Agent',false,'bot')+chips('howOK','返回',true))
+ $('openBooks').onclick=connectAgents
  $('howOK').onclick=()=>modal.close()
 }
 $('how').onclick=how
@@ -548,8 +567,8 @@ function settings(){
  const tick=(id,active,label,desc)=>'<label class="setting"><span>'+label+'<small>'+desc+'</small></span><input type="checkbox" id="'+id+'" '+(active?'checked':'')+'></label>'
  dialog('对战设置','<div class="settingsGrid"><label>战场<select id="newMap"'+locked+'>'+Object.entries(MAPS).map(([k,v])=>'<option value="'+k+'" '+(s.map===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>地图种子<input type="number" id="newSeed" value="'+s.seed+'" min="1" max="2147483647"'+locked+'></label></div><p>'+(ready?'地图和种子共同决定地形。相同种子的风向序列一致。':'重置对局后可以修改地图和种子。')+'</p>'+
  tick('shakeOption',field.feedback,'命中震动','炮口后坐与命中时的短促震动')+
- tick('labelOption',labels,'实时决策提示','显示当前行为书分支、武器和力度')+
- tick('guideOption',field.preview,'手动练习 · 完整弹道','显示预计落点与爆炸范围，不影响 AI 决策')+
+ tick('labelOption',labels,'实时决策提示','显示当前行动点、弹种和力度')+
+ tick('guideOption',field.preview,'手动练习 · 完整弹道','显示预计落点与爆炸范围，不影响练习对手决策')+
  '<p>正式赛三张地图与额外的双闸要塞均左右对称。每局双方控制同规格炮车，先手固定为蓝方。</p>',
  chips('goHelp','查看玩法')+chips('setOK','保存设置',true))
  $('goHelp').onclick=how
@@ -578,7 +597,7 @@ function showBook(key='codex'){
  if(!Object.hasOwn(books,key))key=tape?.tactics?'blue':'codex'
  const book=books[key]
  dialog('行为书 · '+book.title,
- '<div class="tabs">'+Object.keys(books).sort().map(k=>'<button class="secondary '+(key===k?'selected':'')+'" data-booktab="'+k+'">'+(tape?.tactics?sideTitle(k)+' · '+esc(players[k]):roles[k])+'</button>').join('')+'<small>4800 次试射 / 回合</small></div><div class="card">'+
+ '<div class="tabs">'+Object.keys(books).sort().map(k=>'<button class="secondary '+(key===k?'selected':'')+'" data-booktab="'+k+'">'+(tape?.tactics?sideTitle(k)+' · '+esc(players[k]):oldNames[k])+'</button>').join('')+'<small>4800 次试射 / 回合</small></div><div class="card">'+
  book.doctrine.map(sentence=>'<p>'+esc(sentence)+'</p>').join('')+'<details><summary>基础评分权重</summary><p>'+weightText(book.weights)+'</p></details></div>'+
  '<div class="between"><b id="liveRule" data-book="'+key+'" class="gold"></b>'+chips('jump','定位当前')+'</div>'+
  book.rules.map((r,i)=>'<div class="branch" data-node="'+i+'"><i>'+String(i+1).padStart(2,'0')+'</i><div><b>'+esc(r.label)+'</b><p>'+(r.when.map(w=>'<code>'+esc(w)+'</code>').join(' ')||'默认分支')+'</p><p>'+r.packages.map(p=>GUNS[p.split('+')[0]].name+(p.includes('+')?'＋盾':'')).join('、')+'</p>'+(r.flights?.length?'<p class="gold">飞行 · '+r.flights.map(k=>TACTICS[k]).join('、')+'</p>':'')+'<small>短跳 '+(r.moves.join(' / ')||'无')+'　仰角 '+r.angle.join('° 至 ')+'°　力度 '+r.power.join(' 至 ')+'</small>'+(r.bias?'<details><summary>额外权重</summary>'+weightText(r.bias)+'</details>':'')+'</div></div>').join(''),
@@ -589,7 +608,13 @@ function showBook(key='codex'){
  $('jump').onclick=()=>modal.querySelector('.branch.run')?.scrollIntoView({behavior:'smooth',block:'center'})
  highlight()
 }
-$('books').onclick=()=>showBook(actor(s.side)||'codex')
+function connectAgents(){
+ const link=new URL('/bench/',location.origin)
+ link.port='4180'
+ link.search=new URLSearchParams({game:'arc',map:s.map,seed:s.seed}).toString()
+ location.assign(link)
+}
+$('books').onclick=()=>isReplay()&&s.version!==3?showBook(actor(s.side)||'codex'):connectAgents()
 function localHistory(){
  try{
    const items=JSON.parse(localStorage.getItem('arc-local')||'[]')
@@ -607,7 +632,7 @@ async function history(){
  const blue=filtered.filter(m=>winner(m)==='Codex').length,red=filtered.filter(m=>winner(m)==='Gemini Neon').length
  const first=filtered.filter(m=>m.score.result.winner==='blue').length
  const tab=(k,label,attr,selected)=>'<button class="secondary '+(k===selected?'selected':'')+'" data-'+attr+'="'+k+'">'+esc(label)+'</button>'
- const bar='<div class="tabs">'+Object.entries({matches:'正式 60 局',holdout:'扩测 600 局',challenge:'要塞挑战','classic/matches':'初版 60 局','classic/holdout':'初版扩测',local:'本机对局'}).map(([k,l])=>tab(k,l,'set',historyType)).join('')+'</div>'+
+ const bar='<div class="tabs">'+Object.entries({local:'本机练习',matches:'旧版正式赛',holdout:'旧版扩测',challenge:'旧版要塞','classic/matches':'初版 60 局','classic/holdout':'初版扩测'}).map(([k,l])=>tab(k,l,'set',historyType)).join('')+'</div>'+
  '<div class="tabs">'+Object.entries({all:'全部地图',...MAPS}).filter(([k])=>k==='all'||data.some(p=>p.map===k)).map(([k,v])=>tab(k,v,'filter',historyMap)).join('')+'</div>'
  const card=historyType==='local'?'<p>浏览器仅在本机保留最近 60 局已完成的对战。</p>':'<div class="card"><div class="tabScore"><strong class="blueText">Codex　'+blue+'</strong><strong class="redText">'+red+'　Gemini Neon</strong></div><div class="meterLine"><i style="width:'+(blue/Math.max(1,filtered.length)*100)+'%"></i><b></b></div><p>每个种子互换先后手。蓝方先手共赢 '+first+' / '+filtered.length+' 局。'+(historyType==='challenge'?'单独的要塞挑战，成绩不计入正式赛。':historyType.endsWith('matches')?'两名选手进程分别连接同一个本机裁判。':'固定两份行为书，用新种子在本机批量运行。')+'</p></div>'
  dialog('评测记录',bar+card+
@@ -622,7 +647,7 @@ async function history(){
  all('[data-filter]').forEach(n=>n.onclick=()=>{historyMap=n.dataset.filter;historyPage=0;history()})
  all('[data-row]').forEach(n=>n.onclick=async()=>{
    const item=shown[n.dataset.row]
-   try{load(historyType==='local'?item:await get('/'+historyType+'/'+item.file))}catch(e){modal.close();say(e.message)}
+   try{await load(historyType==='local'?item:await get('/'+historyType+'/'+item.file))}catch(e){modal.close();say(e.message)}
  })
  $('importBtn').onclick=()=>$('import').click()
 }
@@ -632,7 +657,7 @@ $('import').onchange=async()=>{
  if(!f)return
  try{
   if(f.size>512*1024)throw Error()
-  load(JSON.parse(await f.text()))
+  await load(JSON.parse(await f.text()))
  }catch{modal.close();say('无法载入，文件格式或比分校验失败')}
  $('import').value=''
 }
