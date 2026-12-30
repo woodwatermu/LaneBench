@@ -20,7 +20,7 @@ export function glow(c,x,y,r,color,alpha=1){
 }
 export function artReady(){
  return Promise.all(['aether','cliff','windmill','foxpilot','pandapilot','arsenal'].map(async key=>{
-   const img=new Image();img.src='/art/'+key+'.webp'
+   const img=new Image();img.src=new URL('../art/'+key+'.webp',import.meta.url).href
    await img.decode();return [key,img]
  })).then(Object.fromEntries)
 }

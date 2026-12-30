@@ -1,0 +1,136 @@
+import {downloadCsv} from './scores.js'
+import {games,reason,esc,fmt,icon,notice,modal,$,all} from './ui.js'
+const dbName='gamebench-local-v1',limit=40
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
+let db
+async function database(){
+ if(db)return db
+ const r=indexedDB.open(dbName,1)
+ r.onupgradeneeded=()=>r.result.createObjectStore('rounds',{keyPath:'id'})
+ db=await req(r);return db
+}
+export async function getLocal(id){
+ const db=await database()
+ return req(db.transaction('rounds').objectStore('rounds').get(id))
+}
+export async function recent(){
+ try{
+   const db=await database()
+   const list=await req(db.transaction('rounds').objectStore('rounds').getAll())
+   return list.sort((a,b)=>b.finished-a.finished).map(({tape,...row})=>row)
+ }catch{return []}
+}
+export async function keep(item){
+ const db=await database()
+ const store=()=>db.transaction('rounds','readwrite').objectStore('rounds')
+ await req(store().put(item))
+ const old=(await recent()).slice(limit)
+ for(const x of old)await req(store().delete(x.id))
+}
+async function remove(id){
+ const db=await database()
+ await req(db.transaction('rounds','readwrite').objectStore('rounds').delete(id))
+}
+export async function featured(){
+ try{const r=await fetch('./showcase/index.json')
+  if(!r.ok)return []
+  return await r.json()
+ }catch{return []}
+}
+export async function getFeatured(id){
+ const row=(await featured()).find(x=>x.id===id)
+ if(!row)throw Error('示范对局不存在')
+ const url=row.game==='arc'?'./showcase/'+id+'.json':'/matches/'+id+'.json'
+ const r=await fetch(url)
+ if(!r.ok)throw Error('示范对局无法读取')
+ return {...row,tape:await r.json()}
+}
+function name(k){return games[k].name}
+export const scoreText=t=>t.game==='arc'?t.result.turn+' 回合':fmt(t.result.time)
+export function table(list,short=false){
+ if(!list.length)return '<p class="empty">这里还没有对局。选择游戏，完成第一场评测。</p>'
+ return `<div class="rows">${list.map(x=>{
+  const victor=x.players[x.result.winner]
+  const demo=!!x.builtIn
+  const local=!x.builtIn
+  const target=demo?'?example='+x.id:'?saved='+x.id
+  const facts=(demo?x.game==='arc'?'逐回合 • 实战':'赛前战术':x.training?'本地演示':'接口对局')
+  return `<div class="entry">
+   <a href="${target}" class="entryLink">
+    <div class="mini"><img src="./${x.game}.webp" alt=""><span><b>${name(x.game)}</b><small>${games[x.game].map[x.map]} · #${x.seed}</small></span></div>
+    <div class="rivals"><b class="blue">${esc(x.players.blue)}</b><em>VS</em><b class="red">${esc(x.players.red)}</b></div>
+    <div class="meta"><span>${facts}</span><small>${scoreText(x)}</small></div>
+    <div class="winner">${icon('medal',17)}<span>${victor?esc(victor)+' 胜':'平局'}<small>${reason[x.result.reason]||''}</small></span></div>
+    <span class="watch">${icon('replay',17)}<span>回放</span></span>
+   </a>
+   ${local&&!short?`<button class="bare" data-remove="${x.id}" title="删除此条记录" aria-label="删除此条记录">${icon('trash')}</button>`:''}
+  </div>`
+ }).join('')}</div>`
+}
+export async function historyPage(){
+ const db=await recent(),samples=await featured()
+ let active=db.length?'local':'sample',which='all'
+ $('root').innerHTML=`<section class="pageIntro row">
+  <div><h1>对局记录</h1><p>本机保留最近 ${limit} 场已完成的评测。回放时不调用任何接口。</p></div>
+  <a class="btn ghost" href="./对战台.html">${icon('history')}旧版评测档案</a></section>
+  <div class="row historyTabs"><div class="pills"><button id="local">本机对局 <small>${db.length}</small></button><button id="sample">示范对局 <small>${samples.length}</small></button></div>
+  <div class="actions exportTools"><button id="csv" class="textBtn">${icon('downfile',17)}导出成绩 CSV</button>
+  <select id="filter" aria-label="筛选游戏"><option value="all">全部游戏</option><option value="arc">浮空炮手</option><option value="lane">中路对决</option></select></div></div>
+  <section id="records"></section>`
+ const show=()=>{
+   $('local').classList.toggle('active',active==='local')
+   $('sample').classList.toggle('active',active==='sample')
+   const curr=(active==='local'?db:samples).filter(x=>which==='all'||x.game===which)
+   $('records').innerHTML=(active==='sample'?tournament(curr):'')+table(curr)
+   const csv=$('csv')
+   csv.disabled=!curr.length
+   csv.onclick=async()=>{
+     csv.disabled=true
+     try{
+       const entries=await Promise.all(curr.map(x=>x.builtIn?getFeatured(x.id):getLocal(x.id)))
+       downloadCsv(entries)
+     }catch{notice('未能读取完整记录，请刷新后重试')}
+     finally{csv.disabled=!curr.length}
+   }
+   all('[data-remove]').forEach(el=>el.onclick=()=>{
+     modal('删除这条本机记录？','<p>删除后，本浏览器将不再保存这场对局的结果和回放。</p>','<div class="row right"><button id="keep" class="btn">取消</button><button id="remove" class="btn danger">删除</button></div>')
+     $('keep').onclick=()=>$('modal').close()
+     $('remove').onclick=async()=>{
+       try{await remove(el.dataset.remove);db.splice(db.findIndex(k=>k.id===el.dataset.remove),1);$('local').querySelector('small').textContent=db.length;show()}
+       catch{notice('无法访问浏览器记录')}
+       $('modal').close()
+     }
+   })
+ }
+ for(const k of ['local','sample'])$(k).onclick=()=>{active=k;show()}
+ $('filter').onchange=e=>{which=e.target.value;show()}
+ show()
+}
+
+function tournament(list){
+ const shots=list.filter(r=>r.game==='arc')
+ const pairs=shots.filter(r=>r.id.endsWith('-A')&&shots.some(x=>x.id===r.id.slice(0,-1)+'B'))
+ if(!pairs.length)return ''
+ const rows=shots.filter(r=>pairs.some(a=>r.id.slice(0,-1)===a.id.slice(0,-1)))
+ const won=name=>rows.filter(r=>r.players[r.result.winner]===name).length
+ const first=rows.filter(r=>r.result.winner==='blue').length
+ return `<section class="tournament">
+   <div class="row"><h2>浮空炮手 · 换边实战</h2><b>Codex　${won('Codex')} ∶ ${won('Gemini Neon')}　Gemini Neon</b></div>
+   <p>仅统计已完成换边的地图。同一种子，双方各先手一次。先手赢了 ${first} / ${rows.length} 局。样本有限，成绩只反映这组对局。</p>
+   <div class="matchups">${pairs.map(a=>{
+     const b=rows.find(x=>x.id===a.id.slice(0,-1)+'B')
+     return `<div><strong>${games.arc.map[a.map]} <small>#${a.seed}</small></strong>
+       ${[a,b].map(r=>`<a href="?example=${r.id}&result=1"><span>${r.id.at(-1)} · ${r.players.blue} 先手</span><b>${r.players[r.result.winner]?esc(r.players[r.result.winner])+' 胜':'平局'}</b>${icon('right',12)}</a>`).join('')}</div>`
+   }).join('')}</div></section>`
+}
+export async function pairSummary(rec,node){
+ if(!rec.previous||rec.builtIn)return
+ try{
+  const prior=await getLocal(rec.previous)
+  if(!prior||!node.isConnected||prior.game!==rec.game||prior.seed!==rec.seed||prior.map!==rec.map)return
+  if(prior.players.blue!==rec.players.red||prior.players.red!==rec.players.blue)return
+  const points=(x,y)=>Number(prior.result.winner===x)+Number(rec.result.winner===y)
+  const seat=rec.game==='arc'?'先手':'蓝方'
+  node.innerHTML=`<div class="twoLegs row"><span>两局合计　<b>${esc(prior.players.blue)}　${points('blue','red')} ∶ ${points('red','blue')}　${esc(prior.players.red)}</b>　${seat}胜 ${points('blue','blue')} 局</span><a href="?saved=${prior.id}&result=1">查看上一局 ${icon('right',14)}</a></div>`
+ }catch{ /* The current result stands even if its partner was cleared. */ }
+}

@@ -5,7 +5,7 @@ import {HEROES,HZ,SIDES} from '../LaneBench/public/src/rules.js'
 import {compileBook} from '../LaneBench/public/src/strategy.js'
 import {appendFrame,createTape,Replay} from '../LaneBench/public/src/replay.js'
 import {compile} from '../ArcBench/public/src/strategy.js'
-import {ARENAS,create,resolve,record,replay} from '../ArcBench/public/src/engine.js'
+import {ARENAS,createArchive as create,resolve,record,replay} from '../ArcBench/public/src/engine.js'
 
 function runLane({map,seed,agents,players,tactics}){
  const game=new Game({hero:map,seed,blue:'external',red:'external',decision:10,cs:100,kills:2})

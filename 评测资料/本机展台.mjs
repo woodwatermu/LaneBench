@@ -1,3 +1,5 @@
+import {platform} from '../Platform/server.mjs'
+const lobby=platform()
 import {createReadStream,realpathSync,statSync,readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
@@ -25,7 +27,9 @@ function range(value,size){
 export function dashboard(req,res,pathname){
  if(pathname==='/bench'){res.writeHead(302,{Location:'/bench/'});res.end();return}
  let name
- try{name=decodeURIComponent(pathname.slice(7))||'对战台.html'}catch{return invalid(res,400)}
+ try{name=decodeURIComponent(pathname.slice(7))}catch{return invalid(res,400)}
+ if(lobby(req,res,name))return
+ if(req.method!=='GET'&&req.method!=='HEAD')return invalid(res,405)
  // Public clones serve playable replays. Only offer local movies if bundled.
  if(name==='media.json'){
   const has=rel=>statSync(join(root,rel),{throwIfNoEntry:false})?.isFile()===true

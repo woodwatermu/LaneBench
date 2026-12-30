@@ -60,9 +60,9 @@ export function createApp({fast=false,dashboard=null,archive=path.join(project,'
       const url=new URL(req.url,'http://'+host), p=url.pathname
       const get=req.method==='GET',key=req.headers.authorization?.replace(/^Bearer /,'')
       if(!p.startsWith('/api/')){
+        if(dashboard&&(p==='/bench'||p.startsWith('/bench/')))return dashboard(req,res,p)
         if(!get&&req.method!=='HEAD')throw fault('方法无效',405)
         if(p==='/favicon.ico'){res.writeHead(204);res.end();return}
-        if(dashboard&&(p==='/bench'||p.startsWith('/bench/')))return dashboard(req,res,p)
         serve(path.join(project,'public'),p,res);return
       }
       if(p==='/api/rules'&&get)return json(res,200,{version:VERSION,hz:HZ,heroes:HEROES,lane:LANE,minions:WAVE,items:ITEMS})

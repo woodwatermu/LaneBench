@@ -9,7 +9,7 @@ export function landingInfo(s,p){
  const item=cacheAt(s,p.deck,p.x)
  const danger=p.deck>0&&s.ground[p.x]===GRAVE
  const heal=Math.min(90,1000-s[s.side].hp)
- const place=item?'补给 '+(heal?'+'+heal+' 生命 / ':'')+'+18 能量':coverAt(s,p.deck,p.x)?'上方有掩体':'距敌 '+Math.abs(p.x-opponent.x)
+ const place=item?'补给 '+(heal?'+'+heal+' 生命 / ':'')+(s.version===3?'+15 AP':'+18 能量'):coverAt(s,p.deck,p.x)?'上方有掩体':'距敌 '+Math.abs(p.x-opponent.x)
  return levelNames[p.deck]+' · '+place+' · '+(danger?'下方悬空':'岩厚 '+thickness(s,p.deck,p.x))
 }
 

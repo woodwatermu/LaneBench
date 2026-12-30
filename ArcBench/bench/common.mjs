@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {compile} from '../public/src/strategy.js'
-import {resolve,create,record,replay,MAPS} from '../public/src/engine.js'
+import {resolve,createArchive as create,record,replay,MAPS} from '../public/src/engine.js'
 export const seeds=[11,37,73,131,223,307,421,547,631,787]
 export const names={codex:'Codex',neon:'Gemini Neon'}
 export const asFile=(map,seed,swapped)=>[map,seed,swapped?'B':'A'].join('-')+'.json'

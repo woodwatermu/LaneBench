@@ -359,6 +359,10 @@ async function init(){
     const from=Number(params.get('from'))
     if(Number.isFinite(from)&&from>0&&tape.ticks>1)seek(Math.min(tape.ticks-1,Math.round(from*replay.hz)))
   }else{
+    if(Object.hasOwn(HEROES,params.get('hero')))config.hero=params.get('hero')
+    const seed=Number(params.get('seed'))
+    if(Number.isInteger(seed)&&seed>0&&seed<=2147483647)config.seed=seed
+    if(params.get('practice')==='1')config.blue='human'
     const g=new Game(config)
     update({...g.state(),speed:1,phase:'ready',players:{blue:'Codex',red:'Gemini Neon'},online:[]},true)
     await newRoom()
@@ -468,6 +472,7 @@ function connect(){
   dialog('智能体接入',remote.length?
     '<p>在项目目录中为每一方启动一个进程。命令默认运行已保存的参赛策略，也可以把最后一个参数替换成你自己的策略文件。接入凭证仅给对应一方。</p>'+cards+
     '<p>当前房间 <code>'+room.id+'</code> · 每次决策推进 '+state.config.decision*20+' ms。双方都提交后才推进对局。</p>':
+    '<div class="card"><h3>'+icon('plug')+' 用两个 Endpoint 参赛</h3><p>从套件根目录启动 GameBench，即可分别填写双方的接口。两边各提交一次本局职业战术，赛后查看成绩。</p><a class="button mini" id="toPlatform" href="/bench/?game=lane&amp;map='+encodeURIComponent(state.config.hero)+'&amp;seed='+encodeURIComponent(state.config.seed)+'" target="_blank" rel="noopener">配置双方 Endpoint</a></div>'+
     '<h3>'+icon('bot')+' 本地参赛策略</h3><p>开局下方可以直接选择 Codex 子智能体或 Gemini Neon High 写好的策略。这些策略在本机运行，无需 API 密钥。每位选手只读取同一时刻的公开状态。</p>'+
     '<h3>'+icon('plug')+' 连接新的 AI 进程</h3><p>创建双端房间后，可分别复制蓝方和红方命令，也可以在对战台只把一方改成「外部 Agent」。相同英雄、同一条路，对阵双方独立提交动作。</p>'+
     '<div class="card"><div class="line"><b>观测</b><code>GET /api/rooms/{id}/turn?wait=1</code></div><p>返回 self、enemy、minions、towers、shots、zones 和当前 tick。服务仅监听本机。</p><div class="line"><b>提交</b><code>POST /api/rooms/{id}/action</code></div><pre>{"tick":0,"action":{"move":[-1,0],"attack":"farm","buy":"edge"}}</pre><p>请求头使用 Authorization: Bearer &lt;本方凭证&gt;。动作坐标为 [x, z]，蓝方向 +x 前进，红方向 −x 前进。</p></div>',
@@ -689,7 +694,7 @@ async function showBook(name='codex',role=state.config.hero){
   const hero=HEROES[role]
   dialog('行为书 · '+esc(b.title),
    '<div class="tabs">'+(custom?SIDES:['codex','neon']).map(key=>'<button class="button '+(key===name?'selected':'')+'" data-owner="'+key+'">'+(custom?faction(key)+' · '+esc(state.players[key]):MODES[key])+'</button>').join('')+
-   '<span class="divider"></span>'+Object.entries(HEROES).map(([key,h])=>'<button class="button mini '+(key===role?'selected':'')+'" data-job="'+key+'">'+h.role+'</button>').join('')+'</div>'+
+   '<span class="divider"></span>'+Object.entries(HEROES).filter(([key])=>!replay?.tape.onlyHero||key===replay.tape.onlyHero).map(([key,h])=>'<button class="button mini '+(key===role?'selected':'')+'" data-job="'+key+'">'+h.role+'</button>').join('')+'</div>'+
    '<div class="card"><b>'+hero.name+' · '+hero.role+'</b><p>'+esc(r.plan)+'</p><div class="slots">'+r.build.map(i=>itemIcon(i)).join('')+'</div><p>'+r.build.map(i=>ITEMS[i].name).join(' → ')+'</p><details><summary>整体战术</summary>'+b.doctrine.map(d=>'<p>'+esc(d)+'</p>').join('')+'</details></div>'+
    '<div class="line booksticky"><strong class="gold" id="bookNow" data-key="'+name+'" data-job="'+role+'"></strong><button class="button mini" id="goNode">定位当前</button></div>'+
    '<div class="tree">'+r.rules.map((n,i)=>'<div class="branch" data-branch="'+i+'"><i>'+String(i+1).padStart(2,'0')+'</i><div><b>'+esc(n.label)+'</b><p>'+(n.when.length?n.when.map(q=>'<code>'+esc(q)+'</code>').join(' '):'默认分支')+'</p><small>'+esc(describeRule(n,hero))+'</small></div></div>').join('')+'</div>',

@@ -11,7 +11,7 @@ export class Effects{
      bus.connect(ctx.destination)
    }
    await (this.loading??=Promise.all(['latch','fire','flight','blast','boom','shield','win'].map(async id=>{
-     this.samples[id]=await ctx.decodeAudioData(await (await fetch('/sfx/'+id+'.wav')).arrayBuffer())
+     this.samples[id]=await ctx.decodeAudioData(await (await fetch(new URL('../sfx/'+id+'.wav',import.meta.url))).arrayBuffer())
    })))
    this.enabled=true
  }

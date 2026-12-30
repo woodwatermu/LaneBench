@@ -22,7 +22,9 @@ export function attachedBooks(tape,validate){
  if(!tape?.tactics)return
  const q=tape.tactics
  if(Object.keys(q).length!==2||!q.blue||!q.red)throw Error('行为书不完整')
- validate(q.blue);validate(q.red)
+ const role=tape.onlyHero
+ if(role!==undefined&&role!==tape.config?.hero)throw Error('行为书与回放职业不一致')
+ validate(q.blue,role);validate(q.red,role)
 }
 export function saveBook(book,label){
  const url=URL.createObjectURL(new Blob([JSON.stringify(book,null,2)],{type:'application/json'}))

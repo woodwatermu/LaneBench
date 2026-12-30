@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {create,origin,face,resolve,evaluate,price,costReason,flightSites,facts,replay,record,summary,MAPS,GRAVE} from '../public/src/engine.js'
+import {createArchive as create,origin,face,resolve,evaluate,price,costReason,flightSites,facts,replay,record,summary,MAPS,GRAVE} from '../public/src/engine.js'
 import {nearestLanding,supported,surface,layer,thickness,cacheAt,TACTICS,destinationError} from '../public/src/islands.js'
 import {compile} from '../public/src/strategy.js'
 const read=name=>JSON.parse(readFileSync(new URL('../public/'+name,import.meta.url)))

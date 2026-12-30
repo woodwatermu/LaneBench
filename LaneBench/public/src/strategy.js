@@ -26,10 +26,11 @@ function checkRule(node){
   const tests=node.when.map(compileCondition)
   return v=>tests.every(test=>test(v))
 }
-export function compileBook(book){
+export function compileBook(book,onlyHero){
+  if(onlyHero!==undefined&&!Object.hasOwn(HEROES,onlyHero))throw Error('指定的职业不存在')
   if(book?.version!==2||typeof book.title!=='string'||!book.title.trim()||!Array.isArray(book.doctrine)||!book.doctrine.every(n=>typeof n==='string')||!book.roles)throw Error('请使用第 2 版行为书')
   const tree={}
-  for(const role of Object.keys(HEROES)){
+  for(const role of onlyHero?[onlyHero]:Object.keys(HEROES)){
     const {rules,build}=book.roles[role]||{}
     if(!Array.isArray(build)||build.length!==6||new Set(build).size!==6||!build.every(id=>typeof id==='string'&&Object.hasOwn(ITEMS,id)&&ITEMS[id].parts.length))throw Error(role+' 出装路线无效')
     if(!Array.isArray(rules)||rules.length>30||!rules.length||!Array.isArray(rules.at(-1)?.when)||rules.at(-1).when.length)throw Error(role+' 规则没有兜底或超过 30 个节点')

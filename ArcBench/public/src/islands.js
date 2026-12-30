@@ -3,7 +3,8 @@
 export const WIDTH=1280,GRAVE=716,LAYERS=3
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 export const levelNames=['下层','中层','高台']
-export const FLIGHT_COST=24
+export const FLIGHT_COST=24 // Archived v2 energy price
+export const AP=Object.freeze({max:100,fly:40,guard:25,cache:15,shell:30,drill:45,split:60,nova:85})
 export const MIN_GAP=110
 export const TACTICS={summit:'高台',cover:'掩体下',flank:'绕后',cache:'补给点',forward:'前沿',escape:'远端',base:'厚岩',ledge:'侧翼高台'}
 export function random(seed){
@@ -120,7 +121,8 @@ export function destinationError(s,pos){
  if(!pos||!Number.isInteger(pos.x)||!Number.isInteger(pos.deck)||pos.deck<0||pos.deck>=LAYERS)return '请先选择落点'
  const me=s[s.side],foe=opponent(s)
  if(me.lock>0)return '飞行冷却中，下次行动恢复'
- if(me.energy<FLIGHT_COST)return '飞行需要 24 点能量'
+ if(s.version===3&&me.ap<AP.fly)return '飞行需要 40 行动点'
+ if(s.version!==3&&me.energy<FLIGHT_COST)return '飞行需要 24 点能量'
  if(!supported(s,pos.deck,pos.x))return '这里没有足够的落脚空间'
  if(Math.abs(foe.x-pos.x)<MIN_GAP)return '落点距对手至少 110 像素'
  if(pos.deck===me.deck&&Math.abs(pos.x-me.x)<26)return '请选择另一个位置'
@@ -145,7 +147,7 @@ export function nearestLanding(s,px,py){
 }
 export function flightSites(s){
  const me=s[s.side],foe=opponent(s)
- if(s.result||me.lock||me.energy<FLIGHT_COST)return {}
+ if(s.result||me.lock||(s.version===3?me.ap<AP.fly:me.energy<FLIGHT_COST))return {}
  const options=[],dir=Math.sign(foe.x-me.x)
  const visited=new Set()
  function add(k,x){

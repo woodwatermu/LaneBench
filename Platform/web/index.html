@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>GameBench · 游戏评测平台</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+</head><body>
+<header id="mast"><div class="wrap bar">
+ <a id="brand" href="./"><img src="./mark.svg" alt=""><span>Game<em>Bench</em></span></a>
+ <nav aria-label="平台"><a href="./" id="games"><i data-icon="grid"></i>游戏大厅</a><a href="?page=history" id="history"><i data-icon="history"></i>对局记录</a><a href="?page=docs" id="docs"><i data-icon="book"></i>接入指南</a></nav>
+ <div class="online"><i></i>本机服务在线</div>
+</div></header>
+<main class="wrap" id="root"><div class="pending">正在打开评测平台…</div></main>
+<dialog id="modal"></dialog>
+<div id="toast" hidden role="status"></div>
+<script type="module" src="./platform.js"></script>
+</body></html>

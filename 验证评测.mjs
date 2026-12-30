@@ -1,14 +1,65 @@
-// Only uses the Node.js standard library. No remote inference, server or credentials.
+// Only uses the Node.js standard library. No remote inference or credentials. The full test suite starts loopback services.
 import {readFileSync,readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
+import {replay as replayArc} from './ArcBench/public/src/engine.js'
+import {resultsCsv} from './Platform/web/scores.js'
+import {turnEntry} from './ArcBench/public/src/turn.js'
+import {Replay as LaneReplay} from './LaneBench/public/src/replay.js'
 import {verifyPairs} from './LaneBench/bench/mirror.mjs'
 
 const root=fileURLToPath(new URL('.',import.meta.url))
 const quick=process.argv.includes('--quick')
 const read=f=>readFileSync(join(root,f),'utf8'),json=f=>JSON.parse(read(f))
+function verifyShowcase(){
+ const dir='Platform/web/showcase/'
+ const entries=json(dir+'index.json')
+ const ids=new Set(entries.map(r=>r.id))
+ assert.equal(ids.size,9)
+ assert.equal(entries.length,9)
+ const ref=entries.find(x=>x.id==='mage-223-A')
+ const lane=json('LaneBench/public/matches/mage-223-A.json')
+ assert.ok(new LaneReplay(lane).verify())
+ assert.deepEqual(lane.players,ref.players)
+ for(const k of ['time','winner','reason'])assert.equal(lane.result[k],ref.result[k])
+ const records=[]
+ let turns=0,first=0
+ const wins={'Codex':0,'Gemini Neon':0,draw:0}
+ for(const prefix of ['bastion-2007','harbor-421','ridge-437','rift-547']){
+   for(const leg of ['A','B']){
+     const id=prefix+'-'+leg,x=entries.find(row=>row.id===id)
+     assert.equal(x?.game,'arc',id)
+     const text=read(dir+id+'.json'),t=JSON.parse(text)
+     assert.doesNotMatch(text,/endpoint|authorization|token|https?:|api[_-]?key|password|bearer/i)
+     records.push({...x,tape:t})
+     assert.equal(t.version,3)
+     assert.equal(t.map+'-'+t.seed,prefix)
+     assert.equal(t.map,x.map);assert.equal(t.seed,x.seed)
+     assert.deepEqual(t.players,x.players)
+     assert.equal(t.players.blue,leg==='A'?'Codex':'Gemini Neon')
+     assert.equal(t.players.red,leg==='B'?'Codex':'Gemini Neon')
+     assert.deepEqual(t.score.result,x.result)
+     const {rounds,final}=replayArc(t)
+     assert.deepEqual(final.result,x.result)
+     assert.equal(rounds.length,t.decisions.length)
+     assert.equal(rounds.length,x.result.turn)
+     for(const [i,r] of rounds.entries()){
+       const entry=t.decisions[i]
+       assert.ok(!('node' in t.actions[i]))
+       assert.ok(entry.bill.start===100&&entry.bill.left>=0)
+       assert.deepEqual(entry,turnEntry(r,entry.ms,entry.attempts))
+       turns++
+     }
+     wins[t.players[x.result.winner]||'draw']++
+     if(x.result.winner==='blue')first++
+   }
+ }
+ assert.equal(resultsCsv(records).replaceAll('\r\n','\n'),read('Platform/逐回合成绩.csv').replaceAll('\r\n','\n'),'八局成绩与导出 CSV 不一致')
+ console.log('逐回合炮战 4 组换边、8 局、'+turns+' 次行动，物理与 AP 收支已复核。先手胜 '+first+' 局。',wins)
+}
+verifyShowcase()
 const payload=(name,variable)=>{
  const text=read('评测资料/'+name+'.js'),token='window.'+variable+'='
  const i=text.indexOf(token)
@@ -122,10 +173,11 @@ if(!quick){
   if(error)throw error
   if(status!==0)throw Error(dir+' 复验未通过')
  }
+ run('Platform',['--test',...readdirSync(join(root,'Platform/test')).filter(k=>k.endsWith('.test.mjs')).map(k=>'test/'+k)])
  for(const g of Object.keys(expected)){
   run(g,['--test',...readdirSync(join(root,g,'test')).filter(k=>k.endsWith('.test.mjs')).map(k=>'test/'+k)])
   console.log('正在从头复算',g)
   run(g,['bench/reproduce.mjs'])
  }
- console.log('全量检查通过，每次决策均可复现。')
+ console.log('全量检查通过。逐回合实战可以从动作重放，旧版行为书的每次决策均可复现。')
 }else console.log('快速检查通过。去掉 --quick 可重新运行引擎、解释行为书并逐步核对。')

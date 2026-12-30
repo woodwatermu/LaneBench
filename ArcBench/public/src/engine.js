@@ -10,9 +10,11 @@ export const GUNS={
 export const MAPS={harbor:'流云港',ridge:'风车岭',rift:'断桥湾'}
 // Keep the three predeclared tournament arenas separate from the extra challenge.
 export const ARENAS={...MAPS,bastion:'双闸要塞'}
+// The historical v1/v2 tapes use energy. Endpoint matches have a separate single-turn budget.
+export {AP}
 export const DEFAULTS={map:'harbor',seed:37,blue:'codex',red:'neon'}
 export const SIDES=['blue','red']
-import {clamp,random,GRAVE,LAYERS,FLIGHT_COST,MIN_GAP,generate,layer,thickness,coverAt,cacheAt,
+import {clamp,random,GRAVE,LAYERS,AP,FLIGHT_COST,MIN_GAP,generate,layer,thickness,coverAt,cacheAt,
   surface,supported,destinationError,flightSites} from './islands.js'
 import * as classic from './v1/engine.js'
 export {clamp,random,GRAVE,layer,flightSites}
@@ -28,9 +30,12 @@ export function create(config={}){
  const map=config.map??DEFAULTS.map,seed=Number(config.seed??DEFAULTS.seed)
  if(!Object.hasOwn(ARENAS,map)||!Number.isInteger(seed)||seed<1||seed>2147483647)throw Error('地图或种子无效')
  const {x0,...ground}=generate(map,seed)
- const pilot=(side,x)=>({side,x,y:ground.ground[x],deck:0,lock:0,hp:1000,energy:48,shield:0,dealt:0,hits:0,fired:0,fallen:false,flights:0,pickups:0,descents:0})
- return {version:2,map,seed,...ground,turn:1,side:'blue',wind:windAt(seed,1),blue:pilot('blue',x0),red:pilot('red',1280-x0),result:null}
+ const version=config.version===2?2:3
+ const pilot=(side,x)=>({side,x,y:ground.ground[x],deck:0,lock:0,hp:1000,...(version===3?{ap:AP.max}:{energy:48}),shield:0,dealt:0,hits:0,fired:0,fallen:false,flights:0,pickups:0,descents:0})
+ return {version,map,seed,...ground,turn:1,side:'blue',wind:windAt(seed,1),blue:pilot('blue',x0),red:pilot('red',1280-x0),result:null}
 }
+export const createArchive=(config={})=>create({...config,version:2})
+export const createLive=(config={})=>create({...config,version:3})
 export function rock(s,x,k){
  const who=x===s.blue.x?s.blue:x===s.red.x?s.red:null
  return thickness(s,k??who?.deck??0,x)
@@ -38,12 +43,14 @@ export function rock(s,x,k){
 export function facts(s){
  if(s.version===1)return classic.facts(s)
  const a=s[s.side],b=s[other(s.side)]
- return {turn:s.turn,hp:a.hp,enemyHp:b.hp,energy:a.energy,enemyEnergy:b.energy,shield:b.shield,
+ const live=s.version===3
+ return {turn:s.turn,hp:a.hp,enemyHp:b.hp,...(live?{ap:a.ap,enemyAP:b.ap}:{energy:a.energy,enemyEnergy:b.energy}),shield:b.shield,
   distance:Math.abs(a.x-b.x),height:b.y-a.y,wind:face(s)*s.wind,rock:rock(s,a.x),enemyRock:rock(s,b.x),lead:a.hp-b.hp,
-  canFly:+(!a.lock&&a.energy>=FLIGHT_COST),enemyCanFly:+(!b.lock&&b.energy>=FLIGHT_COST),
+  canFly:+(live?a.ap>=AP.fly:!a.lock&&a.energy>=FLIGHT_COST),enemyCanFly:+(live?!s.result:!b.lock&&b.energy>=FLIGHT_COST),
   deck:a.deck,enemyDeck:b.deck,cover:coverAt(s,a.deck,a.x),enemyCover:coverAt(s,b.deck,b.x),
   loot:s.caches.filter(q=>!q.used).length,exposed:+(a.deck>0&&s.ground[a.x]===GRAVE)}
 }
+// Energy price for archived strategies only. Current turns use budget(state, action).
 export function price({move,gun,guard,fly}){
  return GUNS[gun].cost+(guard?22:0)+(fly?FLIGHT_COST:Math.ceil(Math.abs(move)/4))
 }
@@ -51,6 +58,16 @@ export function origin(s,a){
  const m=s[s.side],foe=s[other(s.side)]
  const x=a.fly?.x??m.x+face(s)*a.move,deck=a.fly?.deck??m.deck??0
  return {x,y:surface(s,deck,x),deck,d:Math.sign(foe.x-x)||face(s)}
+}
+export function budget(s,a){
+ const {x,deck}=origin(s,a)
+ const start=s[s.side].ap
+ const movement=a.fly?AP.fly:Math.ceil(Math.abs(a.move)/4)
+ // A supply is collected after movement and before arming. It cannot finance the move itself.
+ const refund=cacheAt(s,deck,x)?Math.min(AP.cache,AP.max-start+movement):0
+ const weapon=AP[a.gun],guard=a.guard?AP.guard:0
+ const total=movement+weapon+guard-refund
+ return {start,movement,refund,weapon,guard,total,left:start-total}
 }
 export function costReason(s,a){
  if(s.version===1)return classic.costReason(s,a)
@@ -74,6 +91,11 @@ export function costReason(s,a){
    for(let j=deck+1;j<LAYERS;j++)if(layer(s,j).floor[dx]>dy-72)return '上方空间不足，试试飞行'
   }
  }
+ if(s.version===3){
+   const bill=budget(s,a)
+   if(bill.movement>bill.start)return '行动点不足，无法移动'
+   return bill.left<0?'行动点不足，还差 '+(-bill.left)+' AP':''
+ }
  if(price(a)>s[s.side].energy)return '能量不足，还差 '+(price(a)-s[s.side].energy)+' 点'
  return ''
 }
@@ -83,7 +105,7 @@ export function action(s,raw){
  const {move,angle,power,gun,guard,node,fly}=raw
  const out={move,angle,power,gun,guard}
  if(fly)out.fly={x:fly.x,deck:fly.deck}
- if(Number.isInteger(node)&&node>=0&&node<18)out.node=node
+ if(s.version!==3&&Number.isInteger(node)&&node>=0&&node<18)out.node=node
  return out
 }
 export function muzzle(x,y,d,angle){
@@ -176,7 +198,7 @@ export function evaluate(s,a,collect=false){
  }
  const own=finishUnit(s,me,x,y,deck,shots,gun,0,heal)
  const enemy=finishUnit(s,foe,foe.x,foe.y,foe.deck,shots,gun,foe.shield)
- const r=getResult(s,own,enemy),left=Math.min(100,me.energy-price(a)+30+(cache?18:0))
+ const r=getResult(s,own,enemy),left=s.version===3?budget(s,a).left:Math.min(100,me.energy-price(a)+30+(cache?18:0))
  let breach=0
  for(const p of shots)if(p.kind==='land'&&p.deck>0&&Math.abs(p.x-foe.x)<200&&p.y<foe.y-65){
    const px=Math.round(p.x),newCol=carve(s,p.deck,px,gun,shots)
@@ -184,7 +206,7 @@ export function evaluate(s,a,collect=false){
  }
  const afterGap=Math.abs(foe.x-x)
  const metrics={win:+(r?.winner===s.side),loss:+(r?.winner===foe.side),draw:+(r?.winner==='draw'),
-   damage:enemy.lost,selfDamage:own.lost,blocked:enemy.blocked,guard:+a.guard,left,charged:+(left>=76),
+   damage:enemy.lost,selfDamage:own.lost,blocked:enemy.blocked,guard:+a.guard,left,charged:+(s.version!==3&&left>=76),
    dig:Math.max(0,rock(s,foe.x)-(enemy.deck===foe.deck?enemy.rock:0)),ownRock:own.rock,
    advance:Math.abs(foe.x-me.x)-afterGap,altitude:enemy.y-own.y,gap:afterGap,miss:enemy.miss,angle:a.angle,power:a.power,
    fly:+!!a.fly,flank:+(d!==face(s)),shelter:coverAt(s,deck,x),pickup:+!!cache,heal,breach,drop:+enemy.drop,
@@ -211,9 +233,16 @@ export function resolve(s,raw){
  const me=apply(s[side],r.own),enemy=apply(s[foe],r.enemy)
  me.fired++;me.dealt+=r.enemy.lost;me.hits+=+(r.enemy.raw>0)
  me.flights+=r.metrics.fly;me.pickups+=r.metrics.pickup
- me.lock=a.fly?1:Math.max(0,me.lock-1)
- me.energy=r.metrics.left;me.shield=a.guard?125:0
- enemy.energy=Math.min(100,enemy.energy+(r.enemy.lost?14:0));enemy.shield=0
+ if(s.version===3){
+   r.bill=budget(s,a)
+   me.ap=r.bill.left
+   if(!r.result)enemy.ap=AP.max
+ }else{
+   me.lock=a.fly?1:Math.max(0,me.lock-1)
+   me.energy=r.metrics.left
+   enemy.energy=Math.min(100,enemy.energy+(r.enemy.lost?14:0))
+ }
+ me.shield=a.guard?125:0;enemy.shield=0
  const next={...s,...geology,[side]:me,[foe]:enemy,caches,result:r.result}
  if(!r.result){next.turn++;next.side=foe;next.wind=windAt(s.seed,next.turn)}
  return {before:s,after:next,...r}
@@ -224,15 +253,29 @@ export function summary(s){
  return {result:s.result,blue:value(s.blue),red:value(s.red)}
 }
 export function record(config,players,actions,state){
- return {format:'arc-bench',version:2,map:config.map,seed:config.seed,players:{...players},actions,score:summary(state)}
+ return {format:'arc-bench',version:state.version,map:config.map,seed:config.seed,players:{...players},actions,score:summary(state)}
 }
 export function replay(tape){
  if(tape?.version===1)return classic.replay(tape)
- if(!tape||tape.format!=='arc-bench'||tape.version!==2||!Array.isArray(tape.actions)||tape.actions.length>WORLD.maxTurns||
+ if(!tape||tape.format!=='arc-bench'||![2,3].includes(tape.version)||!Array.isArray(tape.actions)||tape.actions.length>WORLD.maxTurns||
   !SIDES.every(k=>typeof tape.players?.[k]==='string'&&tape.players[k].length<=40))throw Error('回放格式无效')
  let s=create(tape)
  const rounds=[]
  for(const a of tape.actions){const r=resolve(s,a);rounds.push(r);s=r.after}
+ if(tape.version===3&&tape.decisions!=null){
+   if(!Array.isArray(tape.decisions)||tape.decisions.length!==rounds.length)throw Error('决策记录不完整')
+   for(let i=0;i<rounds.length;i++){
+     const row=tape.decisions[i],r=rounds[i]
+     if(row?.side!==r.before.side||row?.turn!==r.before.turn||!Number.isSafeInteger(row.ms)||row.ms<0||
+       !Number.isSafeInteger(row.attempts)||row.attempts<1||
+       !Object.keys(r.bill).every(k=>row.bill?.[k]===r.bill[k])||
+       row.wind!==r.before.wind||row.damage!==r.enemy.lost||row.self!==r.own.lost||
+       row.blocked!==r.enemy.blocked||row.fall!==r.enemy.fall||row.heal!==r.metrics.heal||
+       row.drop!==!!r.metrics.drop||row.flank!==!!r.metrics.flank||
+       row.hp?.[0]!==r.after.blue.hp||row.hp?.[1]!==r.after.red.hp||
+       JSON.stringify(action(r.before,row.action))!==JSON.stringify(r.a))throw Error('第 '+(i+1)+' 回合记录不符')
+   }
+ }
  if(JSON.stringify(summary(s))!==JSON.stringify(tape.score))throw Error('动作与存档比分不符')
  return {rounds,final:s}
 }

@@ -257,3 +257,6 @@ summary{cursor:pointer;color:#ffe293}
 @media(max-width:715px){#trialFlight{padding:7px 12px;font-size:12px}#weapons{gap:4px}.weapon{min-width:0;padding-inline:0}.weapon span{white-space:nowrap}#landBar{gap:5px;max-width:93%}#stage.picking .sceneBtns{display:none}#landInfo{white-space:normal;display:block}#stage.picking #landBar{width:max-content}#landBar{bottom:9px}#cockpit .shield{min-width:0}#cancelFlight{flex:none}}
 @media(max-width:365px){#cockpit{grid-template-columns:minmax(0,1fr) 40px 40px;gap:5px}#weapons{gap:3px}.weapon span{font-size:10px}.ammo{width:30px;height:30px}}
 @media(orientation:landscape) and (max-height:605px){#trialFlight,#landBar{bottom:6px;padding:5px 12px;font-size:12px}#landTitle,#landInfo{font-size:11px}#landTitle{display:inline;margin-right:8px}}
+
+.weapon.dear{opacity:.38;filter:saturate(.3)}.energyline b{white-space:nowrap;min-width:54px}.energyline b span{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.energyline b{min-width:42px}.energyline b svg{display:none}#liveLabel span{white-space:normal;line-height:1.4}}

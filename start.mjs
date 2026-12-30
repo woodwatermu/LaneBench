@@ -34,7 +34,7 @@ try{
  const url='http://127.0.0.1:4180/bench/'
  const online=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(2200),redirect:'error'}).then(r=>r.ok).catch(()=>false)
  const home=online?url:absolute('./对战台.html')
- console.log('对战台　'+home)
+ console.log('GameBench 游戏评测平台　'+home)
  if(process.platform==='darwin'&&!process.argv.includes('--no-open')){
    const p=spawn('/usr/bin/open',[home],{stdio:'ignore',detached:true})
    p.unref()

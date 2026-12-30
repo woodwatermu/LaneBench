@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {create,resolve,replay,other,evaluate,rock,GUNS,MAPS,price,GRAVE,facts,summary} from '../public/src/engine.js'
+import {createArchive as create,resolve,replay,other,evaluate,rock,GUNS,MAPS,price,GRAVE,facts,summary} from '../public/src/engine.js'
 import {compile} from '../public/src/strategy.js'
 import {surface} from '../public/src/islands.js'
 import {sequence,current} from '../public/src/timeline.js'
