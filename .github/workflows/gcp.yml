@@ -27,12 +27,19 @@ jobs:
           node-version: '22'
       - name: Check deployment entry points
         run: |
+          bash -n deploy/get-esbuild.sh
+          bash -n deploy/bundle.sh
           bash -n deploy/gate.sh
           bash -n deploy/release.sh
           node --check deploy/cloud.mjs
           node --check deploy/smoke.mjs
       - name: Verify tests, match archives, and replays
         run: node 验证评测.mjs
+      - name: Build the same split client served by the VM
+        run: |
+          bash deploy/get-esbuild.sh "$RUNNER_TEMP/esbuild"
+          bash deploy/bundle.sh "$RUNNER_TEMP/esbuild" "$PWD"
+          node --test deploy/lobby.test.mjs
       - name: Exercise hosted game endpoints
         run: node deploy/smoke.mjs
 

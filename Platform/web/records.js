@@ -26,6 +26,7 @@ async function database(){
      const db=r.result
      if(!db.objectStoreNames.contains('rounds'))db.createObjectStore('rounds',{keyPath:'id'})
      const summaries=db.createObjectStore('summaries',{keyPath:'id'})
+     summaries.createIndex('finished','finished')
      const request=r.transaction.objectStore('rounds').openCursor()
      request.onsuccess=()=>{
        const cursor=request.result
@@ -46,6 +47,26 @@ async function database(){
 export async function getLocal(id){
  const db=await database()
  return req(db.transaction('rounds').objectStore('rounds').get(id))
+}
+// Read at most two compact entries from the timestamp index for the lobby.
+export async function latest(){
+ try{
+   const db=await database()
+   const store=db.transaction('summaries').objectStore('summaries')
+   if(!store.indexNames.contains('finished'))return (await recent()).slice(0,2)
+   const cursor=store.index('finished').openCursor(null,'prev')
+   return await new Promise((ok,no)=>{
+     const rows=[]
+     cursor.onerror=()=>no(cursor.error)
+     cursor.onsuccess=()=>{
+       const item=cursor.result
+       if(!item){ok(rows);return}
+       rows.push(item.value)
+       if(rows.length===2)ok(rows)
+       else item.continue()
+     }
+   })
+ }catch{return []}
 }
 export async function recent(){
  try{
@@ -71,13 +92,15 @@ function remove(id){
  return change((rounds,summaries)=>{rounds.delete(id);summaries.delete(id)})
 }
 export async function featured(){
- try{const r=await fetch('./showcase/index.json')
-  if(!r.ok)return []
-  const legacy=await r.json()
-  let fields=[]
-  try{const f=await fetch('./showcase/fields.json');if(f.ok)fields=await f.json()}catch{}
-  return [...fields,...legacy]
- }catch{return []}
+ async function read(file){
+  try{
+   const r=await fetch('./showcase/'+file+'.json')
+   if(r.ok)return await r.json()
+  }catch{}
+  return []
+ }
+ const [fields,legacy]=await Promise.all([read('fields'),read('index')])
+ return [...fields,...legacy]
 }
 export function replayHome(rec){
  if(!rec.league)return './'

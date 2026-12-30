@@ -6,7 +6,10 @@ export async function laneRows(set){
  if(!laneSets.includes(set))throw Error('没有这个中路赛组')
  const r=await fetch('/'+set+'/index.json')
  if(!r.ok)throw Error('中路评测索引无法读取')
- return (await r.json()).map(({hero,seed,players,result,file})=>({
+ return laneIndex(set,await r.json())
+}
+export function laneIndex(set,rows){
+ return rows.map(({hero,seed,players,result,file})=>({
   id:set+'-'+file.replace(/\.json$/,''),game:'lane',builtIn:true,map:hero,seed,players,result
  }))
 }

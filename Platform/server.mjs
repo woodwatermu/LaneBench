@@ -5,6 +5,7 @@ import {extname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {arena,fieldSeat} from './matches.mjs'
 import {seasonReader} from './league/archive.mjs'
+import {highlights} from './league/preview.mjs'
 import {example} from './agents.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.wav':'audio/wav','.png':'image/png'}
@@ -28,7 +29,7 @@ async function read(req){
 export function platform(){
  const matches=arena(),allowStart=requestBudget(12),allowRequest=requestBudget(90)
  const league=seasonReader()
- let index
+ let index,preview
  function serveIndex(req,res,catalog){
    if(!index||index.id!==catalog.id){
      const body=Buffer.from(JSON.stringify(catalog))
@@ -97,6 +98,11 @@ export function platform(){
        const batch=league()
        const key=/^league\/(s1-[a-z0-9-]+)\.json$/.exec(name)
        if(name==='league/index.json'&&batch){serveIndex(req,res,batch.catalog);return true}
+       if(name==='league/preview.json'&&batch){
+         if(preview?.id!==batch.catalog.id)preview=highlights(batch.catalog)
+         reply(res,200,preview)
+         return true
+       }
        const data=key?batch?.get(key[1]):null
        if(data)reply(res,200,data)
        else reply(res,404,{error:'联赛记录不存在'})

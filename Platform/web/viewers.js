@@ -32,7 +32,7 @@ class Engine{
 }
 class Artillery extends Engine{
  async init(container){
-   const [engine,seq,{Field},{Effects},{turnEntry}]=await Promise.all([import('./arc/src/engine.js'),import('./arc/src/timeline.js'),import('./arc/src/view.js'),import('./arc/src/audio.js'),import('./arc/src/turn.js')])
+   const [engine,seq,{Field},{Effects},{turnEntry}]=await Promise.all([import('/bench/arc/src/engine.js'),import('/bench/arc/src/timeline.js'),import('/bench/arc/src/view.js'),import('/bench/arc/src/audio.js'),import('/bench/arc/src/turn.js')])
    this.engine=engine;this.seq=seq;this.row=turnEntry
    this.state=engine.createLive(this.spec)
    container.innerHTML='<canvas id="field" aria-label="3D 炮战"></canvas>'
