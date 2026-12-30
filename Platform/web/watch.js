@@ -1,5 +1,5 @@
 import {$,all,esc,api,icon,modal,notice,games,sides,sideName,reason,fmt,latency,download} from './ui.js'
-import {keep,scoreText,pairSummary} from './records.js'
+import {keep,scoreText,pairSummary,replayHome} from './records.js'
 import {makeScene,shot,invoice} from './viewers.js'
 
 const update=(id,text)=>{const el=$(id);if(el&&el.textContent!==String(text))el.textContent=text}
@@ -17,7 +17,7 @@ function shell(rec,replay){
  document.body.classList.add('viewing')
  $('root').innerHTML=`<section id="watching">
    <div class="topGame row">
-    <div><a href="${rec.league?'?page=rank&game='+rec.game:'./'}" class="bare" aria-label="${rec.league?'返回榜单':'返回大厅'}">${icon('back',22)}</a><h2>${g.name}</h2>
+    <div><a href="${replayHome(rec)}" class="bare" aria-label="${rec.league?'返回榜单':'返回大厅'}">${icon('back',22)}</a><h2>${g.name}</h2>
     <span>${g.map[rec.map]} · #${rec.seed}</span><em id="sessionBadge">${badge(rec)}</em></div>
     <div class="actions">${glyph('quiet','音效','sound')}${glyph('large','全屏','expand')}
       ${btn('jump','查看结果','medal','ghost')}${btn('stop','停止对局','','ghost')}</div>
@@ -81,7 +81,7 @@ function finalReport(rec,events,play,rematch){
  document.title=g.name+' · 评测结果 · GameBench'
  document.body.classList.remove('viewing')
  $('root').innerHTML=`<article class="report">
- <div class="crumb"><a href="${rec.league?'?page=rank&game='+rec.game:'./'}">${icon('back',17)}${rec.league?'返回榜单':'游戏大厅'}</a><span>/</span>${g.name}<span>/</span>评测结果</div>
+ <div class="crumb"><a href="${replayHome(rec)}">${icon('back',17)}${rec.league?'返回榜单':'游戏大厅'}</a><span>/</span>${g.name}<span>/</span>评测结果</div>
  <section class="resultHero ${draw?'tie':k}"><div class="trophy"><img src="./cup.webp" alt=""></div>
  <div class="outcome"><small>${g.map[rec.map]} · #${rec.seed} · ${badge(rec)}</small><h1>${headline}</h1>
  <p>${draw?'':sideName(k)+' · '}${reason[r.reason]} · ${scoreText(rec)} · 回放已复核</p></div>
@@ -99,7 +99,7 @@ function finalReport(rec,events,play,rematch){
  </article>`
  void pairSummary(rec,$('pairSummary'))
  $('replay').onclick=()=>play(0)
- $('export').onclick=()=>download(t)
+ $('export').onclick=()=>download(t,rec.league&&rec.id)
  $('again').onclick=()=>rematch(rec,true)
  all('[data-turn]').forEach(n=>n.onclick=()=>play(+n.dataset.turn))
  window.scrollTo(0,0)

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {schedule,schedules,verifyGame} from './competition.mjs'
+import {liveSchedule,turnPrompts,strategyPrompt} from './season-one.mjs'
 import {disciplines,board,overall} from '../web/league-stats.js'
 
-const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
+const fingerprint=text=>createHash('sha256').update(text).digest('hex')
+const digest=value=>fingerprint(JSON.stringify(value))
 
 // Independent of wins and losses. The fixed roster order includes a reserved
 // slot for a model without a submission, so later IDs do not get renumbered.
@@ -16,12 +18,16 @@ export function checkSchedule(catalog){
  for(const game of Object.keys(schedules)){
    for(const match of schedule(game,roster,ids))expected.set(match.id,match)
  }
- const arcPairs=new Map()
+ for(const match of liveSchedule(models))expected.set(match.id,match)
+ const arcPairs=new Map(),arcSeeds=new Map()
  for(const row of rows){
    if(row.game==='arc'){
      const pair=Object.values(row.players).sort().join('\0')
+     if(!arcSeeds.has(row.seed))arcSeeds.set(row.seed,new Set())
+     const round=arcSeeds.get(row.seed)
+     assert.ok(!round.has(row.players.blue),row.id)
+     round.add(row.players.blue)
      arcPairs.set(pair,(arcPairs.get(pair)||0)+1)
-     continue
    }
    const {id,game,map,seed,players}=row
    assert.deepEqual({id,game,map,seed,players},expected.get(id),id)
@@ -30,6 +36,7 @@ export function checkSchedule(catalog){
  assert.equal(expected.size,0,'存在缺失场次')
  assert.equal(arcPairs.size,active.length*(active.length-1)/2,'炮战没有覆盖全部对手')
  for(const n of arcPairs.values())assert.equal(n,2,'每对炮手各执先手一局')
+ for(const round of arcSeeds.values())assert.equal(round.size,active.length,'所有模型每轮都应先手一次')
  const size={}
  for(const g of disciplines){
    const list=board(rows,g)
@@ -43,10 +50,26 @@ export function checkSchedule(catalog){
  return {size,total}
 }
 
-export function inspect(batch,{quick=false}={}){
+export function inspect(batch,receipts,{quick=false}={}){
  const books=new Map(),variants=new Set()
  let turns=0,attempts=0,recomputed=0
  const {size,total}=checkSchedule(batch.catalog)
+ const {strategies,turns:turnReceipts}=receipts
+ assert.equal(receipts.version,1)
+ assert.equal(receipts.season,batch.catalog.id)
+ const moves=new Map(turnReceipts.map(m=>[m.id+'/'+m.turn,m]))
+ assert.equal(moves.size,turnReceipts.length)
+ for(const r of [...strategies,...turnReceipts]){
+   const player=batch.catalog.models.find(m=>m.name===r.name&&!m.unavailable)
+   assert.equal(r.model,player.id)
+   assert.equal(r.effort,player.effort)
+   assert.ok(['api','cli'].includes(r.source))
+   if(r.source==='api')assert.equal(r.returnedModel,player.id)
+   if(r.attempts===1)assert.equal(r.inputSha256,r.originalInputSha256)
+   assert.match(r.inputSha256,/^[0-9a-f]{64}$/)
+   assert.match(r.outputSha256,/^[0-9a-f]{64}$/)
+   assert.ok(Number.isSafeInteger(r.ms)&&r.ms>=0&&Number.isSafeInteger(r.attempts)&&r.attempts>0)
+ }
  for(const row of batch.catalog.rows){
    const {game,map,id}=row
    const {tape}=batch.get(id)
@@ -57,8 +80,21 @@ export function inspect(batch,{quick=false}={}){
    }
    variants.add(key)
    if(game==='arc'){
+     const prompts=turnPrompts(tape)
      turns+=tape.actions.length
-     for(const entry of tape.decisions)attempts+=entry.attempts
+     for(const entry of tape.decisions){
+       const key=id+'/'+entry.turn
+       const record=moves.get(key)
+       assert.ok(record,key)
+       assert.equal(record.originalInputSha256,fingerprint(prompts[entry.turn-1]),key)
+       assert.equal(record.side,entry.side)
+       assert.equal(record.name,tape.players[entry.side])
+       assert.equal(record.attempts,entry.attempts)
+       assert.equal(record.ms,entry.ms)
+       assert.equal(record.actionSha256,digest(entry.action))
+       attempts+=entry.attempts
+       moves.delete(key)
+     }
    }else{
      if(game==='tide')assert.ok(tape.result.time>=900&&tape.result.time<=1200,id)
      for(const [side,player] of Object.entries(tape.players)){
@@ -70,5 +106,15 @@ export function inspect(batch,{quick=false}={}){
    }
  }
  assert.equal(books.size,batch.catalog.models.filter(m=>!m.unavailable).length*6)
+ assert.equal(moves.size,0)
+ const pending=new Map(books)
+ for(const receipt of strategies){
+   const key=[receipt.name,receipt.game,receipt.hero||''].join('/')
+   assert.ok(pending.has(key),key)
+   assert.equal(receipt.originalInputSha256,fingerprint(strategyPrompt(receipt.game,receipt.hero)),key)
+   assert.equal(receipt.bookSha256,pending.get(key))
+   pending.delete(key)
+ }
+ assert.equal(pending.size,0,'缺少固定策略的调用记录')
  return {size,total,books,turns,attempts,recomputed}
 }

@@ -145,3 +145,50 @@
 }
 .crumb .boardJump{margin-left:auto;color:var(--gold);font-weight:700}
 @media(max-width:390px){.config .crumb{gap:7px;font-size:12px}.config .crumb a{gap:4px}}
+
+.scouting{margin:12px 0 24px;background:#2b1b50;border:2px solid var(--ink);box-shadow:0 3px var(--ink);border-radius:17px;overflow:hidden}
+.scouting>.row{background:linear-gradient(110deg,#48307d,#322052);padding:12px 20px;gap:10px;flex-wrap:wrap}
+.scouting h3{font-size:16px;color:var(--blue);overflow-wrap:anywhere}
+.scouting h3 span{color:var(--text)}
+.scouting p{padding:10px 20px;font-size:13px;border-top:1px solid var(--line)}
+.versus{display:grid;width:100%;grid-template-columns:minmax(185px,1.35fr) 115px 1fr 2fr;align-items:center;padding:10px 20px;gap:12px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.versus:hover{background:var(--panel2)}
+.versus+.versus{border-top:1px solid var(--line)}
+.versusAll .versus{grid-template-columns:1.9fr repeat(6,minmax(0,1fr))}
+.versusName{display:flex;align-items:center;gap:4px;text-align:left;overflow-wrap:anywhere}
+.versusName svg{color:var(--sub);flex:none}
+.versus:hover .versusName{color:var(--gold)}
+.versus small{display:block;font-size:11px;color:var(--sub);font-weight:600}
+.versusMeasure b{font-size:16px;color:var(--gold)}
+.versusBar{background:#ff838f;display:flex;height:12px;max-width:360px;border-radius:8px;overflow:hidden;border:2px solid var(--ink)}
+.versusBar i:first-child{background:#47c5ff}
+.versusBar i+i{background:#e4dbff}
+@media(max-width:800px){
+ .scouting>.row,.versus,.scouting p{padding-inline:13px}
+ .versus{grid-template-columns:minmax(0,1fr) 70px 89px;font-size:13px;gap:8px}
+ .versusBar{grid-column:1/-1;max-width:none;height:9px}
+ .versusAll .versus{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ .versusAll .versusName{grid-column:1/5}
+ .versusAll .versusMeasure{text-align:right}
+ .versusMeasure b{font-size:14px}
+ .scouting h3{font-size:14px}
+ .scouting .textBtn,.scouting p{font-size:12px}
+}
+@media(max-width:440px){
+ .versus{gap:5px;padding:9px 10px;grid-template-columns:minmax(0,1fr) 56px 76px;font-size:12px}
+ .versus small{font-size:10px}
+ .versusAll .versusMeasure{grid-area:1/4/2/-1}
+ .versusAll .versusName{grid-column:1/4}
+ .versusAll .versusMeasure small{display:none}
+ .scouting>.row{padding:10px}
+}
+
+@media(max-width:420px){
+ .leaguePage .entryLink{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"mini watch" "rivals rivals" "winner winner";row-gap:8px}
+ .leaguePage .entryLink .mini{grid-area:mini}
+ .leaguePage .entryLink .rivals{grid-area:rivals;gap:9px;justify-content:start}
+ .leaguePage .entryLink .winner{grid-area:winner;max-width:none;justify-self:start}
+ .leaguePage .entryLink .winner small{display:inline;margin-left:10px}
+ .leaguePage .entryLink .watch{grid-area:watch}
+ .leaguePage .entryLink .meta{display:none}
+}

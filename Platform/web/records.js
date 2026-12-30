@@ -3,14 +3,45 @@ import {palette} from './field/core.js'
 import {isField} from './field/catalog.js'
 import {downloadCsv} from './scores.js'
 import {games,reason,esc,fmt,icon,notice,modal,$,all} from './ui.js'
-const dbName='gamebench-local-v1',limit=40
+const dbName='gamebench-local-v1'
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
-let db
+const summary=item=>{
+ // Keep score columns usable for CSV without reading all the replay frames.
+ const {tape,...row}=item
+ const decisions=tape?.decisions?.map(({side,attempts,ms,bill})=>({side,attempts,ms,bill:{total:bill?.total}}))
+ return {...row,summary:{score:tape?.score,decisions}}
+}
+let connection
 async function database(){
- if(db)return db
- const r=indexedDB.open(dbName,1)
- r.onupgradeneeded=()=>r.result.createObjectStore('rounds',{keyPath:'id'})
- db=await req(r);return db
+ if(!connection)connection=new Promise((ok,no)=>{
+   const r=indexedDB.open(dbName,2)
+   let blocked=false
+   r.onblocked=()=>{
+     blocked=true
+     notice('请关闭其他旧版 GameBench 页面后刷新，原有记录将保留')
+     no(Error('本机存档正在等待升级'))
+   }
+   r.onerror=()=>no(r.error)
+   r.onupgradeneeded=()=>{
+     const db=r.result
+     if(!db.objectStoreNames.contains('rounds'))db.createObjectStore('rounds',{keyPath:'id'})
+     const summaries=db.createObjectStore('summaries',{keyPath:'id'})
+     const request=r.transaction.objectStore('rounds').openCursor()
+     request.onsuccess=()=>{
+       const cursor=request.result
+       if(!cursor)return
+       summaries.put(summary(cursor.value))
+       cursor.continue()
+     }
+   }
+   r.onsuccess=()=>{
+     const db=r.result
+     if(blocked){db.close();return}
+     db.onversionchange=()=>{db.close();connection=null}
+     ok(db)
+   }
+ }).catch(e=>{connection=null;throw e})
+ return connection
 }
 export async function getLocal(id){
  const db=await database()
@@ -19,20 +50,25 @@ export async function getLocal(id){
 export async function recent(){
  try{
    const db=await database()
-   const list=await req(db.transaction('rounds').objectStore('rounds').getAll())
-   return list.sort((a,b)=>b.finished-a.finished).map(({tape,...row})=>row)
+   const list=await req(db.transaction('summaries').objectStore('summaries').getAll())
+   return list.sort((a,b)=>b.finished-a.finished)
  }catch{return []}
 }
-export async function keep(item){
+async function change(write){
  const db=await database()
- const store=()=>db.transaction('rounds','readwrite').objectStore('rounds')
- await req(store().put(item))
- const old=(await recent()).slice(limit)
- for(const x of old)await req(store().delete(x.id))
+ await new Promise((ok,no)=>{
+   const tx=db.transaction(['rounds','summaries'],'readwrite')
+   tx.oncomplete=()=>ok()
+   tx.onabort=()=>no(tx.error||Error('写入失败'))
+   try{write(tx.objectStore('rounds'),tx.objectStore('summaries'))}
+   catch(e){tx.abort();no(e)}
+ })
 }
-async function remove(id){
- const db=await database()
- await req(db.transaction('rounds','readwrite').objectStore('rounds').delete(id))
+export function keep(item){
+ return change((rounds,summaries)=>{rounds.put(item);summaries.put(summary(item))})
+}
+function remove(id){
+ return change((rounds,summaries)=>{rounds.delete(id);summaries.delete(id)})
 }
 export async function featured(){
  try{const r=await fetch('./showcase/index.json')
@@ -42,6 +78,14 @@ export async function featured(){
   try{const f=await fetch('./showcase/fields.json');if(f.ok)fields=await f.json()}catch{}
   return [...fields,...legacy]
  }catch{return []}
+}
+export function replayHome(rec){
+ if(!rec.league)return './'
+ try{
+   const previous=JSON.parse(sessionStorage.getItem('league-return'))
+   if(previous?.ids.includes(rec.id)&&previous.href.startsWith('?page=rank'))return esc(previous.href)
+ }catch{ /* Storage disabled or a direct link. */ }
+ return '?page=rank&game='+rec.game
 }
 export async function getFeatured(id){
  if(/^s1-[a-z0-9-]+$/.test(id)){
@@ -71,9 +115,11 @@ export function table(list,short=false){
   const target=(demo?'?example=':'?saved=')+encodeURIComponent(x.id)
   const roster=games[x.game].maxSeats
   const group=Object.entries(x.players)
-  const facts=x.league?(roster?'席位轮转':x.game==='arc'?'逐回合决策':'模型联赛'):(demo?x.game==='arc'?'逐回合 • 实战':isField(x.game)?'行为树示范':'赛前战术':x.imported?'导入战报':x.human?'自由练习':x.localBooks?'本地行为树':x.training?'本地演示':'接口对局')
+  const leg=String(x.id).split('-').pop().toUpperCase()
+  const series=roster?'轮转 '+leg+' / '+group.length:(x.game==='arc'?'逐回合 · ':'换边 · ')+leg
+  const facts=x.league?esc(series):(demo?x.game==='arc'?'逐回合 • 实战':isField(x.game)?'行为树示范':'赛前战术':x.imported?'导入战报':x.human?'自由练习':x.localBooks?'本地行为树':x.training?'本地演示':'接口对局')
   return `<div class="entry">
-   <a href="${target}" class="entryLink">
+   <a href="${target}" class="entryLink" ${x.league?`title="${esc(x.id)}"`:''}>
     <div class="mini"><img src="./${x.game}.webp" alt=""><span><b>${name(x.game)}</b><small>${games[x.game].map[x.map]} · #${x.seed}</small></span></div>
     ${roster?'<div class="rivals many" title="'+esc(Object.values(x.players).join(' · '))+'"><div>'+group.map(([,n],i)=>'<i style="--tone:'+palette[i]+'">'+esc(n.slice(0,1))+'</i>').join('')+'</div><b>'+group.length+' 人混战</b></div>':'<div class="rivals"><b class="blue">'+esc(x.players.blue)+'</b><em>VS</em><b class="red">'+esc(x.players.red)+'</b></div>'}
     <div class="meta"><span>${facts}</span><small>${scoreText(x)}</small></div>
@@ -84,10 +130,9 @@ export function table(list,short=false){
   </div>`
  }).join('')}</div>`
 }
-function importDialog(total){
+function importDialog(){
  modal('导入战报','<p>支持潮汐前线、甲板交锋和终圈猎场的完整 JSON 战报。文件仅在本机复算，不调用模型。</p>'+
-  '<input id="replayFile" type="file" accept=".json,application/json"><p id="checkLabel" role="status">请选择结算页导出的 JSON 文件，最大 8 MB。</p>'+
-  (total>=limit?'<p>已保存 '+limit+' 场。保存后最早的一场会被替换。</p>':''),
+  '<input id="replayFile" type="file" accept=".json,application/json"><p id="checkLabel" role="status">请选择结算页导出的 JSON 文件，最大 8 MB。</p>',
   '<div class="ruleFooter"><button id="openReplay" class="btn accent" disabled>保存并查看</button></div>')
  const file=$('replayFile'),label=$('checkLabel'),save=$('openReplay')
  let worker,timer,verified
@@ -131,27 +176,36 @@ export async function historyPage(params=new URLSearchParams()){
  let active=['local','sample'].includes(source)?source:db.length?'local':'sample'
  let which=Object.hasOwn(games,id)?id:'all'
  $('root').innerHTML=`<section class="pageIntro row">
-  <div><h1>对局记录</h1><p>本机保留最近 ${limit} 场已完成的评测。回放时不调用任何接口。</p></div>
+  <div><h1>对局记录</h1><p>本机对局保存在当前浏览器。联赛回放独立保存，观看时不调用模型。</p></div>
   <div class="actions"><button id="importReplay" class="btn ghost">${icon('upload')}导入战报</button><a class="btn ghost" href="./对战台.html">${icon('history')}旧版评测档案</a></div></section>
   <div class="row historyTabs"><div class="pills"><a href="?page=rank#replays" id="leagueHistory">模型联赛</a><button id="local">本机对局 <small>${db.length}</small></button><button id="sample">示范对局 <small>${samples.length}</small></button></div>
   <div class="actions exportTools"><button id="csv" class="textBtn">${icon('downfile',17)}导出成绩 CSV</button>
   <select id="filter" aria-label="筛选游戏"><option value="all">全部游戏</option>${Object.entries(games).map(([id,x])=>`<option value="${id}">${x.name}</option>`).join('')}</select></div></div>
-  <section id="records"></section>`
+  <section id="records"></section>
+  <div class="pager" id="historyPaging" hidden><button class="btn" id="prevHistory">${icon('back',15)}上一页</button>
+   <span id="historyPage" aria-live="polite"></span><button class="btn" id="nextHistory">下一页${icon('arrow',15)}</button></div>`
  $('filter').value=which
- $('importReplay').onclick=()=>importDialog(db.length)
+ $('importReplay').onclick=()=>importDialog()
+ let current=Math.max(1,parseInt(params.get('p'),10)||1)
  const show=()=>{
    $('local').classList.toggle('active',active==='local')
    $('sample').classList.toggle('active',active==='sample')
    for(const id of ['local','sample'])$(id).setAttribute('aria-pressed',id===active)
    $('leagueHistory').href='?page=rank'+(which==='all'?'':'&game='+which)+'#replays'
    const curr=(active==='local'?db:samples).filter(x=>which==='all'||x.game===which)
-   $('records').innerHTML=(active==='sample'?tournament(curr):'')+table(curr)
+   const per=12,count=Math.ceil(curr.length/per)
+   current=Math.max(1,Math.min(current,count))
+   $('historyPaging').hidden=count<2
+   $('prevHistory').disabled=current===1
+   $('nextHistory').disabled=current>=count
+   $('historyPage').textContent=current+' / '+count
+   $('records').innerHTML=(active==='sample'&&current===1?tournament(curr):'')+table(curr.slice((current-1)*per,current*per))
    const csv=$('csv')
    csv.disabled=!curr.length
    csv.onclick=async()=>{
      csv.disabled=true
      try{
-       const entries=await Promise.all(curr.map(x=>x.builtIn?getFeatured(x.id):getLocal(x.id)))
+       const entries=await Promise.all(curr.map(x=>x.builtIn?getFeatured(x.id):{...x,tape:x.summary}))
        downloadCsv(entries)
      }catch{notice('未能读取完整记录，请刷新后重试')}
      finally{csv.disabled=!curr.length}
@@ -166,13 +220,20 @@ export async function historyPage(params=new URLSearchParams()){
      }
    })
  }
- const filter=()=>{
+ const filter=(index=1)=>{
+   current=index
    const url=new URL(location.href)
+   if(current>1)url.searchParams.set('p',current)
+   else url.searchParams.delete('p')
    url.searchParams.set('source',active)
    if(which==='all')url.searchParams.delete('game')
    else url.searchParams.set('game',which)
    history.replaceState(null,'',url)
    show()
+ }
+ for(const [id,step] of [['prevHistory',-1],['nextHistory',1]])$(id).onclick=()=>{
+   filter(current+step)
+   $('records').scrollIntoView({block:'start'})
  }
  for(const k of ['local','sample'])$(k).onclick=()=>{active=k;filter()}
  $('filter').onchange=e=>{which=e.target.value;filter()}

@@ -72,8 +72,8 @@ export async function api(url,opt={}){
  if(!r.ok)throw Object.assign(Error(data.error||'请求失败'),{status:r.status})
  return data
 }
-export function download(t){
+export function download(t,id){
  const url=URL.createObjectURL(new Blob([JSON.stringify(t)],{type:'application/json'})),a=document.createElement('a')
- a.download=(t.format==='gamebench'?'GameBench-'+t.game+'-'+t.map+'-'+t.seed:t.format==='arc-bench'?'ArcBench-'+t.map+'-'+t.seed:'LaneBench-'+t.config.hero+'-'+t.config.seed)+'.json'
+ a.download=id?'GameBench-'+id+'.json':(t.format==='gamebench'?'GameBench-'+t.game+'-'+t.map+'-'+t.seed:t.format==='arc-bench'?'ArcBench-'+t.map+'-'+t.seed:'LaneBench-'+t.config.hero+'-'+t.config.seed)+'.json'
  a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
 }

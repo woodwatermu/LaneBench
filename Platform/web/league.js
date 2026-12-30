@@ -1,6 +1,6 @@
 import {$,esc,games,icon} from './ui.js'
 import {table} from './records.js'
-import {disciplines,board} from './league-stats.js'
+import {disciplines,board,opponents} from './league-stats.js'
 import {percent,readLeague,standings,rankingCsv,matchesCsv,saveCsv} from './league-data.js'
 
 const number=n=>n.toLocaleString('zh-CN')
@@ -53,7 +53,7 @@ function ranking(rows,models,game){
  const lines=ranked.map(entry=>{
    const {name,rank,rate,played}=entry
    const m=models.find(x=>x.name===name)
-   const status=!played?(m.unavailable?'未参赛':'待完赛'):entry.count+' / 5 项'
+   const status=!played?(m.unavailable?'未参赛':'待完赛'):entry.count===5?'待完赛':entry.count+' / 5 项'
    const place=rank?`<span class="place pos${rank}">${rank}</span>`:'—'
    const metric=rank?`<div class="power"><i><b style="width:${100*rate}%"></b></i>${percent(rate)}</div>`:`<span class="unrated">${status}</span>`
    const side=(w,n)=>n?w+' / '+n:'—'
@@ -80,26 +80,39 @@ function replayFilters(rows,models,game,map,params){
  p1.innerHTML='<option value="">全部模型</option>'+options(players)
  p1.value=player(params.get('model'))?.id||''
  function opponent(){
-   if(!p2)return
    const before=p2.value
    p2.innerHTML='<option value="">全部对手</option>'+options(players.filter(m=>m.id!==p1.value))
    p2.value=before!==p1.value?before:''
    p2.disabled=!p1.value
  }
  opponent()
- if(p2&&p1.value&&p1.value!==params.get('vs'))p2.value=player(params.get('vs'))?.id||''
+ if(p1.value&&p1.value!==params.get('vs'))p2.value=player(params.get('vs'))?.id||''
  function show(index,jump=false){
-   const a=player(p1.value),b=a&&player(p2?.value)
+   const a=player(p1.value),b=a&&player(p2.value)
    const filtered=matchup(matchup(rows,a?.name),b?.name)
    const per=8,count=Math.max(1,Math.ceil(filtered.length/per)),page=Math.max(1,Math.min(count,index))
    const current=filtered.slice((page-1)*per,page*per)
    const detail=$('matchCount')
    detail.textContent=number(filtered.length)+' 局'
-   if(a&&game!=='all'){
+   if(a&&game!=='all'&&!b){
      const stat=board(filtered,game).find(r=>r.name===a.name)
      if(stat)detail.textContent+=game==='drop'?' · 平均第 '+stat.average.toFixed(2)+' 名':' · '+stat.wins+' 胜 '+stat.draws+' 平 '+stat.losses+' 负'
    }
+   $('compare').innerHTML=matchupSummary(rows,players,game,a,b)
+   if($('resetMatchup'))$('resetMatchup').onclick=()=>{p1.value='';opponent();show(1,true)}
+   document.querySelectorAll('[data-rival]').forEach(button=>button.onclick=()=>{
+     p2.value=b?'':button.dataset.rival
+     show(1,true)
+   })
    $('matchRows').innerHTML=filtered.length?table(current.map(x=>({...x,builtIn:true,league:true})),true):'<p class="empty">没有符合筛选条件的联赛回放。</p>'
+   const href=rankUrl(game,{map,model:a?.id,vs:b?.id,p:page>1?page:null})+'#replays'
+   $('matchRows').onclick=e=>{
+     const link=e.target.closest('.entryLink')
+     if(!link)return
+     const id=new URL(link.href).searchParams.get('example')
+     const ids=[id,id.replace(/-[ab]$/,leg=>leg==='-a'?'-b':'-a')]
+     try{sessionStorage.setItem('league-return',JSON.stringify({ids,href}))}catch{}
+   }
    $('pageNumber').textContent=page+' / '+count
    $('prevPage').disabled=page===1
    $('nextPage').disabled=page===count
@@ -109,15 +122,15 @@ function replayFilters(rows,models,game,map,params){
    $('prevPage').onclick=()=>show(page-1,true)
    $('nextPage').onclick=()=>show(page+1,true)
    if(jump){
-     history.replaceState(null,'',rankUrl(game,{map,model:a?.id,vs:b?.id,p:page>1?page:null})+'#replays')
+     history.replaceState(null,'',href)
      $('replays').scrollIntoView({block:'start'})
    }
  }
  p1.onchange=()=>{opponent();show(1,true)}
- if(p2)p2.onchange=()=>show(1,true)
+ p2.onchange=()=>show(1,true)
  document.querySelectorAll('.pickModel').forEach(button=>button.onclick=()=>{
    p1.value=button.dataset.model
-   if(p2)p2.value=''
+   p2.value=''
    opponent();show(1,true)
  })
  show(parseInt(params.get('p'),10)||1)
@@ -146,14 +159,39 @@ export async function leaguePage(params){
   <section class="rankReplays" id="replays">
    <div class="sectionHead row"><h2>${icon('replay',22)}联赛回放</h2><span id="matchCount" aria-live="polite"></span>
     <div class="actions"><select id="modelFilter" aria-label="筛选模型"></select>
-     ${game==='drop'?'':'<select id="opponentFilter" aria-label="筛选对手"></select>'}
+     <select id="opponentFilter" aria-label="筛选对手"></select>
      <button class="textBtn" id="matchCsv">${icon('downfile',17)}导出明细</button></div>
    </div>
-   <div id="matchRows"></div>
+   <div id="compare" aria-live="polite"></div><div id="matchRows"></div>
    <div class="pager" id="paging" hidden><button class="btn" id="prevPage">${icon('back',15)}上一页</button>
     <span id="pageNumber" aria-live="polite"></span><button class="btn" id="nextPage">下一页${icon('arrow',15)}</button></div>
   </section>`
  $('rankingCsv').onclick=()=>saveCsv(rankingCsv(rows,models,game),game+'-ranking')
- if(g)$('boardMap').onchange=e=>location.search=rankUrl(game,{map:e.target.value})
+ if(g)$('boardMap').onchange=e=>location.assign(rankUrl(game,{
+   map:e.target.value,model:$('modelFilter').value,vs:$('opponentFilter').value
+ }))
  replayFilters(rows,models,game,map,params)
+}
+
+function matchupSummary(rows,players,game,a,b){
+ if(!a)return ''
+ const rivals=opponents(rows,a.name,game).filter(x=>!b||x.name===b.name)
+ if(!rivals.length)return ''
+ const all=game==='all',ffa=game==='drop'
+ const note=all?'每项权重相同，生存赛比较两人的最终名次。':ffa?'比较两人在同一局的最终名次。':'按胜 1 分、平 0.5 分、负 0 分统计。'
+ const summary=all?'五项对阵':ffa?'同场比较':'交手记录'
+ return `<div class="scouting">
+   <div class="row"><h3>${esc(a.name)} <span>· ${summary}</span></h3>
+    <button class="textBtn" type="button" id="resetMatchup">${icon('close',15)}清除筛选</button></div>
+   <div class="opponents ${all?'versusAll':''}">
+    ${rivals.map(r=>`<button type="button" class="versus" data-rival="${esc(players.find(m=>m.name===r.name).id)}">
+     <span class="versusName">${esc(r.name)}${icon('right',14)}</span>
+     <span class="versusMeasure"><b>${percent(r.rate)}</b><small>${all?'综合得分率':ffa?'领先率':'得分率'}</small></span>
+     ${all?r.cells.map((rate,i)=>`<span><small>${games[disciplines[i]].name}</small>${percent(rate)}</span>`).join(''):
+     `<span class="vsStats"><small>${ffa?'领先 / 落后':'胜 / 平 / 负'}</small>${ffa?r.wins+' / '+r.losses:r.wins+' / '+r.draws+' / '+r.losses}</span>
+      <span class="versusBar" aria-hidden="true"><i style="width:${r.wins*100/r.played}%"></i><i style="width:${r.draws*100/r.played}%"></i></span>`}
+    </button>`).join('')}
+   </div>
+   <p>${note}${b?'点击对手查看其他交手记录。':'点击对手筛选双方的回放。'}</p>
+ </div>`
 }

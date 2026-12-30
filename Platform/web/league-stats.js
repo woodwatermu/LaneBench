@@ -82,3 +82,33 @@ export function overall(rows,names){
  }
  return [...rank(active),...pending.sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'en'))]
 }
+
+// A head-to-head view gives each opponent an equal vote. A survival match
+// contributes one comparison per rival, never one extra match to the table.
+export function opponents(rows,name,game='all'){
+ const byOpponent=new Map()
+ for(const row of rows){
+   if(game!=='all'&&row.game!==game)continue
+   const seats=Object.entries(row.players)
+   const self=seats.find(([,n])=>n===name)?.[0]
+   if(!self)continue
+   for(const [side,opponent] of seats){
+     if(self===side)continue
+     if(!byOpponent.has(opponent))byOpponent.set(opponent,{name:opponent,played:0,points:0,wins:0,draws:0,games:{}})
+     const entry=byOpponent.get(opponent)
+     const group=entry.games[row.game]??={played:0,points:0}
+     const won=row.game==='drop'?row.places[self]<row.places[side]:row.result.winner===self
+     const draw=row.result.winner==='draw'
+     const points=won?1:draw?0.5:0
+     if(won)entry.wins++
+     if(draw)entry.draws++
+     entry.played++;group.played++
+     entry.points+=points;group.points+=points
+   }
+ }
+ return [...byOpponent.values()].map(r=>{
+   const cells=disciplines.map(g=>r.games[g]?r.games[g].points/r.games[g].played:null)
+   const total=cells.some(x=>x==null)?null:cells.reduce((a,b)=>a+b,0)/cells.length
+   return {...r,cells,rate:game==='all'?total:r.points/r.played,losses:r.played-r.wins-r.draws}
+ }).sort((a,b)=>(b.rate??-1)-(a.rate??-1)||a.name.localeCompare(b.name,'en'))
+}

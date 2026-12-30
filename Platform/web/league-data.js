@@ -15,7 +15,25 @@ export async function readLeague(){
 export const percent=rate=>rate==null?'—':(100*rate).toFixed(2)+'%'
 export function standings(rows,models,game){
  const names=models.map(m=>m.name)
- if(game==='all')return overall(rows,names)
+ if(game==='all'){
+   const table=overall(rows,names)
+   const pool=models.filter(m=>!m.unavailable)
+   // During a rolling publication, one mirrored pair isn't a complete
+   // round robin. Wait for equal opponent coverage before awarding a rank.
+   const complete=disciplines.every(id=>{
+     const field=board(rows,id)
+     if(field.length!==pool.length||!field.every(r=>r.played===field[0].played))return false
+     if(id==='drop')return rows.filter(m=>m.game===id).every(m=>Object.keys(m.players).length===pool.length)
+     const pairs=new Map()
+     for(const row of rows)if(row.game===id){
+       const pair=JSON.stringify(Object.values(row.players).sort())
+       pairs.set(pair,(pairs.get(pair)||0)+1)
+     }
+     return pairs.size===pool.length*(pool.length-1)/2&&new Set(pairs.values()).size===1
+   })
+   if(complete)return table
+   return table.map(r=>({...r,rate:null,rank:null})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'en'))
+ }
  const results=board(rows,game)
  return [...results,...names.filter(n=>!results.some(r=>r.name===n)).map(name=>({name,played:0,rank:null,rate:null}))]
 }

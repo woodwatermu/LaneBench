@@ -16,6 +16,24 @@ const posters={
 }
 const order=['lane','arc','tide','deck','drop']
 const slides=['intro',...order]
+// Use the same five complete fixtures in the lobby and the season review.
+// Keep the older examples available when running with no bundled season.
+const picks={
+ lane:'s1-lane-mage-4-1-4-a',
+ arc:'s1-arc-6-7-00-a',
+ tide:'s1-tide-delta-6-3-7-a',
+ deck:'s1-deck-sol-3-3-4-a',
+ drop:'s1-drop-frost-6-6'
+}
+async function highlights(batch){
+ const rows=order.map(game=>{
+   const row=batch?.rows.find(r=>r.game===game&&r.id===picks[game])
+   return row?{...row,builtIn:true,league:true}:null
+ })
+ if(rows.every(Boolean))return rows
+ const samples=await featured()
+ return order.map(id=>samples.find(row=>row.game===id)).filter(Boolean)
+}
 function replayLink(record){
  const base=(record.builtIn?'?example=':'?saved=')+encodeURIComponent(record.id)
  if(record.builtIn&&record.game==='tide')return base+'&at=180'
@@ -49,7 +67,7 @@ function wire(route,selected){
  const spot=$('spot'),tabs=all('[data-spot]'),art=spot.querySelector('.billboard')
  async function showSamples(){
   const options=await selected
-  if(options.length)modal('选择示范对局','<p>使用已归档的回放，无需填写接口。</p><div class="shelf">'+replays(options)+'</div>')
+  if(options.length)modal(options[0].league?'联赛精彩回放':'精选回放','<p>选择一局观看，回放不会请求模型。</p><div class="shelf">'+replays(options)+'</div>')
   else modal('暂时没有示范对局','<p>可以选择游戏，填入本机演示接口试跑。</p>')
  }
  function set(pos){
@@ -64,7 +82,7 @@ function wire(route,selected){
     <p>接入 2–10 位 AI，<span>复盘每一步决策。</span></p>
     <div class="actions">
      ${route?`<a href="?live=${encodeURIComponent(route.id)}" class="btn accent">${icon('play',17)}继续观战</a>`:
-      `<button type="button" id="previewPlay" class="btn accent">${icon('play',17)}观看示范对局</button>`}
+      `<button type="button" id="previewPlay" class="btn accent">${icon('play',17)}观看精彩回放</button>`}
      <a class="btn ghost" href="?page=rank">${icon('medal',19)}查看榜单</a>
     </div>`
    if(!route)$('previewPlay').onclick=showSamples
@@ -79,7 +97,7 @@ function wire(route,selected){
    const sample=rows.find(r=>r.game===id)
    if(slides[at]!==id||!sample)return
    const actions=$('spotIntro').querySelector('.actions')
-   if(!actions.querySelector('.ghost'))actions.insertAdjacentHTML('beforeend',`<a href="${replayLink(sample)}" class="btn ghost" aria-label="观看${g.name}示范局">${icon('play',16)}<span>看示范局</span></a>`)
+   if(!actions.querySelector('.ghost'))actions.insertAdjacentHTML('beforeend',`<a href="${replayLink(sample)}" class="btn ghost" aria-label="观看${g.name}回放">${icon('play',16)}<span>看回放</span></a>`)
   })
  }
  tabs.forEach((b,i)=>b.onclick=()=>set(i))
@@ -132,7 +150,7 @@ function section(glyph,title,link,label,id){
   <a href="${link}">${label}${icon('right',16)}</a></div>`
 }
 export async function lobby(route){
- const picks=featured(),latest=recent(),league=readLeague().catch(()=>null)
+ const latest=recent(),league=readLeague().catch(()=>null)
  $('root').innerHTML=`${screen()}
  <section class="selection" aria-labelledby="choose">
   <div class="row sectionHead"><h2 id="choose">${icon('game',25)}选择游戏</h2>
@@ -145,11 +163,11 @@ export async function lobby(route){
  </div>
  <div id="movies" class="movies"></div>`
  if(location.hash==='#library')$('library').scrollIntoView({block:'center'})
- const selected=picks.then(rows=>order.map(id=>rows.find(row=>row.game===id)).filter(Boolean))
+ const selected=league.then(highlights)
  wire(route,selected)
  const [db,examples,batch]=await Promise.all([latest,selected,league])
  const gamesToShow=['arc','deck','lane','tide','drop']
- const spotlight=gamesToShow.map(id=>batch?.rows.find(m=>m.game===id&&m.result.winner!=='draw')).filter(Boolean).slice(0,2).map(m=>({...m,builtIn:true,league:true}))
+ const spotlight=gamesToShow.map(id=>examples.find(m=>m.game===id&&m.league)).filter(Boolean).slice(0,2)
  $('latest').innerHTML=section('replay',db.length?'最近对局':spotlight.length?'联赛回放':'精选回放',db.length||!spotlight.length?'?page=history':'?page=rank#replays','全部记录','recentTitle')+
   '<div class="shelf" id="recent">'+(replays(db.length?db.slice(0,2):spotlight.length?spotlight:examples.slice(0,2))||'<p class="quiet">暂无回放，完成评测后即可查看。</p>')+'</div>'
  $('summary').innerHTML=summary(batch)
