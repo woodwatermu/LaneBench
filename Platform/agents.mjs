@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {request as httpRequest} from 'node:http'
 import {request as httpsRequest} from 'node:https'
+import {demoTree,isField} from './web/field/catalog.js'
 import {AP} from '../ArcBench/public/src/engine.js'
 import {HEROES} from '../LaneBench/public/src/rules.js'
 import {compileBook} from '../LaneBench/public/src/strategy.js'
@@ -46,7 +47,7 @@ export function profile(input,side){
  if(key.length>4096||/[^\x21-\x7e]/.test(key))throw Error('密钥含空格或无效字符')
  if(model.length>160||/[\x00-\x1f]/.test(model))throw Error('模型名称过长或含无效字符')
  if(protocol!=='agent'&&!model)throw Error('请填写模型名称')
- const name=String(p.name||model||(side==='blue'?'蓝方':'红方')).replace(/[\x00-\x1f]/g,'').trim().slice(0,28)
+ const name=String(p.name||model||(side==='blue'?'蓝方':side==='red'?'红方':'选手 '+side.slice(1))).replace(/[\x00-\x1f]/g,'').trim().slice(0,28)
  const timeout=Number(p.timeout??180)
  if(!Number.isInteger(timeout)||timeout<5||timeout>900)throw Error('响应期限为 5 到 900 秒')
  return {name:name||side,endpoint:url.href,model,key,protocol,timeout}
@@ -127,6 +128,10 @@ export async function contact(p,job,signal){
 // Public, zero-key examples for exercising the same HTTP path as a user-supplied endpoint.
 const demos=['codex','neon'].map(k=>JSON.parse(readFileSync(new URL('../LaneBench/public/strategies/'+k+'.json',import.meta.url))))
 export function example(i,job){
+ if(isField(job?.game)){
+   const n=Number(/^p([3-9]|10)$/.exec(job.side)?.[1])
+   return {book:demoTree(job.game,n?n-1:i)}
+ }
  if(job.game==='lane')return {book:demos[i]}
  const o=job.observation,positions=o?.positions
  if(!Array.isArray(positions)||positions.length>40||!o.enemy)throw Error('无效的战场')

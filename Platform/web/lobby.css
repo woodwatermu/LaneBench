@@ -1,0 +1,96 @@
+/* The featured art stays still until the visitor selects another game. */
+.atHome {background:radial-gradient(90vw 65vw at 46% 0,#142135,#0a101a 82%)}
+.atHome .wrap{width:min(90vw,1320px)}
+.atHome #mast{background:#101824e8}
+.atHome .bar{min-height:70px}
+.spot{position:relative;isolation:isolate;margin-top:27px;background:#101e34;border-radius:22px;overflow:hidden;min-height:clamp(340px,30vw,410px);display:flex;align-items:center;border:1px solid #34445a;box-shadow:0 16px 38px #0002}
+.spot .picture,.spot:after{position:absolute;inset:0;pointer-events:none;z-index:-3}
+.spot .picture{height:100%;width:77%;left:23%;object-fit:cover;opacity:0;transition:opacity .45s}
+.spot .picture.current{opacity:1}
+.spot:after{z-index:-1;content:"";background:linear-gradient(90deg,#101e34 0%,#101e34 23%,#101e34e6 30%,#101e3459 48%,transparent 68%),linear-gradient(0deg,#0b122598,transparent 28%)}
+.spotIntro{padding:38px 0 62px clamp(25px,4.1vw,63px);max-width:52%}
+.genre,.stageDots,.arrows,.arrows button,.shelf h2,.cardBody,.enterArrow,.resumeCard a,.resumeCard span{display:flex;align-items:center}
+.genre{gap:14px;font-size:14px;color:#d6e4f6;font-weight:560}.genre strong,.genre svg{color:var(--accent)}
+.genre svg{margin-right:-7px}.genre i,.cardBody i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.65}
+.spot h1{font-size:clamp(45px,4.42vw,68px);font-weight:820;color:white;letter-spacing:.02em;margin:15px 0 10px}
+.spotIntro p{max-width:min(31vw,415px);color:#d8e1f1;font-size:clamp(14px,1.21vw,17px);line-height:1.83;text-wrap:pretty}
+.spot .actions{gap:13px;margin:25px 0 0}
+.spot .btn{border-radius:10px;height:45px;padding:0 22px;font-size:15px;gap:10px}
+.spot .mainPlay{color:#0f1c2c;background:var(--accent);font-weight:730;border-color:transparent}
+.spot .watchPlay{border-color:#c5def64b;background:#203448ab;color:#fff;backdrop-filter:blur(14px)}
+.spot .btn:hover,.arrows button:hover{filter:brightness(1.12);transform:translateY(-2px);border-color:#e1fffe92}
+.arrows{position:absolute;right:24px;bottom:20px;gap:10px}
+.arrows button{justify-content:center;width:39px;height:39px;background:#0b152991;border:1px solid #efffff54;border-radius:50%;backdrop-filter:blur(10px)}
+.arrows button:first-child svg{transform:rotate(180deg)}
+.stageDots{position:absolute;left:clamp(25px,4.1vw,63px);bottom:17px;gap:7px}
+.stageDots button{padding:10px 0}
+.stageDots button:after{content:"";display:block;width:15px;height:4px;border-radius:2px;background:#f5feff50;transition:width .24s}
+.stageDots button[aria-pressed=true]:after{width:37px;background:var(--accent)}
+.stageDots button:hover:after{background:#fff}
+.resumeCard{background:#183438;color:#a6eddd;font-size:14px;margin-top:18px;padding:12px 22px;border:1px solid #355f61;border-radius:12px}
+.resumeCard span,.resumeCard a{gap:9px}
+.atHome .sectionHead{margin:32px 0 17px}
+.shelf h2{gap:11px}.shelf h2 small{font:560 14px/1 system-ui;color:#93a8bf;background:#1b2a3e;padding:5px 8px;border-radius:7px}
+.atHome #library{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(11px,1.3vw,21px)}
+.gameCard{min-width:0;overflow:hidden;border-radius:15px;background:#162131;border:1px solid #2c3b4f;transition:transform .2s,border-color .2s}
+.gameCard:hover{transform:translateY(-4px);border-color:var(--accent)}
+.cover{position:relative;aspect-ratio:1.74;overflow:hidden}
+.cover img{height:100%;width:100%;object-fit:cover;transition:transform .34s}
+.gameCard:hover .cover img{transform:scale(1.06)}
+.cover span{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:4px;background:#081321b8;color:#fff;font:640 12px/1.5 "Avenir Next",system-ui;padding:2px 9px;border-radius:6px;border:1px solid #edfaff33;backdrop-filter:blur(15px)}
+.cardBody{padding:16px 15px 17px;justify-content:space-between;position:relative}
+.cardBody h3{font-size:19px;font-weight:680;letter-spacing:.015em}
+.cardBody p{display:flex;align-items:center;gap:7px;color:#a3b4c8;font-size:13px;margin-top:6px}
+.enterArrow{color:#93a8c1;position:absolute;top:20px;right:14px}
+.gameCard:hover .enterArrow{color:var(--accent)}
+.atHome #latest{margin-top:32px}
+.atHome #latest .entryLink{padding:14px 0}
+@media(max-width:1100px){
+ .atHome .wrap{width:93vw}.spot h1{margin-top:13px}.spotIntro p{max-width:340px}
+ .cardBody{padding:12px}.cardBody h3{font-size:17px}.cardBody p{font-size:11px;gap:5px}
+ .enterArrow{top:14px;right:10px}.genre{font-size:13px}
+}
+@media(max-width:895px){
+ .atHome #library{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .spotIntro p{max-width:310px}.spot .btn{padding:0 15px;font-size:14px}
+ .spot .picture{left:20%;width:80%}.spot:after{background:linear-gradient(90deg,#101e34 20%,#101e34de 34%,#101e3460 63%,transparent 88%)}
+ .spot .actions{margin:18px 0 0}.spot h1{font-size:42px}
+}
+@media(max-width:720px){
+ .atHome .bar{min-height:58px}.atHome .wrap{width:calc(100% - 30px)}
+ .atHome .sectionHead{margin:24px 0 14px}
+ .atHome .sectionHead h2{font-size:19px}.atHome .sectionHead a{font-size:12px}
+ .spot{margin-top:16px;min-height:0;display:block;padding-top:36vw;border-radius:16px}
+ .spot .picture{inset:0;width:100%;height:48vw;object-position:center 28%}
+ .spot:after{background:linear-gradient(0deg,#101e34 calc(100% - 47vw),#101e34ba calc(100% - 36vw),transparent calc(100% - 21vw))}
+ .spotIntro{padding:0 18px 22px;max-width:100%}.spot h1{font-size:33px;margin:8px 0}
+ .spotIntro p{max-width:96%;font-size:13px;line-height:1.62}.genre{font-size:12px}
+ .arrows{right:15px;bottom:auto;top:34vw;gap:6px}.arrows button{height:31px;width:31px}
+ .stageDots{top:9px;left:14px;bottom:auto;gap:5px;filter:drop-shadow(0 1px 3px #1022338a)}.stageDots button:after{height:3px;background:#ffffffad;width:10px}
+ .stageDots button[aria-pressed=true]:after{width:24px}
+ .spot .btn{height:39px;padding:0 14px}.spot .actions{gap:9px;margin-top:15px}
+ .atHome #library{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .atHome #latest{margin-top:24px}
+ .cover span{top:7px;left:7px;font-size:10px}.gameCard{border-radius:13px}
+}
+@media(max-width:390px){
+ .atHome .sectionHead a svg:first-child,.enterArrow{display:none}.cardBody{padding:10px}.cardBody p{font-size:10px}
+ .atHome nav{gap:11px}.arrows{top:31vw}
+}
+@media(prefers-reduced-motion:reduce){.spot .picture,.gameCard,.cover img,.stageDots button:after{transition:none}}
+
+@media(max-width:720px){
+ #library .gameCard:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:calc(50% - 6px) 1fr}
+ #library .gameCard:last-child:nth-child(odd) .cardBody{padding-left:17px}
+ #library .gameCard:last-child:nth-child(odd) .enterArrow{top:50%;transform:translateY(-50%)}
+ .rosterConfig .options{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:12px;padding:14px}
+ .rosterConfig .options label{display:grid;gap:6px;grid-template-columns:1fr;grid-column:auto;min-width:0}
+ .rosterConfig .options label>svg{display:none}
+ .rosterConfig .options select,.rosterConfig .options .seed{max-width:100%;min-width:0;width:100%}
+ .rosterConfig .options select{font-size:13px}
+ .rosterConfig .kickoff,.rosterConfig #start{width:100%}
+ .touchControls:not([hidden]){max-width:68%;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+ .touchControls button{width:36px;height:36px;font-size:10px}.touchControls [data-gun-key=fire]{width:52px;height:52px}
+ .rosterConfig .briefLine{display:grid;gap:8px}
+ .rosterConfig .briefLine button{margin:0}
+}

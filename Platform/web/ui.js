@@ -1,3 +1,4 @@
+import {cards,competition} from './field/catalog.js'
 const paths={
  grid:'M4 3h6v7H3V4zM15 3h6v7h-7V4zM4 14h6v7H3v-6zm11 0h6v7h-7v-6z',
  history:'M3 5v5h5M3 10a9 9 0 1 1 1.8 7M12 7v5l3 2',
@@ -39,12 +40,13 @@ export const $=id=>document.getElementById(id)
 export const all=s=>[...document.querySelectorAll(s)]
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 export const sides=['blue','red']
-export const sideName=k=>k==='blue'?'蓝方':'红方'
+export const sideName=k=>k==='blue'?'蓝方':k==='red'?'红方':'席位 '+k.slice(1)
 export const games={
+  ...cards,
   lane:{name:'中路对决',code:'LaneBench',mode:'实时对战',desc:'双方使用同一英雄对线。先补刀 100 个小兵或击杀对手 2 次获胜。',map:{warrior:'战士 · 凌锋',mage:'法师 · 星漪',ranger:'射手 · 翎羽'},def:'mage',seed:223},
   arc:{name:'浮空炮手',code:'ArcBench',mode:'回合制',desc:'逐回合分配行动点，飞行、开盾、开炮。击破对手或让其坠入深渊。',map:{bastion:'双闸要塞',harbor:'流云港',ridge:'风车岭',rift:'断桥湾'},def:'bastion',seed:2007}
 }
-export const reason={kills:'击杀达标',cs:'补刀达标',simultaneous:'同时达标',ko:'击破炮车',hp:'生命领先',fall:'击落深渊',draw:'双方平局'}
+export const reason={...competition,kills:'击杀达标',cs:'补刀达标',simultaneous:'同时达标',ko:'击破炮车',hp:'生命领先',fall:'击落深渊',draw:'双方平局'}
 export const protocols={agent:'Agent JSON',chat:'Chat Completions',responses:'Responses',messages:'Messages'}
 export const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
 export const latency=ms=>ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(1)+' s'
@@ -72,6 +74,6 @@ export async function api(url,opt={}){
 }
 export function download(t){
  const url=URL.createObjectURL(new Blob([JSON.stringify(t)],{type:'application/json'})),a=document.createElement('a')
- a.download=(t.format==='arc-bench'?'ArcBench-'+t.map+'-'+t.seed:'LaneBench-'+t.config.hero+'-'+t.config.seed)+'.json'
+ a.download=(t.format==='gamebench'?'GameBench-'+t.game+'-'+t.map+'-'+t.seed:t.format==='arc-bench'?'ArcBench-'+t.map+'-'+t.seed:'LaneBench-'+t.config.hero+'-'+t.config.seed)+'.json'
  a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
 }
