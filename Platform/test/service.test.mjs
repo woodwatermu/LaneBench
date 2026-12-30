@@ -116,9 +116,12 @@ test('认证失败可在本局修复，暂停在回合边界生效，停止后�
  assert.equal((await get()).journal.length,1)
 })
 
-test('三款新游戏均可从两个本地 Agent 拉取规则行为树并复核战报',async t=>{
- const {create,base}=await setup(t)
- for(const [game,map] of [['tide','fjord'],['deck','ice'],['drop','mesa']]){
+// Each replay is CPU-bound and runs in the test server's event loop. A
+// slow replay can outlive the idle HTTP socket used by the previous game.
+// Give each fixture its own loopback server instead of retrying a match POST.
+for(const [game,map] of [['tide','fjord'],['deck','ice'],['drop','mesa']]){
+ test(game+' 从两个本地 Agent 拉取规则行为树并复核战报',async t=>{
+   const {create,base}=await setup(t)
    const {get,until,token}=await create({game,map,seed:421})
    const end=await until('done'),tape=await get('/tape')
    assert.deepEqual(tape.result,end.result)
@@ -129,8 +132,8 @@ test('三款新游戏均可从两个本地 Agent 拉取规则行为树并复核�
      assert.equal(tape.tactics[k].version,1)
    }
    for(const word of [token,base,'endpoint','authorization','"key"'])assert.ok(!JSON.stringify([tape,end]).includes(word))
- }
-})
+ })
+}
 
 test('十席混接四类 HTTP 接口与本地行为树，失败只重试该席，无凭据写入结果',async t=>{
  const {create}=await setup(t)
