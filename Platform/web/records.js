@@ -1,3 +1,4 @@
+import {archiveReplay} from './benchmarks.js'
 import {downloadCsv} from './scores.js'
 import {games,reason,esc,fmt,icon,notice,modal,$,all} from './ui.js'
 const dbName='gamebench-local-v1',limit=40
@@ -38,6 +39,8 @@ export async function featured(){
  }catch{return []}
 }
 export async function getFeatured(id){
+ const archived=await archiveReplay(id)
+ if(archived)return archived
  const row=(await featured()).find(x=>x.id===id)
  if(!row)throw Error('示范对局不存在')
  const url=row.game==='arc'?'./showcase/'+id+'.json':'/matches/'+id+'.json'
@@ -53,8 +56,8 @@ export function table(list,short=false){
   const victor=x.players[x.result.winner]
   const demo=!!x.builtIn
   const local=!x.builtIn
-  const target=demo?'?example='+x.id:'?saved='+x.id
-  const facts=(demo?x.game==='arc'?'逐回合 • 实战':'赛前战术':x.training?'本地演示':'接口对局')
+  const target=(demo?'?example=':'?saved=')+encodeURIComponent(x.id)
+  const facts=demo?x.game==='arc'?'逐回合决策':'赛前战术':x.training?'本地演示':'接口对局'
   return `<div class="entry">
    <a href="${target}" class="entryLink">
     <div class="mini"><img src="./${x.game}.webp" alt=""><span><b>${name(x.game)}</b><small>${games[x.game].map[x.map]} · #${x.seed}</small></span></div>
@@ -63,21 +66,25 @@ export function table(list,short=false){
     <div class="winner">${icon('medal',17)}<span>${victor?esc(victor)+' 胜':'平局'}<small>${reason[x.result.reason]||''}</small></span></div>
     <span class="watch">${icon('replay',17)}<span>回放</span></span>
    </a>
-   ${local&&!short?`<button class="bare" data-remove="${x.id}" title="删除此条记录" aria-label="删除此条记录">${icon('trash')}</button>`:''}
+   ${local&&!short?`<button class="bare" data-remove="${esc(x.id)}" title="删除此条记录" aria-label="删除此条记录">${icon('trash')}</button>`:''}
   </div>`
  }).join('')}</div>`
 }
-export async function historyPage(){
+export async function historyPage(params=new URLSearchParams()){
  const db=await recent(),samples=await featured()
- let active=db.length?'local':'sample',which='all'
+ const source=params.get('source'),id=params.get('game')
+ let active=['local','sample'].includes(source)?source:db.length?'local':'sample'
+ let which=Object.hasOwn(games,id)?id:'all'
  $('root').innerHTML=`<section class="pageIntro row">
-  <div><h1>对局记录</h1><p>本机保留最近 ${limit} 场已完成的评测。回放时不调用任何接口。</p></div>
+  <div><h1>对局记录</h1><p>本机保留最近 ${limit} 场。回放使用已保存的操作，不调用模型。</p></div>
   <a class="btn ghost" href="./对战台.html">${icon('history')}旧版评测档案</a></section>
   <div class="row historyTabs"><div class="pills"><button id="local">本机对局 <small>${db.length}</small></button><button id="sample">示范对局 <small>${samples.length}</small></button></div>
   <div class="actions exportTools"><button id="csv" class="textBtn">${icon('downfile',17)}导出成绩 CSV</button>
   <select id="filter" aria-label="筛选游戏"><option value="all">全部游戏</option><option value="arc">浮空炮手</option><option value="lane">中路对决</option></select></div></div>
   <section id="records"></section>`
+ $('filter').value=which
  const show=()=>{
+   for(const id of ['local','sample'])$(id).setAttribute('aria-pressed',id===active)
    $('local').classList.toggle('active',active==='local')
    $('sample').classList.toggle('active',active==='sample')
    const curr=(active==='local'?db:samples).filter(x=>which==='all'||x.game===which)
@@ -102,8 +109,16 @@ export async function historyPage(){
      }
    })
  }
- for(const k of ['local','sample'])$(k).onclick=()=>{active=k;show()}
- $('filter').onchange=e=>{which=e.target.value;show()}
+ const filter=()=>{
+   const url=new URL(location.href)
+   url.searchParams.set('source',active)
+   if(which==='all')url.searchParams.delete('game')
+   else url.searchParams.set('game',which)
+   history.replaceState(null,'',url)
+   show()
+ }
+ for(const k of ['local','sample'])$(k).onclick=()=>{active=k;filter()}
+ $('filter').onchange=e=>{which=e.target.value;filter()}
  show()
 }
 

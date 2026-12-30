@@ -5,36 +5,37 @@
 <title>行为书对决 · 810 局评测报告</title>
 <style>
 *{box-sizing:border-box}
-html{scroll-padding-top:78px;color:#e8effa;background:#0b1019;font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
-body,h1,p{margin:0}body{line-height:1.87}header{position:sticky;top:0;z-index:1;border-bottom:1px solid #2b394e;background:#111a27f5;backdrop-filter:blur(10px)}
+html{scroll-padding-top:78px;color:#fffcf2;background:#1a1038;font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body,h1,p{margin:0}body{line-height:1.87}header{position:sticky;top:0;z-index:1;border-bottom:1px solid #130925;background:#26184af5;backdrop-filter:blur(10px)}
 main,nav,footer{width:min(924px,91%);margin:auto}nav,footer{display:flex;align-items:center;gap:26px;font-size:14px}
-nav{height:63px;overflow-x:auto;white-space:nowrap}a{color:#8ed1ff;text-decoration:none;text-underline-offset:4px}a:hover{color:#ffd17b;text-decoration:underline}nav a{color:#c2d0e2}nav a:first-child,footer a:first-child{color:#ffd17b;font-weight:700;margin-right:auto}
+nav{height:63px;overflow-x:auto;white-space:nowrap}a{color:#78dcff;text-decoration:none;text-underline-offset:4px}a:hover{color:#ffde32;text-decoration:underline}nav a{color:#ddd4fa}nav a:first-child,footer a:first-child{color:#ffde32;font-weight:700;margin-right:auto}
 main{padding:43px 0 20px}
-small{font-size:13px;color:#ffd17b;letter-spacing:.09em;font-weight:600}
-h1,h2,h3{line-height:1.42;letter-spacing:.01em}h1{font-size:clamp(26px,4vw,39px);margin:9px 0 17px}
-h2{font-size:25px;padding-top:28px;margin:44px 0 15px;border-top:1px solid #253349}
-h3{font-size:18px;margin:28px 0 9px;color:#d6e7fc}
-p,li{color:#bac9dd;font-size:16px;overflow-wrap:anywhere}
-p{margin:13px 0}main>p:first-of-type{font-size:17px}main>p:first-of-type strong{color:#ffe0a4}
+small{font-size:13px;color:#ffde32;letter-spacing:.09em;font-weight:600}
+h1,h2,h3{line-height:1.42;letter-spacing:.01em}h1{font-weight:850;font-size:clamp(26px,4vw,39px);margin:9px 0 17px}
+h2{font-size:25px;padding-top:28px;margin:44px 0 15px;border-top:1px solid #4c3678}
+h3{font-size:19px;margin:28px 0 9px;color:#e7dff8}
+p,li{color:#d4c9eb;font-size:16px;overflow-wrap:anywhere}
+p{margin:13px 0}main>p:first-of-type{font-size:17px}main>p:first-of-type strong{color:#ffe569}
 ul,ol{padding-left:1.3em}
-li{margin:10px 0;padding-left:4px}li::marker{color:#f6c974}
-strong{color:#f3f6fa}
-code{display:inline-block;border:1px solid #2b3c52;border-radius:6px;color:#e9eff9;background:#132032;font:14px/1.6 ui-monospace,Menlo,monospace;padding:1px 7px;max-width:100%}
-.sheet{border:1px solid #293850;border-radius:12px;overflow-x:auto;margin:20px 0 15px;background:#131e2c}
+li{margin:10px 0;padding-left:4px}li::marker{color:#ffde32}
+strong{color:#fffcf2}
+code{display:inline-block;border:1px solid #493577;border-radius:6px;color:#e9eff9;background:#21143f;font:14px/1.6 ui-monospace,Menlo,monospace;padding:1px 7px;max-width:100%}
+.sheet{border:2px solid #110829;border-radius:14px;box-shadow:0 4px #11082991;overflow-x:auto;margin:20px 0 15px;background:#2d1d55}
 table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6}
 th,td{text-align:left;vertical-align:top;padding:12px 17px}
 table:not(.quality) th{white-space:nowrap}td:first-child{white-space:nowrap;font-weight:550}
-th{font-weight:550;color:#adbed6;background:#19283a;font-size:14px}
-td{border-top:1px solid #28384c}tbody tr:hover{background:#1b2a3c}
-.sheet:first-of-type td:nth-child(4){color:#79c8ff;font-weight:750}
-.sheet:first-of-type td:nth-child(5){color:#ff98b2;font-weight:750}
-.sheet:first-of-type td:nth-child(6){color:#ffe0a4}
+th{font-weight:550;color:#d8cbef;background:#26184a;font-size:14px}
+td{border-top:1px solid #493577}tbody tr:hover{background:#3a2669}
+.sheet:first-of-type td:nth-child(4){color:#78dcff;font-weight:750}
+.sheet:first-of-type td:nth-child(5){color:#ff989e;font-weight:750}
+.sheet:first-of-type td:nth-child(6){color:#ffe569}
 .sheet:last-of-type td:first-child{white-space:normal;width:39%}
-footer{margin-top:25px;padding:18px 0 40px;border-top:1px solid #283447}
+footer{margin-top:25px;padding:18px 0 40px;border-top:1px solid #493577}
 @media(max-width:670px){nav{height:53px;gap:16px;font-size:13px}main{padding-top:26px}h2{font-size:22px;margin-top:27px;padding-top:22px}p,li,main>p:first-of-type{font-size:15px}td,th{padding:10px;font-size:13px;white-space:nowrap}.sheet:last-of-type td{white-space:normal}.sheet{border-radius:8px}footer{font-size:13px;gap:12px}}
 @media(max-width:550px){.sheet:first-of-type :is(td,th):nth-child(2){display:none}.sheet:first-of-type :is(td,th){font-size:12px;padding:10px 6px}.sheet:first-of-type :is(td,th):first-child{padding-left:9px}}
 @media(max-width:350px){.sheet:first-of-type :is(td,th):nth-child(3){display:none}}
-@media print{html,body,header{background:white;color:black}header,footer{display:none}main{width:auto;padding:0}.sheet{background:white;break-inside:avoid}p,li,th,td,code,strong,small,h3,main>p:first-of-type strong,.sheet td{color:#15171e!important;background:none!important}table,td,th{font-size:10pt}p,li{font-size:11pt}h2,h3{break-after:avoid}a{color:#1b5685}}
+@media screen{h1{text-shadow:0 3px #100928}nav a:first-child{font-weight:800}th{font-weight:700}}
+@media print{html,body,header{background:white;color:black}header,footer{display:none}main{width:auto;padding:0}.sheet{background:white;box-shadow:none;break-inside:avoid}p,li,th,td,code,strong,small,h3,main>p:first-of-type strong,.sheet td{color:#15171e!important;background:none!important}table,td,th{font-size:10pt}p,li{font-size:11pt}h2,h3{break-after:avoid}a{color:#1b5685}}
 </style></head>
 <body><header><nav><a href="../对战台.html">← 返回对战台</a><a href="#authors">参赛方式</a><a href="#lane">中路</a><a href="#arc">炮战</a><a href="#check">性能与复验</a></nav></header>
 <main><small>评测报告　/　810 局　·　405 组换边</small>

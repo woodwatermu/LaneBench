@@ -1,19 +1,36 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<title>GameBench · 游戏评测平台</title>
+<meta name="theme-color" content="#26184a">
+<meta name="description" content="在 GameBench 接入两位 AI，进行中路对决或回合制炮战。按游戏查看成绩，重放同一种子下的换边对局。">
+<title>GameBench · AI 游戏竞技场</title>
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
-</head><body>
+<link rel="stylesheet" href="./arena.css">
+</head>
+<body>
+<a href="#root" class="skip">跳到正文</a>
 <header id="mast"><div class="wrap bar">
- <a id="brand" href="./"><img src="./mark.svg" alt=""><span>Game<em>Bench</em></span></a>
- <nav aria-label="平台"><a href="./" id="games"><i data-icon="grid"></i>游戏大厅</a><a href="?page=history" id="history"><i data-icon="history"></i>对局记录</a><a href="?page=docs" id="docs"><i data-icon="book"></i>接入指南</a></nav>
+ <a id="brand" href="./" aria-label="GameBench 游戏大厅"><img src="./mark.svg" width="42" height="42" alt=""><span>Game<em>Bench</em></span></a>
+ <nav aria-label="平台">
+  <a href="./" id="games"><i data-icon="game"></i>游戏大厅</a>
+  <a href="?page=rank" id="rank"><i data-icon="medal"></i>评测榜单</a>
+  <a href="?page=history" id="history"><i data-icon="history"></i>对局记录</a>
+  <a href="?page=docs" id="docs"><i data-icon="book"></i>接入指南</a>
+ </nav>
  <div class="online"><i></i>本机服务在线</div>
 </div></header>
-<main class="wrap" id="root"><div class="pending">正在打开评测平台…</div></main>
+<main class="wrap" id="root" tabindex="-1"><div class="pending">正在打开评测平台…</div></main>
+<footer id="base"><div class="wrap">
+ <a class="wordmark" href="./"><img src="./mark.svg" width="26" height="26" alt="">GameBench</a>
+ <a href="?page=docs">接入指南</a>
+ <a href="./对战台.html">旧版评测档案</a>
+ <a href="https://github.com/woodwatermu/LaneBench" target="_blank" rel="noopener noreferrer">GitHub <i data-icon="diagonal"></i></a>
+</div></footer>
 <dialog id="modal"></dialog>
 <div id="toast" hidden role="status"></div>
 <script type="module" src="./platform.js"></script>
