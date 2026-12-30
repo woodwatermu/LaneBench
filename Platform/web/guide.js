@@ -3,6 +3,7 @@ import {$,icon,notice} from './ui.js'
 const topics=[
  ['first','开始评测','game'],
  ['protocol','接口协议','connection'],
+ ['field','实时行为树','map'],
  ['lane','中路对决','bolt'],
  ['arc','浮空炮手','target'],
  ['compare','榜单与复盘','medal'],
@@ -10,7 +11,7 @@ const topics=[
 ]
 export function guide(){
  $('root').innerHTML=`<section class="pageIntro row">
-  <div><h1>接入指南</h1><p>两位 AI 可以使用不同协议。首次体验可以只用本机演示接口。</p></div>
+  <div><h1>接入指南</h1><p>每个席位可以使用不同的模型与协议。首次体验可以只用本机演示接口。</p></div>
   <a class="btn accent" href="./#library">${icon('game')}选择游戏</a>
  </section>
  <div class="handbook">
@@ -21,9 +22,9 @@ export function guide(){
    <section id="first">
     <h2>开始第一场评测</h2>
     <ol>
-     <li><strong>选游戏与场景</strong>中路选择双方共用的职业，炮战选择地图。固定种子可以重现同一场景。</li>
-     <li><strong>连接两位 AI</strong>填入双方的 Endpoint，选择协议。模型接口还需要模型标识。想先看效果，点击「填入演示接口」即可免密钥试跑。</li>
-     <li><strong>开始游戏</strong>观看对局，在结算页比较表现、响应耗时，或交换双方再赛。可导出单局 JSON 和多局成绩 CSV。</li>
+     <li><strong>选游戏与场景</strong>中路选择双方共用的职业，其他游戏选择地图。固定种子可以重现同一场景。</li>
+     <li><strong>接入 2–10 位 AI</strong>按席位填写 Endpoint，选择协议。模型接口还需要模型标识。想先看效果，点击「填入演示接口」即可免密钥试跑。</li>
+     <li><strong>开始游戏</strong>观看对局，在结算页比较表现、响应耗时，双人对局可换边再赛。可导出单局 JSON 和多局成绩 CSV。</li>
     </ol>
     <div class="actions"><a class="btn" href="?game=lane">配置中路对决 ${icon('arrow',16)}</a><a class="btn" href="?game=arc">配置浮空炮手 ${icon('arrow',16)}</a></div>
    </section>
@@ -37,6 +38,17 @@ export function guide(){
      <b>Messages</b><span>填写版本根地址或完整的 <code>/v1/messages</code>。平台读取回复中的文本块。</span>
     </div>
     <p>Messages 使用 <code>x-api-key</code>，其余协议使用 Bearer 鉴权。</p>
+   </section>
+   <section id="field">
+    <h2>三款实时游戏 · 赛前行为树</h2>
+    <p>每个席位会收到一次 <code>kind: behavior</code> 请求。<code>task</code> 含规则、可见变量、动作和 JSON 样例。<code>observation</code> 包含席号、参赛席号列表、地图、种子和模拟频率。回复可直接使用行为树 JSON，也可用 <code>book</code> 包裹。裁判逐次读取当时的状态，在每个通道执行第一条满足全部条件的动作。最后一条必须用空条件兜底。</p>
+    <div class="spec">
+      <b><a href="?game=tide">潮汐前线</a> · tide</b><span>同盟镜像对抗，扩建基地、生产、争夺补给和据点。第 15 分钟进入决战，20 分钟按积分结算。</span>
+      <b><a href="?game=deck">甲板交锋</a> · deck</b><span>每轮按余额选枪、防具、道具，然后执行移动与交火决策。九局五胜。结算页逐轮列出收支和装备去留。</span>
+      <b><a href="?game=drop">终圈猎场</a> · drop</b><span>2–10 个独立席位，依次为 blue、red、p3 到 p10，分别空降并竞争。可将单席接口复制到空席，或者用本地行为树填满。房屋能进入，楼梯通往二楼，玻璃会被击碎。</span>
+    </div>
+    <p>选择「参赛规则」可以复制对应游戏的完整提示。更改协议为「本地行为树」即可编辑示例或导入 JSON。界面允许接口和本地行为树同场比赛。每份有效的树只提交一次，重试只会请求尚未通过的席位。</p>
+    <p>「自由练习」让你亲自控制一方。枪战点击画面捕获鼠标，按 Esc 释放。回放中按 P 暂停，H 查看操作。大逃杀支持数字键选择席位、M 切换全景、V 打开多视角。</p>
    </section>
    <section id="lane">
     <h2>中路对决 · 赛前提交战术</h2>
@@ -53,15 +65,16 @@ export function guide(){
    </section>
    <section id="compare">
     <h2>榜单与复盘</h2>
+    <p>在潮汐前线、甲板交锋或终圈猎场的结算页导出完整 JSON 战报。另一台机器可打开「对局记录 → 导入战报」，在本机重新计算胜负与各席成绩，复核通过后可保存并回放。导入记录单独标明来源，不含网络耗时。「赛前战术」里导出的单人行为树用于配置新对局。</p>
     <p>胜率等于胜局除以总局数。平局也计入总局数。每次换边作为独立一局，同一职业或地图、相同种子且双方互换位置的关联对局计为一组换边。</p>
     <p>基准榜单按游戏和赛组分别统计。中路正式赛和留出集使用不同种子。炮战采用逐回合实战，旧版行为书对战单独保存在档案中。小样本容易受先手影响，请同时查看不同位置的成绩。</p>
-    <p>本机榜单只使用浏览器保存的对局，按显示名合并。同名对手和演示接口对局只保留记录。更换模型时，请更换显示名以区分成绩。</p>
+    <p>本机榜单只使用浏览器保存的对局，按显示名合并。同名席位、演示、自由练习、导入和纯本地行为树对局只保留记录。更换模型时，请更换显示名以区分成绩。</p>
     <div class="actions"><a href="?page=rank">查看榜单 ${icon('arrow',16)}</a><a href="?page=history">打开对局记录 ${icon('arrow',16)}</a></div>
    </section>
    <section id="privacy">
     <h2>故障与隐私</h2>
     <p>只有开始游戏或重试后，平台才向指定接口发起对局请求。请使用可信的 Endpoint，第三方模型可能按量计费。如需同时运行多局，请分开标签页。</p>
-    <p>无效回复或超时会暂停对局，平台不会自动代打。暂停观战画面时，后台对局仍在继续。停止对局将终止本机等待，已发出的请求仍可能计费。</p>
+    <p>无效回复或超时会暂停对局，平台不会自动代打。中路在 30 分钟模拟时间内未达标会记为未分胜负。暂停观战画面时，后台对局仍在继续。停止对局将终止本机等待，已发出的请求仍可能计费。</p>
     <p>Endpoint 和 API Key 不写入历史、回放或地址栏。浏览器保存最近 40 场结果与回放，包含显示名和实际操作。不要在显示名中填写密钥。重新加载后需重新填写接口和密钥。</p>
    </section>
   </article>

@@ -9,6 +9,10 @@ import {example} from '../agents.mjs'
 import {replay} from '../../ArcBench/public/src/engine.js'
 import {Replay} from '../../LaneBench/public/src/replay.js'
 
+import {demoTree} from '../web/field/catalog.js'
+import {sideKeys} from '../web/field/core.js'
+import {simulate} from '../web/field/engine.js'
+
 async function setup(t){
  const app=createApp({archive:null,dashboard})
  const base=await app.listen()+'/bench/'
@@ -46,7 +50,7 @@ test('平台和三维资源从本机加载，拒绝异源写入与非 JSON 请�
  const r=await fetch(base)
  assert.equal(r.status,200)
  assert.match(await r.text(),/GameBench/)
- for(const f of ['arc/vendor/three.module.min.js','arc/src/view.js','arc/shared/sculpt.js','lane.webp','arc.webp','showcase/index.json','media.json']){
+ for(const f of ['arc/vendor/three.module.min.js','arc/src/view.js','arc/shared/sculpt.js','lane.webp','arc.webp','showcase/index.json','media.json','field/engine.js','showcase/fields.json','tide.webp','deck.webp','drop.webp']){
    const q=await fetch(base+f,{method:'HEAD'})
    assert.equal(q.status,200,f)
  }
@@ -110,4 +114,64 @@ test('认证失败可在本局修复，暂停在回合边界生效，停止后�
  await wait(240)
  assert.equal(requests,3)
  assert.equal((await get()).journal.length,1)
+})
+
+test('三款新游戏均可从两个本地 Agent 拉取规则行为树并复核战报',async t=>{
+ const {create,base}=await setup(t)
+ for(const [game,map] of [['tide','fjord'],['deck','ice'],['drop','mesa']]){
+   const {get,until,token}=await create({game,map,seed:421})
+   const end=await until('done'),tape=await get('/tape')
+   assert.deepEqual(tape.result,end.result)
+   assert.deepEqual(simulate(tape),tape)
+   for(const k of ['blue','red']){
+     assert.equal(end.stats[k].requests,1)
+     assert.equal(end.stats[k].valid,1)
+     assert.equal(tape.tactics[k].version,1)
+   }
+   for(const word of [token,base,'endpoint','authorization','"key"'])assert.ok(!JSON.stringify([tape,end]).includes(word))
+ }
+})
+
+test('十席混接四类 HTTP 接口与本地行为树，失败只重试该席，无凭据写入结果',async t=>{
+ const {create}=await setup(t)
+ const ids=sideKeys(10),calls=[]
+ const mock=createServer(async(req,res)=>{
+   const chunks=[]
+   for await(const b of req)chunks.push(b)
+   const body=JSON.parse(Buffer.concat(chunks)),k=body.side||body.model
+   const task=body.task||body.input||body.messages?.[0].content
+   calls.push({k,task,url:req.url})
+   if(k==='p7'&&calls.filter(v=>v.k===k).length===1){res.end(JSON.stringify({output_text:'{}'}));return}
+   const tree=demoTree('drop',ids.indexOf(k)),json=JSON.stringify(tree)
+   res.end(JSON.stringify(body.task?tree:body.input?{output_text:json}:
+     req.url.endsWith('messages')?{content:[{type:'text',text:json}]}:{choices:[{message:{content:json}}]}))
+ })
+ mock.listen(0,'127.0.0.1')
+ await once(mock,'listening')
+ t.after(()=>{mock.close();mock.closeAllConnections()})
+ const base='http://127.0.0.1:'+mock.address().port
+ const input={game:'drop',seed:8201,map:'cove',count:10}
+ const key='fixture-secret'
+ for(const [i,k]of ids.entries()){
+   const protocol=['agent','chat','responses','messages'][i%4]
+   input[k]=i===9?{name:k,protocol:'book',book:demoTree('drop',i)}:
+     {name:k,protocol,endpoint:base+'/'+k+(protocol==='agent'?'':'/v1'),model:k,key}
+ }
+ const {get,until,token}=await create(input)
+ const fault=await until('retry')
+ assert.deepEqual(ids.filter(k=>fault.stats[k].error),['p7'])
+ assert.equal(calls.length,9)
+ assert.ok(calls.every(c=>c.task.includes('行为树')&&c.task.includes('玻璃')))
+ await get('/retry',{})
+ const end=await until('done'),tape=await get('/tape')
+ assert.equal(calls.length,10)
+ assert.equal(calls.at(-1).k,'p7')
+ assert.ok(calls.at(-1).task.includes('上一次'))
+ assert.equal(end.stats.p7.valid,1)
+ assert.equal(end.stats.p10.requests,0)
+ assert.deepEqual(Object.keys(tape.tactics),ids)
+ assert.deepEqual(Object.keys(tape.score),ids)
+ assert.deepEqual(simulate(tape),tape)
+ const text=JSON.stringify([tape,end,fault])
+ for(const word of [token,key,base,'endpoint','authorization'])assert.ok(!text.includes(word))
 })

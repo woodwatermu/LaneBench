@@ -1,0 +1,1214 @@
+{
+  "format": "gamebench",
+  "version": 1,
+  "game": "tide",
+  "map": "delta",
+  "seed": 7301,
+  "players": {
+    "blue": "蓝水远征",
+    "red": "钢铁先锋"
+  },
+  "tactics": {
+    "blue": {
+      "version": 1,
+      "title": "蓝水远征",
+      "branches": {
+        "construct": [
+          {
+            "when": [
+              "reactor==0"
+            ],
+            "do": "reactor"
+          },
+          {
+            "when": [
+              "refinery==0"
+            ],
+            "do": "refinery"
+          },
+          {
+            "when": [
+              "barracks==0"
+            ],
+            "do": "barracks"
+          },
+          {
+            "when": [
+              "power<37",
+              "reserve==0"
+            ],
+            "do": "reserve"
+          },
+          {
+            "when": [
+              "dock==0",
+              "time>=0"
+            ],
+            "do": "dock"
+          },
+          {
+            "when": [
+              "factory==0",
+              "time>=0"
+            ],
+            "do": "factory"
+          },
+          {
+            "when": [
+              "radar==0",
+              "time>=55"
+            ],
+            "do": "radar"
+          },
+          {
+            "when": [
+              "hangar==0",
+              "time>=115"
+            ],
+            "do": "hangar"
+          },
+          {
+            "when": [
+              "flak==0",
+              "time>=0"
+            ],
+            "do": "flak"
+          },
+          {
+            "when": [
+              "lab==0",
+              "time>=175"
+            ],
+            "do": "lab"
+          },
+          {
+            "when": [
+              "shore==0",
+              "time>=0"
+            ],
+            "do": "shore"
+          },
+          {
+            "when": [
+              "coil==0",
+              "time>=0"
+            ],
+            "do": "coil"
+          },
+          {
+            "when": [
+              "beacon==0"
+            ],
+            "do": "beacon"
+          },
+          {
+            "when": [
+              "post==0"
+            ],
+            "do": "post"
+          },
+          {
+            "when": [
+              "silo==0",
+              "time>=600"
+            ],
+            "do": "silo"
+          },
+          {
+            "when": [
+              "battery==0"
+            ],
+            "do": "battery"
+          },
+          {
+            "when": [
+              "gate==0"
+            ],
+            "do": "gate"
+          },
+          {
+            "when": [],
+            "do": "wait"
+          }
+        ],
+        "army": [
+          {
+            "when": [
+              "lab>0",
+              "time>=595",
+              "time<688",
+              "silo==0",
+              "cash<1460"
+            ],
+            "do": "wait",
+            "label": "为风暴发生器留资金"
+          },
+          {
+            "when": [
+              "time>117",
+              "hangar==0",
+              "cash<1020"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "lab==0",
+              "cash<835",
+              "time>175"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "cash<375"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "rocket<2"
+            ],
+            "do": "rocket"
+          },
+          {
+            "when": [
+              "medic<2"
+            ],
+            "do": "medic"
+          },
+          {
+            "when": [
+              "rifle<5"
+            ],
+            "do": "rifle"
+          },
+          {
+            "when": [
+              "cash<740"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "ranger<3"
+            ],
+            "do": "ranger"
+          },
+          {
+            "when": [],
+            "do": "rocket"
+          }
+        ],
+        "armor": [
+          {
+            "when": [
+              "miner<2"
+            ],
+            "do": "miner"
+          },
+          {
+            "when": [
+              "miner<3"
+            ],
+            "do": "miner"
+          },
+          {
+            "when": [
+              "lab>0",
+              "time>=595",
+              "time<688",
+              "silo==0",
+              "cash<1460"
+            ],
+            "do": "wait",
+            "label": "为风暴发生器留资金"
+          },
+          {
+            "when": [
+              "factory==0"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "time>112",
+              "hangar==0",
+              "cash<1190"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "lab==0",
+              "cash<1030",
+              "time>175"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "aa<1"
+            ],
+            "do": "aa"
+          },
+          {
+            "when": [
+              "tank<3"
+            ],
+            "do": "tank"
+          },
+          {
+            "when": [
+              "cannon<2",
+              "time>=125"
+            ],
+            "do": "cannon"
+          },
+          {
+            "when": [
+              "lab>0",
+              "time>=330",
+              "cash>760"
+            ],
+            "do": "titan"
+          },
+          {
+            "when": [
+              "cash<530"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [],
+            "do": "tank"
+          }
+        ],
+        "navy": [
+          {
+            "when": [
+              "lab>0",
+              "time>=595",
+              "time<688",
+              "silo==0",
+              "cash<1460"
+            ],
+            "do": "wait",
+            "label": "为风暴发生器留资金"
+          },
+          {
+            "when": [
+              "dock==0"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "cutter<1"
+            ],
+            "do": "cutter"
+          },
+          {
+            "when": [
+              "frigate<1"
+            ],
+            "do": "frigate"
+          },
+          {
+            "when": [
+              "hangar==0",
+              "time>=112",
+              "cash<1250"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "lab==0",
+              "time>=171",
+              "cash<1120"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "barge<1"
+            ],
+            "do": "barge"
+          },
+          {
+            "when": [
+              "lab>0",
+              "time>=294",
+              "cash>850"
+            ],
+            "do": "cruiser"
+          },
+          {
+            "when": [
+              "sub<1",
+              "radar>0"
+            ],
+            "do": "sub"
+          },
+          {
+            "when": [
+              "cash<580"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [],
+            "do": "frigate"
+          }
+        ],
+        "wing": [
+          {
+            "when": [
+              "lab>0",
+              "time>=595",
+              "time<688",
+              "silo==0",
+              "cash<1460"
+            ],
+            "do": "wait",
+            "label": "为风暴发生器留资金"
+          },
+          {
+            "when": [
+              "hangar==0"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "heli<1"
+            ],
+            "do": "heli"
+          },
+          {
+            "when": [
+              "lab==0",
+              "cash<1110"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "jet<1"
+            ],
+            "do": "jet"
+          },
+          {
+            "when": [
+              "lab>0",
+              "time>=310",
+              "cash>=670"
+            ],
+            "do": "bomber"
+          },
+          {
+            "when": [
+              "cash<740"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [],
+            "do": "heli"
+          }
+        ],
+        "research": [
+          {
+            "when": [
+              "haul==0"
+            ],
+            "do": "haul"
+          },
+          {
+            "when": [
+              "engine==0"
+            ],
+            "do": "engine"
+          },
+          {
+            "when": [
+              "shells==0"
+            ],
+            "do": "shells"
+          },
+          {
+            "when": [],
+            "do": "wait"
+          }
+        ],
+        "orders": [
+          {
+            "when": [
+              "isShip==1",
+              "convoy==1",
+              "fleet>=2"
+            ],
+            "do": "escort"
+          },
+          {
+            "when": [
+              "isAir==1",
+              "convoy==1",
+              "planes>1"
+            ],
+            "do": "escort"
+          },
+          {
+            "when": [
+              "life<19",
+              "home<30"
+            ],
+            "do": "retreat"
+          },
+          {
+            "when": [
+              "intruders>=3",
+              "home<24"
+            ],
+            "do": "defend"
+          },
+          {
+            "when": [
+              "isShip==1",
+              "rig==0"
+            ],
+            "do": "occupy"
+          },
+          {
+            "when": [
+              "isShip==1",
+              "time>50"
+            ],
+            "do": "siege"
+          },
+          {
+            "when": [
+              "isAir==1",
+              "time<105"
+            ],
+            "do": "raid"
+          },
+          {
+            "when": [
+              "level>1",
+              "time>75"
+            ],
+            "do": "siege"
+          },
+          {
+            "when": [
+              "isFoot==1",
+              "center==0",
+              "time<56"
+            ],
+            "do": "occupy"
+          },
+          {
+            "when": [
+              "time<19"
+            ],
+            "do": "occupy"
+          },
+          {
+            "when": [
+              "isFoot==1",
+              "holds<2",
+              "time<900"
+            ],
+            "do": "occupy"
+          },
+          {
+            "when": [
+              "isArmor==1",
+              "time<100"
+            ],
+            "do": "north"
+          },
+          {
+            "when": [
+              "final==1"
+            ],
+            "do": "siege"
+          },
+          {
+            "when": [
+              "time>335"
+            ],
+            "do": "siege"
+          },
+          {
+            "when": [],
+            "do": "advance"
+          }
+        ],
+        "skill": [
+          {
+            "when": [
+              "superReady==1"
+            ],
+            "do": "storm"
+          },
+          {
+            "when": [
+              "injured>=1",
+              "hp<98"
+            ],
+            "do": "repair"
+          },
+          {
+            "when": [
+              "hangar>0",
+              "cash>750"
+            ],
+            "do": "drop"
+          },
+          {
+            "when": [
+              "injured>=1",
+              "cash>495"
+            ],
+            "do": "repair"
+          },
+          {
+            "when": [],
+            "do": "scan"
+          }
+        ]
+      }
+    },
+    "red": {
+      "version": 1,
+      "title": "钢铁先锋",
+      "branches": {
+        "construct": [
+          {
+            "when": [
+              "reactor==0"
+            ],
+            "do": "reactor"
+          },
+          {
+            "when": [
+              "refinery==0"
+            ],
+            "do": "refinery"
+          },
+          {
+            "when": [
+              "barracks==0"
+            ],
+            "do": "barracks"
+          },
+          {
+            "when": [
+              "power<37",
+              "reserve==0"
+            ],
+            "do": "reserve"
+          },
+          {
+            "when": [
+              "factory==0",
+              "time>=0"
+            ],
+            "do": "factory"
+          },
+          {
+            "when": [
+              "radar==0",
+              "time>=55"
+            ],
+            "do": "radar"
+          },
+          {
+            "when": [
+              "coil==0",
+              "time>=0"
+            ],
+            "do": "coil"
+          },
+          {
+            "when": [
+              "dock==0",
+              "time>=0"
+            ],
+            "do": "dock"
+          },
+          {
+            "when": [
+              "hangar==0",
+              "time>=115"
+            ],
+            "do": "hangar"
+          },
+          {
+            "when": [
+              "lab==0",
+              "time>=175"
+            ],
+            "do": "lab"
+          },
+          {
+            "when": [
+              "battery==0",
+              "time>=0"
+            ],
+            "do": "battery"
+          },
+          {
+            "when": [
+              "flak==0",
+              "time>=0"
+            ],
+            "do": "flak"
+          },
+          {
+            "when": [
+              "beacon==0"
+            ],
+            "do": "beacon"
+          },
+          {
+            "when": [
+              "post==0"
+            ],
+            "do": "post"
+          },
+          {
+            "when": [
+              "silo==0",
+              "time>=600"
+            ],
+            "do": "silo"
+          },
+          {
+            "when": [
+              "battery==0"
+            ],
+            "do": "battery"
+          },
+          {
+            "when": [
+              "gate==0"
+            ],
+            "do": "gate"
+          },
+          {
+            "when": [],
+            "do": "wait"
+          }
+        ],
+        "army": [
+          {
+            "when": [
+              "lab>0",
+              "time>=595",
+              "time<688",
+              "silo==0",
+              "cash<1460"
+            ],
+            "do": "wait",
+            "label": "为风暴发生器留资金"
+          },
+          {
+            "when": [
+              "time>117",
+              "hangar==0",
+              "cash<1020"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "lab==0",
+              "cash<835",
+              "time>175"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "cash<375"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "rocket<2"
+            ],
+            "do": "rocket"
+          },
+          {
+            "when": [
+              "medic<2"
+            ],
+            "do": "medic"
+          },
+          {
+            "when": [
+              "rifle<5"
+            ],
+            "do": "rifle"
+          },
+          {
+            "when": [
+              "cash<740"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "ranger<3"
+            ],
+            "do": "ranger"
+          },
+          {
+            "when": [],
+            "do": "rocket"
+          }
+        ],
+        "armor": [
+          {
+            "when": [
+              "miner<2"
+            ],
+            "do": "miner"
+          },
+          {
+            "when": [
+              "miner<3"
+            ],
+            "do": "miner"
+          },
+          {
+            "when": [
+              "lab>0",
+              "time>=595",
+              "time<688",
+              "silo==0",
+              "cash<1460"
+            ],
+            "do": "wait",
+            "label": "为风暴发生器留资金"
+          },
+          {
+            "when": [
+              "factory==0"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "time>112",
+              "hangar==0",
+              "cash<1190"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "lab==0",
+              "cash<1030",
+              "time>175"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "aa<1"
+            ],
+            "do": "aa"
+          },
+          {
+            "when": [
+              "tank<3"
+            ],
+            "do": "tank"
+          },
+          {
+            "when": [
+              "cannon<2",
+              "time>=125"
+            ],
+            "do": "cannon"
+          },
+          {
+            "when": [
+              "lab>0",
+              "time>=330",
+              "cash>760"
+            ],
+            "do": "titan"
+          },
+          {
+            "when": [
+              "cash<530"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [],
+            "do": "tank"
+          }
+        ],
+        "navy": [
+          {
+            "when": [
+              "lab>0",
+              "time>=595",
+              "time<688",
+              "silo==0",
+              "cash<1460"
+            ],
+            "do": "wait",
+            "label": "为风暴发生器留资金"
+          },
+          {
+            "when": [
+              "dock==0"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "cutter<1"
+            ],
+            "do": "cutter"
+          },
+          {
+            "when": [
+              "frigate<1"
+            ],
+            "do": "frigate"
+          },
+          {
+            "when": [
+              "hangar==0",
+              "time>=112",
+              "cash<1250"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "lab==0",
+              "time>=171",
+              "cash<1120"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "barge<1"
+            ],
+            "do": "barge"
+          },
+          {
+            "when": [
+              "lab>0",
+              "time>=294",
+              "cash>850"
+            ],
+            "do": "cruiser"
+          },
+          {
+            "when": [
+              "sub<1",
+              "radar>0"
+            ],
+            "do": "sub"
+          },
+          {
+            "when": [
+              "cash<950"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [],
+            "do": "frigate"
+          }
+        ],
+        "wing": [
+          {
+            "when": [
+              "lab>0",
+              "time>=595",
+              "time<688",
+              "silo==0",
+              "cash<1460"
+            ],
+            "do": "wait",
+            "label": "为风暴发生器留资金"
+          },
+          {
+            "when": [
+              "hangar==0"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "heli<1"
+            ],
+            "do": "heli"
+          },
+          {
+            "when": [
+              "lab==0",
+              "cash<1110"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [
+              "jet<1"
+            ],
+            "do": "jet"
+          },
+          {
+            "when": [
+              "lab>0",
+              "time>=310",
+              "cash>=670"
+            ],
+            "do": "bomber"
+          },
+          {
+            "when": [
+              "cash<740"
+            ],
+            "do": "wait"
+          },
+          {
+            "when": [],
+            "do": "heli"
+          }
+        ],
+        "research": [
+          {
+            "when": [
+              "plating==0"
+            ],
+            "do": "plating"
+          },
+          {
+            "when": [
+              "shells==0"
+            ],
+            "do": "shells"
+          },
+          {
+            "when": [
+              "drills==0"
+            ],
+            "do": "drills"
+          },
+          {
+            "when": [],
+            "do": "wait"
+          }
+        ],
+        "orders": [
+          {
+            "when": [
+              "isShip==1",
+              "convoy==1",
+              "fleet>=2"
+            ],
+            "do": "escort"
+          },
+          {
+            "when": [
+              "isAir==1",
+              "convoy==1",
+              "planes>1"
+            ],
+            "do": "escort"
+          },
+          {
+            "when": [
+              "life<19",
+              "home<30"
+            ],
+            "do": "retreat"
+          },
+          {
+            "when": [
+              "intruders>=3",
+              "home<24"
+            ],
+            "do": "defend"
+          },
+          {
+            "when": [
+              "isShip==1",
+              "rig==0"
+            ],
+            "do": "occupy"
+          },
+          {
+            "when": [
+              "isShip==1",
+              "time>50"
+            ],
+            "do": "siege"
+          },
+          {
+            "when": [
+              "isAir==1",
+              "time<105"
+            ],
+            "do": "raid"
+          },
+          {
+            "when": [
+              "level>1",
+              "time>75"
+            ],
+            "do": "siege"
+          },
+          {
+            "when": [
+              "isFoot==1",
+              "center==0",
+              "time<56"
+            ],
+            "do": "occupy"
+          },
+          {
+            "when": [
+              "time<19"
+            ],
+            "do": "occupy"
+          },
+          {
+            "when": [
+              "isFoot==1",
+              "holds<2",
+              "time<900"
+            ],
+            "do": "occupy"
+          },
+          {
+            "when": [
+              "isFoot==1",
+              "time<100"
+            ],
+            "do": "north"
+          },
+          {
+            "when": [
+              "final==1"
+            ],
+            "do": "siege"
+          },
+          {
+            "when": [
+              "time>335"
+            ],
+            "do": "north"
+          },
+          {
+            "when": [],
+            "do": "advance"
+          }
+        ],
+        "skill": [
+          {
+            "when": [
+              "superReady==1"
+            ],
+            "do": "storm"
+          },
+          {
+            "when": [
+              "injured>=1",
+              "hp<98"
+            ],
+            "do": "repair"
+          },
+          {
+            "when": [
+              "hangar>0",
+              "cash>750"
+            ],
+            "do": "drop"
+          },
+          {
+            "when": [
+              "injured>=1",
+              "cash>495"
+            ],
+            "do": "repair"
+          },
+          {
+            "when": [],
+            "do": "scan"
+          }
+        ]
+      }
+    }
+  },
+  "ticks": 9379,
+  "events": 10836,
+  "score": {
+    "blue": {
+      "kills": 236,
+      "lost": 282,
+      "buildings": 22,
+      "damage": 80360,
+      "earned": 89189,
+      "ore": 54276,
+      "spent": 88700,
+      "control": 3522,
+      "trained": 190,
+      "ships": 56,
+      "aircraft": 20,
+      "built": 67,
+      "captures": 12,
+      "casts": 101,
+      "destroyed": 81200,
+      "bases": 1,
+      "escorts": 1,
+      "upgrades": 3,
+      "hq": 0,
+      "points": 21185,
+      "alive": 4
+    },
+    "red": {
+      "kills": 221,
+      "lost": 258,
+      "buildings": 61,
+      "damage": 113595,
+      "earned": 93746,
+      "ore": 52227,
+      "spent": 93696,
+      "control": 6888,
+      "trained": 240,
+      "ships": 54,
+      "aircraft": 34,
+      "built": 35,
+      "captures": 15,
+      "casts": 99,
+      "destroyed": 92510,
+      "bases": 6,
+      "escorts": 3,
+      "upgrades": 3,
+      "hq": 2260,
+      "points": 38640,
+      "alive": 14
+    }
+  },
+  "result": {
+    "winner": "red",
+    "reason": "base",
+    "time": 937.9
+  }
+}

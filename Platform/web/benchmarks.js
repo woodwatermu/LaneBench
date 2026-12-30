@@ -24,19 +24,30 @@ export async function archiveReplay(id){
 // A seat swap is a second game. Aggregate by display name, never by colour.
 // Local demo endpoints, ambiguous names and unfinished matches are not ranked.
 export function eligible(rows){
- return rows.filter(r=>!r.training&&r.players?.blue&&r.players.red&&
-   r.players.blue!==r.players.red&&['blue','red','draw'].includes(r.result?.winner))
+ return rows.filter(r=>{
+  if(r.training||r.human||r.localBooks||r.imported)return false
+  if(r.builtIn&&r.game!=='lane'&&r.game!=='arc')return false
+  const players=r.players||{},names=Object.values(players)
+  if(!players.blue||!players.red||!names.every(n=>typeof n==='string'&&n.trim()))return false
+  if(new Set(names.map(n=>n.trim())).size!==names.length)return false
+  if(r.game!=='drop'&&names.length!==2)return false
+  return r.result?.winner==='draw'||Object.hasOwn(players,r.result?.winner)
+ })
 }
 export function standings(rows){
  const map=new Map()
  for(const {players,result} of rows){
-  for(const side of ['blue','red']){
-   const name=players[side]
+  for(const [side,label] of Object.entries(players)){
+   const name=label.trim()
    if(!map.has(name))map.set(name,{name,games:0,wins:0,draws:0,losses:0,blue:0,red:0,blueWins:0,redWins:0})
    const line=map.get(name)
    line.games++
-   line[side]++
-   if(result.winner===side){line.wins++;line[side+'Wins']++}
+   const duel=side==='blue'||side==='red'
+   if(duel)line[side]++
+   if(result.winner===side){
+    line.wins++
+    if(duel)line[side+'Wins']++
+   }
    else if(result.winner==='draw')line.draws++
    else line.losses++
   }
@@ -52,7 +63,7 @@ export function standings(rows){
 export function pairs(rows){
  const byId=new Map(rows.map(x=>[x.id,x])),paired=new Set()
  for(const row of rows){
-  if(paired.has(row.id))continue
+  if(row.game==='drop'||paired.has(row.id))continue
   const opposite=row.builtIn&&row.id.endsWith('-B')?row.id.slice(0,-1)+'A':row.previous
   const prev=byId.get(opposite)
   if(prev&&!paired.has(prev.id)&&prev.seed===row.seed&&prev.game===row.game&&prev.map===row.map&&

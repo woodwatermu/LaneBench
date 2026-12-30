@@ -5,6 +5,8 @@ import {spawnSync} from 'node:child_process'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {replay as replayArc} from './ArcBench/public/src/engine.js'
+import {cards} from './Platform/web/field/catalog.js'
+import {simulate} from './Platform/web/field/engine.js'
 import {resultsCsv} from './Platform/web/scores.js'
 import {turnEntry} from './ArcBench/public/src/turn.js'
 import {Replay as LaneReplay} from './LaneBench/public/src/replay.js'
@@ -60,6 +62,25 @@ function verifyShowcase(){
  console.log('逐回合炮战 4 组换边、8 局、'+turns+' 次行动，物理与 AP 收支已复核。先手胜 '+first+' 局。',wins)
 }
 verifyShowcase()
+function verifyFields(){
+ const dir='Platform/web/showcase/'
+ const entries=json(dir+'fields.json')
+ assert.deepEqual(entries.map(x=>x.game).sort(),Object.keys(cards).sort())
+ for(const x of entries){
+   const text=read(dir+x.id+'.json'),tape=JSON.parse(text)
+   assert.doesNotMatch(text,/endpoint|authorization|token|https?:|api[_-]?key|password|bearer/i)
+   assert.equal(x.id,[tape.game,tape.map,tape.seed].join('-'))
+   assert.equal(tape.game,x.game)
+   assert.equal(tape.map,x.map)
+   assert.equal(tape.seed,x.seed)
+   assert.equal(Object.keys(tape.players).length,cards[x.game].maxSeats||2)
+   assert.deepEqual(tape.players,x.players)
+   assert.deepEqual(tape.result,x.result)
+   assert.deepEqual(simulate(tape),tape)
+   console.log(cards[x.game].name+' · '+tape.ticks+' 帧逻辑与 '+tape.events+' 个事件计数、各席成绩及胜负均已复核')
+ }
+}
+verifyFields()
 const payload=(name,variable)=>{
  const text=read('评测资料/'+name+'.js'),token='window.'+variable+'='
  const i=text.indexOf(token)

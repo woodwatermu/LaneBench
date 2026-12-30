@@ -80,9 +80,32 @@ test('官网所用的图标、封面、样式与页面模块可以从平台加�
  const app=createApp({archive:null,dashboard})
  const url=await app.listen()+'/bench/'
  t.after(()=>app.close())
- for(const file of ['index.html','style.css','arena.css','mark.svg','champions.webp','cup.webp','bot-blue.webp','bot-red.webp','lane.webp','arc.webp','benchmarks.js','lobby.js','guide.js','rank.js']){
+ for(const file of ['index.html','style.css','arena.css','lobby.css','field/arena.css','card-arc.webp','card-lane.webp','tide.webp','deck.webp','drop.webp','mark.svg','champions.webp','cup.webp','bot-blue.webp','bot-red.webp','lane.webp','arc.webp','benchmarks.js','lobby.js','guide.js','rank.js']){
   const r=await fetch(url+file)
   assert.equal(r.status,200,file)
   assert.ok((await r.arrayBuffer()).byteLength>100,file)
+ }
+})
+
+test('多人赛按所有独立席位计胜率，未参赛的局数不进入分母',()=>{
+ const a={game:'drop',players:{blue:'甲',red:'乙',p3:'丙'},result:{winner:'p3'},id:'one'}
+ const b={...a,players:{blue:'乙',red:'甲',p3:'丁'},result:{winner:'red'},id:'two',previous:a.id}
+ const rows=eligible([a,b])
+ assert.equal(rows.length,2)
+ assert.equal(pairs(rows),0)
+ assert.deepEqual(standings(rows).map(r=>[r.games,r.wins,r.rate,r.rank]),
+  [[1,1,1,1],[2,1,.5,2],[2,0,0,3],[1,0,0,3]])
+ assert.equal(standings(rows)[0].name,'丙')
+ assert.deepEqual(eligible([{...a,players:{...a.players,p3:' 甲'}},{...b,result:{winner:'p4'}}]),[])
+})
+
+test('内置行为树、纯本地策略、练习和导入战报不进入模型榜单',()=>{
+ const fields=load('../web/showcase/fields.json')
+ assert.equal(fields.length,3)
+ assert.deepEqual(eligible(fields),[])
+ const sessions=fields.map(r=>({...r,builtIn:false}))
+ assert.equal(eligible(sessions).length,3)
+ for(const flag of ['localBooks','human','imported','training']){
+  assert.deepEqual(eligible(sessions.map(r=>({...r,[flag]:true}))),[])
  }
 })

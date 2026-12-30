@@ -1,7 +1,7 @@
 /* Lobby illustrations and the results board */
 .welcome{
  position:relative;isolation:isolate;overflow:clip;display:flex;align-items:center;
- margin:26px 0 30px;min-height:clamp(222px,18.4vw,265px);border-radius:23px;
+ margin:26px 0 30px;min-height:clamp(236px,18.4vw,265px);border-radius:23px;
  background:radial-gradient(ellipse 55% 165% at 75% 46%,#a136f9 0,#7140ed 48%,transparent 92%),
   linear-gradient(108deg,#3835c8,#5626cb 55%,#471493);
  box-shadow:inset 0 3px #ffffff30,inset 0 -6px #28106d6e,0 5px #0f0626;
@@ -45,9 +45,7 @@
 .game{
  position:relative;display:flex;flex-direction:column;overflow:hidden;
  border:3px solid var(--ink);border-radius:21px;background:var(--panel);box-shadow:0 5px #100829;
- --tone:#ffbf64
 }
-.game.garc{--tone:var(--blue)}
 .hero{aspect-ratio:2.23;position:relative;overflow:hidden;background:#442e71}
 .hero img{width:100%;height:100%;object-fit:cover;transition:transform .28s ease-out}
 .tag{
@@ -60,7 +58,6 @@
  background:linear-gradient(105deg,#382363,#2c1c52);box-shadow:inset 0 2px #ffffff15
 }
 .description h3{display:flex;gap:12px;align-items:baseline;font-size:25px;text-shadow:0 2px var(--ink)}
-.description small{font:italic 800 14px/1.2 var(--display);letter-spacing:-.3px;color:var(--tone);text-shadow:none}
 .description p{font-size:14px;margin-top:5px;color:#d8d2ef}
 .launch{font-size:15px;transition:transform .16s}
 .launch svg{stroke-width:2.8}
@@ -104,19 +101,14 @@
 .clipInfo strong span:first-child,.duel span:first-child{color:var(--blue)}
 .clipInfo strong span:last-child,.duel span:last-child{color:var(--red)}
 @media(max-height:825px) and (min-width:900px){
- .welcome{min-height:201px;margin:20px 0 22px}
+ .welcome{min-height:222px;margin:20px 0 22px}
  .welcomeCopy{padding-block:23px}
  .welcome h1{font-size:clamp(44px,4.1vw,56px)}
  .welcome p{margin:8px 0 15px}
  .welcome .btn{height:42px}
- .description{padding-block:15px}
  .highlights{margin-top:26px}
 }
 @media(max-width:1120px){
- .description{padding:15px}
- .description h3{font-size:22px;gap:10px}
- .description small,.description p{font-size:13px}
- .launch{font-size:14px;padding-inline:13px}
  .highlights{gap:16px}
  .shelf>a{padding:12px 14px;gap:12px;min-height:77px}
  .duel span{font-size:13px}
@@ -124,16 +116,12 @@
  .welcome .btn{padding-inline:16px}
 }
 @media(max-width:960px){
- .welcome{min-height:0}
+ .welcome{min-height:197px}
  .welcomeCopy{padding:24px 0 26px 25px;max-width:51%}
  .welcome .actions{gap:10px}
  .welcome .btn{font-size:14px;height:42px;padding-inline:13px}
  .welcome p{font-size:13px;margin:10px 0 18px;max-width:345px}
  .welcome h1{font-size:40px}
- .description{padding:13px 14px;gap:9px}
- .description small{display:none}
- .description p{font-size:12px}
- .launch{gap:4px;font-size:13px;height:39px;padding-inline:11px}
  .duel b{font-size:17px}
  .duel span{font-size:12px}
  .thumb{width:77px;height:44px}
@@ -147,16 +135,13 @@
  .welcome .btn{padding-inline:11px;font-size:13px}
  .welcomeCopy{padding-left:21px}
  .welcome p{max-width:300px}
- .tag{font-size:11px;top:10px;left:10px;padding:4px 8px}
- .description h3{font-size:20px}
- .launch svg{display:none}
  .preview>div:first-child{min-width:80px}
 }
 @media(max-width:720px){
  .sectionHead h2{font-size:20px;gap:8px}
  .sectionHead a{font-size:12px}
  .sectionHead{margin-bottom:12px}
- .welcome{margin:19px 0 24px;border-radius:18px}
+ .welcome{min-height:180px;margin:19px 0 24px;border-radius:18px}
  .welcome h1{font-size:35px}
  .welcome .btn{gap:6px;font-size:13px;height:39px;padding-inline:10px}
  .welcome p{max-width:230px;margin:9px 0 13px}
@@ -164,15 +149,6 @@
  .billboard{width:44%}
  .welcome .ghost svg{display:none}
  .selection,#library{min-width:0}
- #library{grid-template-columns:1fr;gap:21px}
- .game{border-radius:17px}
- .hero{aspect-ratio:2.3}
- .description{padding:14px 16px}
- .description h3{font-size:22px}
- .description small{display:block;font-size:13px}
- .tag{font-size:12px;left:12px;top:12px}
- .launch{font-size:14px;gap:6px;padding-inline:14px;height:40px}
- .launch svg{display:block}
  .highlights{grid-template-columns:minmax(0,1fr);gap:24px}
  .shelf>a>svg{display:block}
  .duel span{font-size:14px}
@@ -181,7 +157,7 @@
  .thumb{width:94px;height:49px}
 }
 @media(max-width:540px){
- .welcome{min-height:184px;margin:16px 0 23px}
+ .welcome{min-height:187px;margin:16px 0 23px}
  .welcome h1{font-size:clamp(22px,7.25vw,36px);white-space:nowrap}
  .welcome p{font-size:12px;max-width:min(180px,42vw);margin:7px 0 12px}
  .welcome .ghost{display:none}
@@ -190,11 +166,6 @@
  .welcomeCopy{max-width:56%;padding-left:16px}
  .billboard{width:43%;right:0}
  .champions{width:107%;height:100%;max-width:none;right:4%}
- .description{gap:5px;padding-inline:12px}
- .description h3{font-size:20px;gap:8px}
- .description small{font-size:11px}
- .launch{font-size:13px;height:38px;padding-inline:10px}
- .launch svg{width:16px}
  .shelf>a{gap:9px}
  .shelf>a>svg{display:none}
  .duel span{font-size:12px}
@@ -206,10 +177,7 @@
 }
 @media(max-width:405px){
  .welcomeCopy{padding-left:12px}
- .welcome{min-height:174px}
- .description small,.launch svg{display:none}
- .description p{font-size:11px}
- .launch{padding-inline:9px}
+ .welcome{min-height:184px}
  .welcome p{max-width:40vw}
  .duel b{font-size:15px}
  .preview>div:first-child{min-width:75px}
@@ -228,7 +196,6 @@
  .duel{max-width:none}
 }
 @media(max-width:370px){
- .tag{top:8px;left:8px;font-size:11px;padding:3px 6px}
  .shelf>.preview{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
  .preview>div:first-child{display:flex;align-items:center;gap:9px}
  .preview small{margin:0}
@@ -306,9 +273,6 @@
  .boardSource,.gameTabs,.rankFilters .actions{width:100%}
  .boardSource a{text-align:center;flex:1}
  .rankFilters select{flex:1}
- .gameTabs{gap:11px}
- .gameTabs a{font-size:14px;padding:5px 8px;height:43px;justify-content:center;flex:1;gap:8px}
- .gameTabs img{width:51px;height:29px}
  .rankFacts{padding:15px 15px 0;gap:14px;font-size:13px}
  .rankFacts span{gap:5px}
  .rankFacts strong{font-size:20px}
@@ -329,8 +293,6 @@
  .rankReplays .sectionHead a{font-size:13px}
 }
 @media(max-width:390px){
- .gameTabs a{font-size:13px;gap:6px}
- .gameTabs img{width:42px;height:23px}
  .rankFacts{gap:8px;padding-inline:10px;font-size:12px}
  .rankFacts span{gap:4px}
  .rankFacts strong{font-size:17px}

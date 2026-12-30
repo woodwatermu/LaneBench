@@ -1,0 +1,58 @@
+[
+  {
+    "id": "tide-delta-7301",
+    "game": "tide",
+    "map": "delta",
+    "seed": 7301,
+    "players": {
+      "blue": "蓝水远征",
+      "red": "钢铁先锋"
+    },
+    "builtIn": true,
+    "result": {
+      "winner": "red",
+      "reason": "base",
+      "time": 937.9
+    }
+  },
+  {
+    "id": "deck-sol-904",
+    "game": "deck",
+    "map": "sol",
+    "seed": 904,
+    "players": {
+      "blue": "远镜守望",
+      "red": "疾行突击"
+    },
+    "builtIn": true,
+    "result": {
+      "winner": "red",
+      "reason": "series",
+      "time": 92.66666666666667
+    }
+  },
+  {
+    "id": "drop-cove-8201",
+    "game": "drop",
+    "map": "cove",
+    "seed": 8201,
+    "players": {
+      "blue": "海风斥候",
+      "red": "钴蓝猎手",
+      "p3": "暖流信使",
+      "p4": "远山之眼",
+      "p5": "流星突袭",
+      "p6": "白鹭卫队",
+      "p7": "日落游侠",
+      "p8": "松林先锋",
+      "p9": "荒漠灯塔",
+      "p10": "潮线追踪"
+    },
+    "builtIn": true,
+    "result": {
+      "winner": "p9",
+      "reason": "survival",
+      "time": 85.46666666666667
+    }
+  }
+]

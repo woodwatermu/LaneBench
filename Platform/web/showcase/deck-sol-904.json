@@ -1,0 +1,528 @@
+{
+  "format": "gamebench",
+  "version": 1,
+  "game": "deck",
+  "map": "sol",
+  "seed": 904,
+  "players": {
+    "blue": "远镜守望",
+    "red": "疾行突击"
+  },
+  "tactics": {
+    "blue": {
+      "version": 1,
+      "title": "远镜守望",
+      "branches": {
+        "buy": [
+          {
+            "when": [
+              "worth>=2550"
+            ],
+            "do": "keep"
+          },
+          {
+            "when": [
+              "cash>5000"
+            ],
+            "do": "eclipse"
+          },
+          {
+            "when": [
+              "cash>=3240",
+              "wins<4"
+            ],
+            "do": "owl"
+          },
+          {
+            "when": [
+              "cash>=2670"
+            ],
+            "do": "pine"
+          },
+          {
+            "when": [
+              "worth>1000"
+            ],
+            "do": "keep"
+          },
+          {
+            "when": [
+              "losses>=3",
+              "cash>=1420"
+            ],
+            "do": "mist"
+          },
+          {
+            "when": [
+              "cash>2160"
+            ],
+            "do": "pine"
+          },
+          {
+            "when": [
+              "round==1"
+            ],
+            "do": "judge"
+          },
+          {
+            "when": [
+              "cash<1660",
+              "losses<4"
+            ],
+            "do": "keep"
+          },
+          {
+            "when": [
+              "cash>1519"
+            ],
+            "do": "fox"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "protect": [
+          {
+            "when": [
+              "shield>=47"
+            ],
+            "do": "skip"
+          },
+          {
+            "when": [
+              "cash>=760"
+            ],
+            "do": "plate"
+          },
+          {
+            "when": [
+              "cash>=390"
+            ],
+            "do": "vest"
+          },
+          {
+            "when": [],
+            "do": "skip"
+          }
+        ],
+        "pack": [
+          {
+            "when": [
+              "tool==1"
+            ],
+            "do": "skip"
+          },
+          {
+            "when": [
+              "cash>=380"
+            ],
+            "do": "flash"
+          },
+          {
+            "when": [
+              "cash>=190"
+            ],
+            "do": "smoke"
+          },
+          {
+            "when": [],
+            "do": "skip"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "enemyProgress>10"
+            ],
+            "do": "secure"
+          },
+          {
+            "when": [
+              "range<9",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "roundTime>12"
+            ],
+            "do": "secure"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "roundTime>8"
+            ],
+            "do": "mid"
+          },
+          {
+            "when": [],
+            "do": "high"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<5",
+              "visible==0",
+              "clip>10"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<9"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>19"
+            ],
+            "do": "head"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "range<21",
+              "visible==1",
+              "tool==1"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    },
+    "red": {
+      "version": 1,
+      "title": "疾行突击",
+      "branches": {
+        "buy": [
+          {
+            "when": [
+              "worth>=2550"
+            ],
+            "do": "keep"
+          },
+          {
+            "when": [
+              "cash>5000"
+            ],
+            "do": "anchor"
+          },
+          {
+            "when": [
+              "cash>=3240",
+              "wins<4"
+            ],
+            "do": "dusk"
+          },
+          {
+            "when": [
+              "cash>=2670"
+            ],
+            "do": "dusk"
+          },
+          {
+            "when": [
+              "worth>1000"
+            ],
+            "do": "keep"
+          },
+          {
+            "when": [
+              "losses>=3",
+              "cash>=1420"
+            ],
+            "do": "mist"
+          },
+          {
+            "when": [
+              "cash>2160"
+            ],
+            "do": "pine"
+          },
+          {
+            "when": [
+              "round==1"
+            ],
+            "do": "keep"
+          },
+          {
+            "when": [
+              "cash<1660",
+              "losses<4"
+            ],
+            "do": "keep"
+          },
+          {
+            "when": [
+              "cash>1519"
+            ],
+            "do": "fox"
+          },
+          {
+            "when": [],
+            "do": "keep"
+          }
+        ],
+        "protect": [
+          {
+            "when": [
+              "shield>=47"
+            ],
+            "do": "skip"
+          },
+          {
+            "when": [
+              "cash>=760"
+            ],
+            "do": "plate"
+          },
+          {
+            "when": [
+              "cash>=390"
+            ],
+            "do": "vest"
+          },
+          {
+            "when": [],
+            "do": "skip"
+          }
+        ],
+        "pack": [
+          {
+            "when": [
+              "tool==1"
+            ],
+            "do": "skip"
+          },
+          {
+            "when": [
+              "cash>=380"
+            ],
+            "do": "frag"
+          },
+          {
+            "when": [
+              "cash>=190"
+            ],
+            "do": "smoke"
+          },
+          {
+            "when": [],
+            "do": "skip"
+          }
+        ],
+        "movement": [
+          {
+            "when": [
+              "blind==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "loading==1",
+              "visible==1"
+            ],
+            "do": "evade"
+          },
+          {
+            "when": [
+              "enemyProgress>10"
+            ],
+            "do": "secure"
+          },
+          {
+            "when": [
+              "range<9",
+              "scoped==1"
+            ],
+            "do": "back"
+          },
+          {
+            "when": [
+              "visible==1"
+            ],
+            "do": "dodge"
+          },
+          {
+            "when": [
+              "roundTime>12"
+            ],
+            "do": "secure"
+          },
+          {
+            "when": [
+              "lastSeen<3"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "heard==1"
+            ],
+            "do": "push"
+          },
+          {
+            "when": [
+              "roundTime>8"
+            ],
+            "do": "mid"
+          },
+          {
+            "when": [],
+            "do": "mid"
+          }
+        ],
+        "trigger": [
+          {
+            "when": [
+              "ammo<5",
+              "visible==0",
+              "clip>10"
+            ],
+            "do": "reload"
+          },
+          {
+            "when": [
+              "visible==0"
+            ],
+            "do": "hold"
+          },
+          {
+            "when": [
+              "scoped==1"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [
+              "range<9"
+            ],
+            "do": "auto"
+          },
+          {
+            "when": [
+              "range>19"
+            ],
+            "do": "focus"
+          },
+          {
+            "when": [],
+            "do": "head"
+          }
+        ],
+        "utility": [
+          {
+            "when": [
+              "range<21",
+              "visible==1",
+              "tool==1"
+            ],
+            "do": "throw"
+          },
+          {
+            "when": [],
+            "do": "save"
+          }
+        ]
+      }
+    }
+  },
+  "ticks": 2780,
+  "events": 113,
+  "score": {
+    "blue": {
+      "damage": 232,
+      "kills": 1,
+      "deaths": 5,
+      "headshots": 5,
+      "shots": 16,
+      "hits": 13,
+      "wins": 1,
+      "captures": 0,
+      "streak": 1,
+      "spent": 9220,
+      "earned": 12750,
+      "lostValue": 5850,
+      "cash": 3530,
+      "accuracy": 81
+    },
+    "red": {
+      "damage": 588,
+      "kills": 5,
+      "deaths": 1,
+      "headshots": 10,
+      "shots": 19,
+      "hits": 15,
+      "wins": 5,
+      "captures": 0,
+      "streak": 0,
+      "spent": 11570,
+      "earned": 14250,
+      "lostValue": 2670,
+      "cash": 2680,
+      "accuracy": 79
+    }
+  },
+  "result": {
+    "winner": "red",
+    "reason": "series",
+    "time": 92.66666666666667
+  }
+}
