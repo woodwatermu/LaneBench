@@ -16,11 +16,32 @@ export async function getLocal(id){
  const db=await database()
  return req(db.transaction('rounds').objectStore('rounds').get(id))
 }
+// Replays are immutable by match ID. Remember only their order in this tab.
+// A new or deleted match in another tab invalidates the hint. No schema
+// upgrade is needed for existing browsers or full history/leaderboard reads.
+const orderKey='gamebench-recent-ids'
+export async function latest(){
+ try{
+  const ids=JSON.parse(sessionStorage.getItem(orderKey))
+  if(Array.isArray(ids)&&ids.length<=limit){
+   const db=await database()
+   const store=db.transaction('rounds').objectStore('rounds')
+   const keys=await req(store.getAllKeys())
+   if(JSON.stringify(keys)===JSON.stringify([...ids].sort())){
+    const rows=await Promise.all(ids.slice(0,2).map(id=>req(store.get(id))))
+    return rows.map(({tape,...row})=>row)
+   }
+  }
+ }catch{/* Storage may be disabled. Fall back to the ordinary read. */}
+ return (await recent()).slice(0,2)
+}
 export async function recent(){
  try{
    const db=await database()
    const list=await req(db.transaction('rounds').objectStore('rounds').getAll())
-   return list.sort((a,b)=>b.finished-a.finished).map(({tape,...row})=>row)
+   list.sort((a,b)=>b.finished-a.finished)
+   try{sessionStorage.setItem(orderKey,JSON.stringify(list.map(row=>row.id)))}catch{}
+   return list.map(({tape,...row})=>row)
  }catch{return []}
 }
 export async function keep(item){
@@ -35,13 +56,15 @@ async function remove(id){
  await req(db.transaction('rounds','readwrite').objectStore('rounds').delete(id))
 }
 export async function featured(){
- try{const r=await fetch('./showcase/index.json')
-  if(!r.ok)return []
-  const legacy=await r.json()
-  let fields=[]
-  try{const f=await fetch('./showcase/fields.json');if(f.ok)fields=await f.json()}catch{}
-  return [...fields,...legacy]
- }catch{return []}
+ async function read(file){
+  try{
+   const r=await fetch('./showcase/'+file+'.json')
+   if(r.ok)return await r.json()
+  }catch{}
+  return []
+ }
+ const [fields,legacy]=await Promise.all([read('fields'),read('index')])
+ return [...fields,...legacy]
 }
 export async function getFeatured(id){
  const archived=await archiveReplay(id)

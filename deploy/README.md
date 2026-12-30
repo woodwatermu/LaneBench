@@ -18,6 +18,26 @@
 - 使用 `systemctl status gamebench` 和 `journalctl -u gamebench` 排查故障。手动回退时，由管理员把 `current` 指向已验证的旧版本并重新启动服务，然后核对 `/healthz` 返回的 revision。
 - 运行 `node deploy/smoke.mjs` 验证本机托管模式。加上站点的 HTTPS origin 和可选的预期提交号，可检查实际部署。测试使用内置示例，包含十席对局，不需要任何用户凭证。
 
+## 大厅加载与构建
+
+线上大厅在服务启动时生成，首份 HTML 内含五款游戏链接、公开战绩和示范回放。桌面首屏按 1 倍像素密度统计，HTML、启动模块的 gzip 大小和图片合计由 CI 限制在 300 KiB 内。原尺寸封面仍用于大图。浏览器按需加载回放和游戏模块。本地 `node start.mjs` 仍然无需安装前端工具。
+
+构建机与现有虚拟机均使用 Linux x86-64。首次配置时在已审核的仓库目录中运行以下命令。下载脚本校验固定版本的 SHA-512，不会运行 npm 安装钩子。打包和拉取使用同一个低权限账号。主机上的工具仅由管理员更新。
+
+```sh
+tmp=$(mktemp -d)
+bash deploy/get-esbuild.sh "$tmp/esbuild"
+sudo install -o root -g root -m 0755 "$tmp/esbuild" /usr/local/libexec/gamebench-esbuild
+sudo install -o root -g root -m 0755 deploy/bundle.sh /usr/local/libexec/gamebench-bundle
+sudo install -o root -g root -m 0755 deploy/release.sh /usr/local/sbin/gamebench-release
+rm "$tmp/esbuild"
+rmdir "$tmp"
+```
+
+可以在干净的检出目录执行 `bash deploy/bundle.sh /absolute/path/to/esbuild "$PWD"` 和 `node --test deploy/lobby.test.mjs` 检验产物。构建脚本要求 esbuild 0.25.10，目标目录 `deploy/.client` 必须尚不存在。每个版本的静态资源使用独立路径，旧标签页在发布后仍能读取留存版本的模块。
+
+Service Worker 仅对 `/bench/` 无参数导航复用公共 HTML。缓存 60 秒后在后台检查更新，超过 5 分钟必须重新请求。带参数的页面与对局 API 使用 `no-store`。浏览器不支持该功能时可直接访问。最近对局在当前标签页只记编号顺序，原始回放仍在本地 IndexedDB 中。
+
 ## 接口边界
 
 云端仅转发到默认 443 端口、可解析到公网 IPv4 的 HTTPS 域名。TLS 建连时会检查 DNS 结果，阻止内网、回环、链路本地、保留地址及本站地址。服务不跟随重定向，内置接口直接在进程内执行。每个来源每分钟最多创建 12 场对局。填写的密钥会经过云端服务再发送到所选模型提供方。需要使用本机、局域网、非标准端口或直连 IP 时，请运行本地版。

@@ -2,11 +2,11 @@ import {bindRoster,rosterCount,rosterOption,seating} from './field/roster.js'
 import {sideKeys} from './field/core.js'
 import {isField,cards,demoTree} from './field/catalog.js'
 import {localEditor,switchLocal,showRules} from './field/builder.js'
-import {$,all,esc,api,icon,modal,notice,games,protocols,sides,sideName} from './ui.js'
+import {$,all,esc,api,icon,modal,notice,games,protocols,sides,sideName,assets} from './ui.js'
 import {guide} from './guide.js'
 import {lobby} from './lobby.js'
 import {historyPage,getFeatured,getLocal,keep} from './records.js'
-const params=new URLSearchParams(location.search)
+let params=new URLSearchParams(location.search)
 const ROOT=$('root')
 all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.closest('#base')?14:19))
 const hosted=location.protocol==='https:'
@@ -32,8 +32,28 @@ function active(k){
  }
  document.title=$(k).textContent.trim()+' · GameBench'
 }
+function openCard(event){
+ if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return
+ const card=event.target.closest('#library a.gameCard, #spot a[href^="?game="]')
+ if(!card||card.target||card.hasAttribute('download'))return
+ const url=new URL(card.href),game=url.searchParams.get('game')
+ if(url.origin!==location.origin||url.pathname!==location.pathname||!Object.hasOwn(games,game))return
+ event.preventDefault()
+ window.history.pushState(null,'',url)
+ params=url.searchParams
+ setup(game)
+ window.scrollTo(0,0)
+ ROOT.focus({preventScroll:true})
+}
 async function home(){
- await lobby(await activeRoom())
+ // The form and its handlers are already loaded. Keep ordinary links as a
+ // fallback before hydration, for new tabs and for the browser's context menu.
+ ROOT.addEventListener('click',openCard)
+ if($('lobbyData')&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('./lobby-worker.js').catch(()=>{})
+ }
+ await lobby(activeRoom())
+ if(!$('movies')||$('lobbyData'))return
  try{
    const media=await fetch('./media.json').then(r=>r.json())
    for(const [id,title] of [['新游戏','三款新游戏实录'],['全流程','平台全流程'],['炮战','3D 炮战实录'],['short','42 秒预览']]){
@@ -42,14 +62,14 @@ async function home(){
      a.href=id==='short'?'./42秒实录.mp4':'./'+id+'录像/index.html'
      a.className='helpLink';a.innerHTML=icon('play',13)+title+icon('diagonal',13)
      a.target='_blank';a.rel='noopener'
-     $('movies').append(a)
+     $('movies')?.append(a)
    }
  }catch{ /* Standalone code distributions have no video files. */ }
 }
 function sensor(k,seat={}){
  const proto=seat.protocol||'agent'
  return `<section class="seat ${k}" id="${k}Panel">
- <div class="row seatTop"><h2>${sides.includes(k)?'<img class="mascot" src="./bot-'+k+'.webp" width="44" height="44" alt="">':'<i>'+icon('bot',21)+'</i>'}${sideName(k)}</h2><span id="${k}Order"></span></div>
+ <div class="row seatTop"><h2>${sides.includes(k)?'<img class="mascot" src="'+assets+'bot-'+k+'.webp" width="44" height="44" alt="">':'<i>'+icon('bot',21)+'</i>'}${sideName(k)}</h2><span id="${k}Order"></span></div>
  <div class="fieldPair"><label>显示名称<input id="${k}Name" autocomplete="off" maxlength="28" placeholder="${sideName(k)} Agent" value="${esc(seat.name)}"></label>
  <label>接口协议<select id="${k}Type">${Object.entries(protocols).map(([id,title])=>`<option value="${id}" ${proto===id?'selected':''}>${title}</option>`).join('')}</select></label></div>
  <label>Endpoint <span class="req">*</span><input id="${k}Endpoint" name="${k}-endpoint" type="url" placeholder="${examples[proto]}" value="${esc(seat.endpoint)}" maxlength="2048" required spellcheck="false" autocomplete="off" autocapitalize="off"></label>
@@ -130,7 +150,7 @@ function setup(game,form=memory,prior=null){
  ROOT.innerHTML=`<section class="config ${multi?'rosterConfig':''}">
  <div class="crumb"><a href="./">${icon('back',17)}游戏大厅</a><span>/</span>配置对局</div>
  <div class="row gameTitle">
-  <div><img src="./${game}.webp" alt=""><div><h1>${g.name}<small>${g.mode}</small></h1><p>${field?g.desc:arc?'轮到一方时才调用它的接口。每回合有 100 行动点，飞行消耗 40 点。':'双方在开局前各提交一份行为书。先补刀 100 个小兵或击杀对方 2 次获胜。'}</p></div></div>
+  <div><img src="${assets}sm-${game}.webp" alt=""><div><h1>${g.name}<small>${g.mode}</small></h1><p>${field?g.desc:arc?'轮到一方时才调用它的接口。每回合有 100 行动点，飞行消耗 40 点。':'双方在开局前各提交一份行为书。先补刀 100 个小兵或击杀对方 2 次获胜。'}</p></div></div>
   <div class="actions">${field?'<button type="button" class="helpLink" id="rules">'+icon('book')+'参赛规则</button>':''}<a id="practice" class="helpLink" href="#" target="_blank" rel="noopener">${icon('game')}自由练习${icon('diagonal',15)}</a></div>
  </div>
  ${field?'<div class="briefLine">'+icon('bot',16)+'<span>每位 Agent 开局前收到规则并提交一次行为树。裁判执行全部操作。</span><button class="textBtn" type="button" id="localPair">使用本地行为树 '+icon('right',14)+'</button></div>':''}

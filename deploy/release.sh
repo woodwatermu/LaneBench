@@ -35,6 +35,10 @@ if [[ ! -d $release ]]; then
   echo "Release must not contain symbolic links" >&2
   exit 66
  fi
+ # No checkout code is run by the privileged installer. Use only the
+ # operator's fixed CLI and build script, as the unprivileged fetch user.
+ runuser -u gamebench-fetch -- env -i PATH=/usr/bin:/bin HOME=/nonexistent \
+   timeout 45 /usr/local/libexec/gamebench-bundle /usr/local/libexec/gamebench-esbuild "$stage/work/src"
  chown root:root "$stage/work"
  rm -rf -- "$stage/work/src/.git"
  chown -R root:root "$stage/work/src"
