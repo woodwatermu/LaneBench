@@ -1,12 +1,13 @@
 import * as T from '../vendor/three.module.min.js'
-import { MotionBuffer,combatFx,zoneFx } from './combat.js'
+import { MotionBuffer,combatFx,zoneFx,dust,bolt } from './combat.js'
 import { buildWorld } from './world.js'
-import { team,turret,makeUnit } from './sculpt.js'
+import { team } from './sculpt.js'
+import { turret,makeUnit } from './cast.js'
 import { HEROES,LANE,SIDES,clamp,forward } from './rules.js'
 
 const TAU=Math.PI*2
 const palette={blue:team('blue'),red:team('red')}
-const textFont='Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif'
+const textFont='"Avenir Next", Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif'
 const vector=new T.Vector3()
 function box(ctx,x,y,w,h,r,color){
   ctx.fillStyle=color
@@ -15,7 +16,7 @@ function box(ctx,x,y,w,h,r,color){
 function txt(ctx,msg,x,y,size,color='#fff',weight=650,outline=0){
   ctx.font=weight+' '+size+'px '+textFont
   ctx.textAlign='center';ctx.textBaseline='middle'
-  if(outline){ctx.lineJoin='round';ctx.lineWidth=outline;ctx.strokeStyle='#091321d9';ctx.strokeText(msg,x,y)}
+  if(outline){ctx.lineJoin='round';ctx.lineWidth=outline;ctx.strokeStyle='#1a0a32';ctx.strokeText(msg,x,y)}
   ctx.fillStyle=color;ctx.fillText(msg,x,y)
 }
 function path(ctx,points,color,width=1,close=false,fill=null){
@@ -25,19 +26,15 @@ function path(ctx,points,color,width=1,close=false,fill=null){
   if(fill){ctx.fillStyle=fill;ctx.fill()}
   if(color){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
 }
-function orb(ctx,x,y,c,size){
-  const g=ctx.createRadialGradient(x,y,0,x,y,size)
-  g.addColorStop(0,'white');g.addColorStop(.15,c);g.addColorStop(.44,c+'90');g.addColorStop(1,c+'00')
-  ctx.fillStyle=g;ctx.fillRect(x-size,y-size,2*size,2*size)
-}
-function roundedHealth(ctx,x,y,w,h,color,fraction,segments=0){
-  box(ctx,x-1,y-1,w+2,h+2,2,'#09151eec')
-  const g=ctx.createLinearGradient(0,y,0,y+h)
-  g.addColorStop(0,'#e1ffff');g.addColorStop(.25,color);g.addColorStop(1,color)
-  box(ctx,x,y,w*clamp(fraction,0,1),h,1,g)
-  if(segments>1){
-    ctx.fillStyle='#02172675'
-    for(let i=1;i<segments;i++)ctx.fillRect(x+w*i/segments,y,1,h)
+function roundedHealth(ctx,x,y,w,h,color,fraction,edge=fraction){
+  const border=Math.min(3.3,Math.max(1.7,h*.29)),r=h*.42
+  box(ctx,x-border,y-border,w+2*border,h+2*border,r+border,'#1a0a32')
+  box(ctx,x,y,w,h,r,'#392451')
+  const width=w*clamp(fraction,0,1)
+  if(edge>fraction)box(ctx,x,y,w*clamp(edge,0,1),h,r,'#ffe2aa')
+  if(width>0){
+    box(ctx,x,y,width,h,r,color)
+    box(ctx,x,y,width,h*.44,r*.8,'#ffffff30')
   }
 }
 export class BattleView{
@@ -51,7 +48,7 @@ export class BattleView{
     this.hud=container.querySelector('#overlay')
     this.ctx=this.hud.getContext('2d')
     this.scene=new T.Scene()
-    this.scene.background=new T.Color(0x254039)
+    this.scene.background=new T.Color(0xff9968)
     this.camera=new T.OrthographicCamera(-16,16,8,-8,.1,130)
     this.cameraMode='wide'
     this.focus={x:0,z:0}
@@ -64,18 +61,7 @@ export class BattleView{
       const context=this.canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
       if(!context)throw Error('WebGL 2 不可用')
       this.renderer=new T.WebGLRenderer({canvas:this.canvas,context,antialias:true,alpha:false})
-      this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFSoftShadowMap
-      const hemi=new T.HemisphereLight(0xeaf6ff,0x9da4ab,1.7)
-      this.scene.add(hemi)
-      const sun=new T.DirectionalLight(0xfff0da,2.16)
-      sun.position.set(-8,17,-6);sun.castShadow=true
-      sun.shadow.mapSize.set(2048,2048)
-      Object.assign(sun.shadow.camera,{left:-23,right:23,top:17,bottom:-17,near:.2,far:53})
-      sun.shadow.bias=-.00043;sun.shadow.normalBias=.022
-      this.scene.add(sun,sun.target)
-      const rim=new T.DirectionalLight(0xc6e5ff,.59)
-      rim.position.set(0,4,8);this.scene.add(rim)
-      this.world=buildWorld(this.scene,this.renderer)
+      this.world=buildWorld(this.scene)
       for(const side of SIDES){
         const color=palette[side].bar,r=LANE.towerRange
         const fields=[]
@@ -104,7 +90,7 @@ export class BattleView{
   initFallback(){
     this.art={}
     for(const name of ['arena','duelist','mage','ranger','guards']){
-      const img=new Image();img.src='./art/'+name+'.webp';this.art[name]=img
+      const img=new Image();img.src='./art/'+name+'.webp?v=2';this.art[name]=img
     }
   }
   get is3d(){return !!this.renderer&&!this.lost}
@@ -235,40 +221,50 @@ export class BattleView{
           this.models.set(u.id,model)
           model.root.rotation.y=Math.atan2(u.dx,u.dz)
         }
-        model.update(u,t,sim,this.snap,dt)
+        model.update(u,t,sim,this.snap,dt,-this.yaw)
       }
       this.world(t)
       this.renderer.render(this.scene,this.camera)
     }else this.drawSprites(c,units,sim)
     this.snap=false
     this.drawTactics(c,units,s,sim)
+    if(this.feedback)for(const u of units){
+      if(!u.walking||!u.hp)continue
+      const p=(sim*3.35+(u.slot||0)*.561)%1
+      const offset=(u.kind==='hero'?1:.52)+p*.719
+      const [x,y]=this.screen(u.x-u.dx*offset,u.z-u.dz*offset)
+      c.globalAlpha=(1-p)*.987
+      dust(c,x,y,(u.kind==='hero'?.29:.171)*this.unit*(.72+.35*p))
+    }
+    c.globalAlpha=1
     for(const shot of s.shots)this.drawShot(c,this.interp(shot,f),units)
     for(const e of s.events){combatFx(this,c,e,sim);this.drawEvent(c,e,sim)}
     this.effectTime=sim
-    const labels=[]
-    for(const u of units.filter(u=>u.hp&&u.kind!=='hero'))this.drawBar(c,u,s,labels)
-    for(const u of units.filter(u=>u.hp&&u.kind==='hero'))this.drawBar(c,u,s,labels)
+    const heroes=units.filter(u=>u.hp&&u.kind==='hero')
+    const faces=heroes.map(h=>this.screen(h.x,h.z,2.02))
+    for(const u of units)if(u.hp&&u.kind!=='hero')this.drawBar(c,u,null,faces)
+    for(const u of heroes)this.drawBar(c,u,heroes.find(h=>h!==u))
   }
   drawSprites(c,units,sim){
     const a=this.art
-    c.fillStyle='#0b2931';c.fillRect(0,0,this.w,this.h)
+    c.fillStyle='#ff9968';c.fillRect(0,0,this.w,this.h)
     const [ox,oy]=this.screen(0,0),[xx,xy]=this.screen(1,0),[zx,zy]=this.screen(0,1)
     if(a.arena.naturalWidth){
       c.save();c.transform(xx-ox,xy-oy,zx-ox,zy-oy,ox,oy)
-      c.drawImage(a.arena,-23.5,-10.4,47,21.67);c.restore()
+      c.drawImage(a.arena,-34,-16,68,32);c.restore()
     }
     for(const u of [...units].sort((a,b)=>this.screen(a.x,a.z)[1]-this.screen(b.x,b.z)[1])){
       if(!u.hp)continue
       const [x,y]=this.screen(u.x,u.z),h=u.kind==='hero',tower=u.kind==='tower'
-      const size=this.unit*(h?2.51:tower?4.4:1.32), row=u.side==='blue'?0:1
-      const col=h?(sim-Math.max(u.attackAt,u.castAt)<.26?2:u.walking?1:0):tower?0:u.kind==='melee'?1:2
+      const size=this.unit*(h||tower?5.15:3.1),row=u.side==='blue'?0:1
+      const col=h?(sim-Math.max(u.attackAt,u.castAt??-10)<.26?2:u.walking?1:0):
+        tower?0:u.kind==='melee'?1:u.kind==='cannon'?3:2
       const img=h?a[u.role==='warrior'?'duelist':u.role]:a.guards
       if(!img.naturalWidth)continue
+      const frame=img.naturalHeight/2
       c.save();c.translate(x,y)
-      c.beginPath();c.ellipse(0,0,size*.27,size*.083,0,0,TAU);c.fillStyle='#00151a80';c.fill()
-      c.scale(u.dx<0?-1:1,1)
-      const cuts=img===a.duelist?[0,477,945,1536]:[0,512,1024,1536]
-      c.drawImage(img,cuts[col],512*row,cuts[col+1]-cuts[col],512,-size*.51,-size*.93,size,size)
+      if(u.dx*forward(u.side)<0)c.scale(-1,1)
+      c.drawImage(img,frame*col,frame*row,frame,frame,-size*.5,-size*.722,size,size)
       c.restore()
     }
   }
@@ -296,7 +292,7 @@ export class BattleView{
         c.restore()
       }
       if(alert){
-        const from=this.screen(tower.x,0,3.7),to=this.screen(h.x,h.z,1.18)
+        const from=this.screen(tower.x,0,1.98),to=this.screen(h.x,h.z,1.18)
         path(c,[from,to],pal.css+'aa',1.35)
         this.circle(c,h.x,h.z,1.06,pal.css,null,1.5)
       }
@@ -334,38 +330,42 @@ export class BattleView{
     }
     c.restore()
   }
-  drawBar(c,u,s,labels){
-    const scale=clamp(this.unit/41,.62,1.18),pal=palette[u.side]
-    const h=u.kind==='hero', tower=u.kind==='tower'
-    const ht=this.is3d?(this.models.get(u.id)?.top||1.4):(h?3.8:tower?6.54:1.84)
-    let [x,y]=this.screen(u.x,u.z,ht+(this.is3d&&h?.24:0))
+  drawBar(c,u,other,faces){
+    const hero=u.kind==='hero',tower=u.kind==='tower',part=u.hp/u.maxHp
+    const scale=clamp(this.unit/50,.686,1.228)
+    const ht=this.models.get(u.id)?.top||(hero?(u.role==='mage'?4.06:3.794):tower?4.46:1.82)
+    let [x,y]=this.screen(u.x,u.z,ht)
     if(x<0||x>this.w||y>this.h+20)return
-    x=Math.round(x)
-    y=Math.round(y-(tower?10:h?12:4)*scale)
-    if(!h&&!tower){
-      const width=Math.round((u.kind==='cannon'?38:29)*scale)
-      roundedHealth(c,x-width/2,y,width,3,pal.bar,u.hp/u.maxHp)
-      return
-    }
-    if(tower){
-      let w=Math.round(84*scale)
-      const top=this.w>960?102:82
-      if(y<top&&x<this.w*.88&&x>this.w*.12){
+    const color=hero&&u.side==='blue'?'#26ee30':palette[u.side].bar
+    if(!hero){
+      const width=(tower?80:u.kind==='cannon'?38:30)*scale
+      if(tower&&y<(this.w>960?102:82)&&x<this.w*.88&&x>this.w*.12){
         const [bx,by]=this.screen(u.x,u.z)
-        y=by+this.unit*1.26;x=bx
-      }else y=Math.max(14,y)
-      roundedHealth(c,x-w/2,y,w,6,pal.bar,u.hp/u.maxHp,6)
-      const center=x-w/2-6
-      path(c,[[center-6,y-3],[center,y-5],[center+6,y-3],[center+5,y+6],[center,y+10],[center-5,y+6]],'#e1ebef',1,true,pal.bar)
+        x=bx;y=by+this.unit*1.26
+      }
+      y=Math.max(10,y-(tower?12:16)*scale)
+      // Keep a nearby minion's health strip off the hero's face.
+      if(!tower&&faces.some(([hx,hy])=>Math.abs(hx-x)<this.unit*.717+width/2&&Math.abs(hy-y)<this.unit*.788)){
+        y=this.screen(u.x,u.z)[1]+this.unit*.512
+      }
+      roundedHealth(c,x-width/2,y,width,(tower?7.6:3.36)*scale,color,part)
+      if(tower){
+        c.save();c.translate(x-width/2-3*scale,y+4*scale);c.scale(scale,scale)
+        path(c,[[-7,-6],[0,-8],[7,-6],[6,3],[0,8],[-6,3]],'#1a0a32',2.4,true,'#fff4bc')
+        path(c,[[-4,-4],[0,-5],[4,-4],[3,2],[0,5],[-3,2]],null,0,true,color)
+        c.restore()
+      }
       return
     }
-    const w=Math.round(85*scale),r=9*scale
-    for(const [px,py] of labels)if(Math.abs(px-x)<w+21&&Math.abs(py-y)<33)y=py-38
-    y=Math.max(35,y)
-    labels.push([x,y])
-    const a=Math.round(x-w/2),levelX=a+1
-    box(c,a,y-1,w+10,13,3,'#08131fe8')
-    const part=u.hp/u.maxHp
+    const w=Math.round(89*scale),h=Math.round(10*scale)
+    // Let health bars pull apart horizontally during a melee engagement.
+    if(other){
+      const [ox,oy]=this.screen(other.x,other.z,ht)
+      const sign=ox===x?-forward(u.side):Math.sign(x-ox)
+      x+=sign*Math.max(0,w+25*scale-Math.abs(ox-x))*.5*clamp((63*scale-Math.abs(y-oy))/(22*scale),0,1)
+    }
+    x=Math.round(clamp(x,w/2+14,this.w-w/2-14))
+    y=Math.round(Math.max(y-21*scale,Math.min(this.h*.251,114)))
     let trail=this.hpTrail[u.side]
     if(!trail||trail.max!==u.maxHp||this.effectTime<trail.at||part>trail.part){
       trail=this.hpTrail[u.side]={max:u.maxHp,part,from:part,at:this.effectTime}
@@ -373,18 +373,23 @@ export class BattleView{
     const progress=clamp((this.effectTime-trail.at-.11)/.37,0,1)
     const edge=trail.part+(trail.from-trail.part)*(1-progress)**2
     if(part<trail.part)Object.assign(trail,{part,from:edge,at:this.effectTime})
-    roundedHealth(c,a+5,y+1,w+2,6,pal.bar,part,Math.round(u.maxHp/300))
-    if(edge>part+.002)box(c,a+5+(w+2)*part,y+1,(w+2)*(edge-part),6,.5,progress<.28?'#fff2c7':'#ffae65')
-    if(u.shield)box(c,a+7,y+1,Math.min(w*u.shield/u.maxHp,w),6,.5,'#fbfdff')
-    box(c,a+6,y+9,w*u.energy/100,2,1,'#86dff9')
-    c.beginPath();c.arc(levelX,y+5,r+1.5,0,TAU);c.fillStyle='#0d141d';c.fill()
-    c.strokeStyle='#dfc893';c.lineWidth=1.25;c.stroke()
-    txt(c,u.level,levelX,y+5,11.5*scale,'#ffefc7',750)
-    let title=s.players?.[u.side]||u.side
+    const left=x-w/2,r=10.7*scale
+    box(c,left-2,y,w+4,h+8*scale,5*scale,'#1a0a32')
+    roundedHealth(c,left,y,w,h,color,part,edge)
+    if(u.shield)box(c,left,y,Math.min(w*u.shield/u.maxHp,w),h,2,'#fffefa')
+    box(c,left+2,y+h+2*scale,(w-4)*u.energy/100,2.8*scale,2,'#5feafa')
+    const levelX=u.side==='blue'?left-4*scale:left+w+4*scale
+    c.beginPath();c.arc(levelX,y+h*.69,r,0,TAU);c.fillStyle='#1a0a32';c.fill()
+    txt(c,u.level,levelX,y+h*.757,13*scale,'#ffdf55',900)
+    let title=this.data.players?.[u.side]||u.side
     if(title.length>16)title=title.slice(0,15)+'…'
     if(u.recall)title='回城 '+u.recall.toFixed(1)+'s'
     else if(u.root)title='定身'
-    txt(c,title,x,y-10*scale,Math.round(13*scale),u.root?'#eec9ff':'#fff',700,3)
+    c.save()
+    c.font='900 16px '+textFont
+    const titleSize=Math.min(16,16*107/c.measureText(title).width)
+    txt(c,title,x,y-11.6*scale,Math.max(10,titleSize*scale),u.root?'#ffdc76':'#fff',900,4.1*scale)
+    c.restore()
   }
   drawShot(c,p,units){
     let h=1,dx=p.dx,dz=p.dz,rad=7
@@ -395,96 +400,37 @@ export class BattleView{
       const d0=Math.hypot(p.ox-target.x,p.oz-target.z)||1
       const f=clamp(r/d0,0,1)
       const end=target.kind==='tower'?2:target.kind==='hero'?1.38:.69
-      const start=p.kind==='tower'?3.66:p.kind==='hero'?1.45:.92
+      const start=p.kind==='tower'?2.04:p.kind==='hero'?1.45:.92
       h=end+(start-end)*f+Math.sin(f*Math.PI)*.34
       rad=p.kind==='tower'?17:p.kind==='hero'?9:6
     }else if(p.kind==='pierce'){rad=21;h=1.19}
     else return
     const [x,y]=this.screen(p.x,p.z,h)
     const tail=this.screen(p.x-dx*rad*.073,p.z-dz*rad*.073,h)
-    const col=palette[p.side].css
-    c.save();c.globalCompositeOperation='lighter'
-    const grad=c.createLinearGradient(...tail,x,y)
-    grad.addColorStop(0,col+'00');grad.addColorStop(1,col)
-    path(c,[tail,[x,y]],grad,rad*.38)
-    orb(c,x,y,col,rad*1.12)
-    if(p.kind==='hero'||p.kind==='pierce'){
-      const a=Math.atan2(y-tail[1],x-tail[0])
-      const ranger=this.data.config.hero==='ranger'
-      c.save();c.translate(x,y);c.rotate(a)
-      const l=clamp(this.unit/48,.65,1.55)*(p.kind==='pierce'?1.51:1)
-      c.scale(l,l)
-      if(ranger){
-        path(c,[[8,0],[-5,-5],[-3,-1],[-22,-1],[-28,-4],[-24,0],[-28,4],[-22,1],[-3,1],[-5,5]],col,.7,true,'#ffe9ab')
-        path(c,[[-23,0],[-48,0]],'#ffcb6170',1.6)
-      }else{
-        c.rotate(p.id+this.t*7.3)
-        path(c,[[0,-12],[3,-3],[9,0],[3,3],[0,12],[-3,3],[-9,0],[-3,-3]],'#ffe4ff',1.3,true,col)
-        orb(c,0,0,'#d08dff',14)
-      }
-      c.restore()
-    }
-    if(p.kind==='pierce'){
-      const a=Math.atan2(y-tail[1],x-tail[0])
-      c.beginPath();c.arc(x-14*Math.cos(a),y-14*Math.sin(a),17,a-1.25,a+1.25)
-      c.strokeStyle='white';c.lineWidth=2.6;c.stroke()
-    }
-    c.restore()
+    const size=clamp(this.unit/50,.711,1.586)*(p.kind==='pierce'?14:rad)
+    const arrow=this.data.config.hero==='ranger'&&(p.kind==='hero'||p.kind==='pierce')
+    bolt(c,x,y,Math.atan2(y-tail[1],x-tail[0]),size,palette[p.side].css,arrow)
   }
   drawEvent(c,e,sim){
     const t=sim-e.time
     if(t<0||t>1.04||!Number.isFinite(e.x))return
-    const col=palette[e.side]?.css||'#ffffff'
     const [x,y]=this.screen(e.x,e.z,1.04)
     c.save()
     c.globalAlpha=clamp((.96-t)*2,0,1)
     if(e.type==='hit'){
-      if(t<.16){c.globalAlpha=1-t/.16;orb(c,x,y,'#fff6ba',14)}
       if(this.numbers&&e.shield&&t<.58&&e.kind==='hero'){
         c.globalAlpha=clamp((.58-t)*3.9,0,1)
-        txt(c,'护盾 −'+Math.round(e.shield),x-12+21*t,y-43-56*t,13,'#b8f4ff',760,3)
+        txt(c,'护盾 −'+Math.round(e.shield),x-forward(e.side)*this.unit*(.932+t),y-16-51*t,13,'#b8f4ff',900,4)
       }
       if(this.numbers&&e.amount&&t<.68){
         c.globalAlpha=clamp((.68-t)*2.7,0,1)
         const emph=e.heavy||e.lethal
         const pop=1+Math.sin(Math.min(1,t/.15)*Math.PI)*.33
-        const side=(e.id%2?1:-1)
-        txt(c,(emph?'✦ ':'')+'−'+e.amount,x+side*(16+47*t),y-14-61*t,(emph?22:e.kind==='hero'?17:12)*pop,e.kind==='hero'?'#ffb37a':'#fff',800,3)
+        const side=e.kind==='hero'?forward(e.side):e.id%2?1:-1
+        txt(c,(emph?'✦ ':'')+'−'+e.amount,x+side*(this.unit*.76+47*t),y-14-61*t,(emph?22:e.kind==='hero'?17:12)*pop,e.kind==='hero'?'#ffbe74':'#fff',900,4)
       }
     }else if(['cs','level','drop'].includes(e.type)){
-      if(e.type!=='drop'||this.numbers&&e.gold)txt(c,e.type==='level'?'Lv.'+e.level:'+'+e.gold+'g',x,y-22-t*50,e.type==='drop'?11:16,e.type==='level'?'#fff9cc':'#ffdc76',740,3)
-    }else if(e.type==='cast'||e.type==='slash'){
-      if(t<.35&&!(e.hero||e.role==='warrior')){
-        const f=t/.35,cast=e.type==='cast'
-        const to=this.screen(e.tx,e.tz,1)
-        c.globalAlpha=(1-f)*.89
-        c.globalCompositeOperation='lighter'
-        if(cast&&e.role==='warrior'&&e.key==='q'){
-          path(c,[[x,y],to],col,16*(1-f))
-          path(c,[[x,y],to],'#efffff',3*(1-f))
-        }else if(!cast||e.role==='warrior'){
-          const a=Math.atan2(to[1]-y,to[0]-x),r=(cast?2.13:e.hero?1.39:.81)*this.unit
-          c.translate(x,y);c.scale(1,.78)
-          c.beginPath()
-          c.arc(0,0,r*(.6+.42*f),a-1.7+1.1*f,a-.12+1.8*f+(e.key==='e'?3.48:0))
-          c.lineWidth=(1-f)*(cast?14:5);c.strokeStyle=col;c.stroke()
-          c.lineWidth=1.9;c.strokeStyle='white';c.stroke()
-        }else orb(c,x,y,col,46*(1-f))
-      }
-    }else if(['impact','tower','kill','execute','revive'].includes(e.type)){
-      const r=e.r||1.7,f=t/.93
-      c.globalCompositeOperation='lighter'
-      c.globalAlpha=clamp(1-f,0,1)
-      this.circle(c,e.x,e.z,r*(.52+.67*f),col,col+'25',3)
-      if(e.type!=='impact'){
-        const g=c.createLinearGradient(x,y-167,x,y);g.addColorStop(0,col+'00');g.addColorStop(1,col+'aa')
-        c.fillStyle=g;c.fillRect(x-14,y-167,28,187)
-      }
-      for(let k=0;k<24;k++){
-        const d=r*Math.sin(f*2)*((k%4+2)/5)
-        const [a,b]=this.screen(e.x+Math.cos(k*2.4)*d,e.z+Math.sin(k*2.4)*d,.5+Math.sin(f*3.14)*(k%5)*.53)
-        orb(c,a,b,col,4+(k%6))
-      }
+      if(e.type!=='drop'||this.numbers&&e.gold)txt(c,e.type==='level'?'Lv.'+e.level:'+'+e.gold+'g',x,y-22-t*50,e.type==='drop'?11:16,e.type==='level'?'#fff9cc':'#ffe54d',900,4)
     }
     c.restore()
   }
